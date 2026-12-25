@@ -123,7 +123,7 @@ namespace Dustline.Enemies
             {
                 nextLook = now + LookEvery;
                 target = owner != null ? owner.Target : null;
-                sees = target != null && !target.IsDead && Sees(target.transform.position);
+                sees = target != null && !target.IsDead && !owner.HazedFrom(transform.position) && Sees(target.transform.position);
             }
             if (!sees || target == null)
             {

@@ -120,10 +120,13 @@ namespace Dustline.Enemies
         public static IReadOnlyList<BossKind> On(string mapId) => mapId != null && bosses.TryGetValue(mapId, out BossKind[] list) ? list : System.Array.Empty<BossKind>();
 
         // How many guards join the bosses of this map: so many places EnemyRange keeps free.
-        public static int Extra(RaidMap map)
+        public static int Extra(RaidMap map) => Extra(map, On(map?.Id));
+
+        // The same for those who are there in this raid (BossPresence).
+        public static int Extra(RaidMap map, IEnumerable<BossKind> there)
         {
             int count = 0;
-            foreach (BossKind boss in On(map?.Id))
+            foreach (BossKind boss in there)
                 count += AtStart(boss, map).Length;
             return count;
         }

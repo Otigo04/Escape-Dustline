@@ -42,7 +42,7 @@ namespace Dustline.Raid
             return random.Next(from, Mathf.Max(from, max) + 1);
         }
 
-        // How many members of each squad stay, target in all. A boss always stays, and so does at least one squad of raiders
+        // How many members of each squad stay, target in all. A boss who is there (BossPresence) always stays, and so does at least one squad of raiders
         // and one of scavengers (quests ask for both).
         public static int[] Choose(IReadOnlyList<Squad> squads, Vector3 start, int target, System.Random random)
         {

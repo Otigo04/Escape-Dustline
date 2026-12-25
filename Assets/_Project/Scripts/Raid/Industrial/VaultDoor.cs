@@ -77,8 +77,8 @@ namespace Dustline.Raid
             openLamp = HazardParts.Box(frame, "Vault Lamp Open", new Vector3(0.35f, 3.2f, 0f), new Vector3(0.16f, 0.2f, 0.7f), new Color(0.35f, 1f, 0.4f), true);
             openLamp.enabled = false;
 
-            // a map without him keeps no secrets
-            foremanDown = FindAnyObjectByType<ForemanBoss>(FindObjectsInactive.Include) == null;
+            // a map without him keeps no secrets; when he is only away this time, it takes a power failure
+            foremanDown = FindAnyObjectByType<ForemanBoss>(FindObjectsInactive.Include) == null && !BossPresence.IsAway(BossKind.Foreman);
             Watch();
         }
 

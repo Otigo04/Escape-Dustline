@@ -413,14 +413,25 @@ namespace Dustline.Raid
     }
 
     // The crates an event brings. Copies of the map's own supply crate and weapon case, taken at the start of the raid
-    // while they are closed, with the best loot table on top.
+    // while they are closed, with a better loot table on top.
     public sealed class EventLoot
     {
         public const string Crate = "supply_crate", Weapons = "weapon_case";
         const int BonusMin = 1, BonusMax = 2;
 
+        // What lies on top in the crates of an event. The best table holds nothing below epic: on the maps that have (almost)
+        // no epics it would all turn into scrap, so there it is the table with the rare things.
+        public static LootBonus BonusFor(Economy.LootLevel level)
+        {
+            EnemyContent content = EnemyContent.Load();
+            if (content == null)
+                return default;
+            bool early = level != null && level.Chance(Rarity.Epic) < 0.2f;
+            return new LootBonus(content.LootFor(early ? EnemyTier.Veteran : EnemyTier.Champion), BonusMin, BonusMax);
+        }
+
         readonly Transform store;
-        readonly LootTable best;
+        readonly LootBonus best;
         readonly Dictionary<string, LootContainer> templates = new Dictionary<string, LootContainer>();
 
         public EventLoot(Transform owner)
@@ -430,8 +441,7 @@ namespace Dustline.Raid
             go.SetActive(false);
             go.transform.SetParent(owner, false);
             store = go.transform;
-            EnemyContent content = EnemyContent.Load();
-            best = content != null ? content.LootFor(EnemyTier.Champion) : null;
+            best = BonusFor(Economy.LootLevels.Current);
 
             foreach (LootContainer container in LootContainer.Active)
             {
@@ -453,8 +463,8 @@ namespace Dustline.Raid
             made.FromEvent = true;
             if (parent != null)
                 made.transform.SetParent(parent, true);
-            if (best != null)
-                made.SetBonus(best, BonusMin, BonusMax);
+            if (best.Active)
+                made.SetBonus(best.Table, best.Min, best.Max);
             foreach (Renderer renderer in made.GetComponentsInChildren<Renderer>(true))
                 renderer.renderingLayerMask |= NightFill.FillLayer;
             return made;
@@ -463,7 +473,7 @@ namespace Dustline.Raid
         // The closed containers nearest to a place get the best table. Returns how many.
         public int Raise(Vector3 around, float within, int count)
         {
-            if (best == null)
+            if (!best.Active)
                 return 0;
             var near = new List<LootContainer>();
             foreach (LootContainer container in LootContainer.Active)
@@ -473,7 +483,7 @@ namespace Dustline.Raid
             int raised = Mathf.Min(count, near.Count);
             for (int i = 0; i < raised; i++)
             {
-                near[i].SetBonus(best, BonusMin, BonusMax);
+                near[i].SetBonus(best.Table, best.Min, best.Max);
                 near[i].FromEvent = true;
             }
             return raised;

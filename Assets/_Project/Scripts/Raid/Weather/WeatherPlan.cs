@@ -144,6 +144,21 @@ namespace Dustline.Raid
             }
         }
 
+        // On a map where it snows a storm is a blizzard: dense driven snow and a thin veil. The veil stays under what would
+        // blind the enemies (WeatherDirector.Sight), the player still sees them through it.
+        public static WeatherLook Of(WeatherKind kind, bool snows)
+        {
+            WeatherLook look = Of(kind);
+            if (snows && kind == WeatherKind.Storm)
+            {
+                look.Drops = 2600f;
+                look.Wind = 9f;
+                look.Haze = 0.28f;
+                look.Sight = 9f;
+            }
+            return look;
+        }
+
         public static WeatherLook Lerp(WeatherLook a, WeatherLook b, float t)
         {
             float Mix(float x, float y) => x + (y - x) * t;

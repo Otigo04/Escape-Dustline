@@ -3,7 +3,20 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
-## Hier weitermachen (Stand 25.12. abends, Branch `signal/map`, gepusht)
+## 25.12. spätabends, PC: Loot, Boss-Chance, Schneesturm, Kartenschrift (Branch `signal/map`, hier weitermachen)
+
+- **Boss-Chance (Wunsch von Orhan):** Jeder Boss ist auf jeder Karte in 40 % der Raids da, vorher immer (`BossPresence.Chance`). Gewürfelt wird in `RaidVariants` für jeden Boss einzeln, also in Industrial dreimal. Keine Ausnahme für Boss-Quests und den Boss der Woche. Ist er weg, bleibt sein Trupp ohne ihn, und der Schädel fehlt auf der Karte. Der Tresor des Foreman geht dann nur bei Stromausfall auf.
+- **Signal Mountain:** Die Szene hat noch kein `RaidVariants`. Ohne das gibt es dort keine Boss-Chance, beim Inhalt (Schritt 5) mit einbauen.
+- **Loot:** Kisten, Events und Bosse etwas besser (`LootControl.asset`). Schlüsselräume (`fill` 2,73) und Gegner (1,35) standen schon verändert in der Datei, vermutlich von Orhan im Fenster eingestellt, und blieben so.
+- **Events:** Ihr Bonus zog nur Episches und Legendäres, auf frühen Karten wurde das zu Schrott. Bis Beute-Stufe 4 kommt er jetzt aus `Loot_Tier2` (`EventLoot.BonusFor`).
+- **Simulation (100 Raids):** mit den Loot-Werten allein Level 21,2 und 97.300 Münzen verdient; mit 40 % Bossen Level 20,5 und 85.100. `real.js` lief unter Windows nicht (CRLF), behoben.
+- **Karte:** dunkle Fläche hinter allen Namen der großen Karte (`MinimapView.Plate`), Schlüsselräume fast weiß.
+- **Schneesturm:** eigene Werte (`WeatherLook.Of(kind, snows)`), eigene Windschleife `blizzard_wind`. **Geschütz** hält die Nebelgrenze ein (`RangedEnemy.HazedFrom`).
+- **Sounds:** Regen und Donner fehlten in `SoundLibrary.asset` und in der Sound-Liste, beides ergänzt.
+- **Tests:** voller Lauf mit allem davon 3506 von 3509, rot nur die drei bekannten von Signal Mountain.
+- **Noch nicht im Spiel angesehen:** Schneesturm (Bild, Ton, Bildrate), Kartenschrift in Blackpine, Raid ohne Boss.
+
+## Stand 25.12. abends, Mac (Branch `signal/map`)
 
 Orhan hat pausiert. Das Hauptprojekt steht auf `signal/map`, der Arbeitsordner `agents-0.6.1/world` ist losgelöst (detached). Vorschaubilder: `~/Dustline/Signal_Mountain_Vorschau/` (1 bis 31).
 
@@ -22,8 +35,7 @@ Orhan hat pausiert. Das Hauptprojekt steht auf `signal/map`, der Arbeitsordner `
 
 1. **Wetter fertig prüfen**
    - Orhan testet alle sechs Arten und hört Regen und Donner an (Lautstärke wurde nie mit dem Ohr geprüft).
-   - Schneesturm in Blackpine ist noch zu schwach, er sieht fast wie leichter Schnee aus.
-   - Das kleine Geschütz (`MiniTurret`) kennt die Nebelgrenze noch nicht. Angriffe der Bosse im Nebel einzeln ansehen.
+   - Angriffe der Bosse im Nebel einzeln ansehen.
    - Noch nicht angesehen: Nacht mit Regen und Nebel, Signal Mountain (verschiedene Höhen), Regen im offenen Haus, Blitz als Bild, Nebel zusammen mit den Events, die eigenen Nebel oder Sturm haben.
    - Bildrate auf dem Handy bei Sturm und Nebel messen.
 2. **Signal Mountain, große Häuser:** The Garrison, Observatory, Power House, Cable Works. Danach die fünf Schlossräume in vorhandenen Häusern (Relay Hall, Tape Archive, Concert Hall, Radio Museum, Bunker). Entwurf: `superpowers/specs/2026-12-25-signal-mountain-dichte-design.md`.

@@ -155,6 +155,7 @@ SOUNDS = {
     "rain_drizzle": dict(to=A, n=1, loop=True, cross=3, gain=-3, lp=6500, denoise=0, **{"from": ["loop/4.ogg"]}),
     "rain_steady": dict(to=A, n=1, loop=True, cross=3, denoise=0, **{"from": ["loop/3.ogg"]}),
     "rain_storm": dict(to=A, n=1, loop=True, cross=3, gain=2, denoise=0, **{"from": ["loop/2.ogg"]}),
+    "blizzard_wind": dict(to=A, n=1, loop=True, cross=4, gain=-1, **{"from": [dict(f="windy_ambiance_0", cut=[6, 66])]}),
     "thunder_roll": dict(to=L, n=4, max=7, gain=-4, low=28, slow=True, airy=True, denoise=0, lp=900, **{"from": ["sfx100v2_thunder_01"] + cuts("Dark_Rainy_Night", (33.5, 40.5), (51.5, 58.5), (89.5, 96.5))}),
     "amb_industrial": dict(to=A, n=1, loop=True, cross=3, gain=-3, **{"from": cuts("factory-ambiance/Factory", (10, 70))}, lp=1800),
 }

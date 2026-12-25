@@ -62,11 +62,14 @@ namespace Dustline.Raid
                 foreach (RaidVariantMark mark in root.GetComponentsInChildren<RaidVariantMark>(true))
                     if (mark != null && !active.Contains(mark.Variant))
                         DestroyImmediate(mark.gameObject);
+            RaidMap map = RaidMaps.ForScene(gameObject.scene.name);
+            // before the squads are thinned out, so the number of enemies fits with and without a boss
+            IReadOnlyList<Enemies.BossKind> bosses = map != null && !Cheats.ArenaSession.Active
+                ? BossPresence.Apply(gameObject.scene.GetRootGameObjects(), LastSeed) : Enemies.BossGuards.On(map?.Id);
             bool easy = BeginnerValeria.ActiveIn(gameObject.scene.name);
             if (easy)
                 BeginnerValeria.Thin(gameObject.scene.GetRootGameObjects(), LastSeed);
             RaidSpawns.Apply(gameObject.scene.name, gameObject.scene.GetRootGameObjects(), LastSeed, ForcedSeed.HasValue);
-            RaidMap map = RaidMaps.ForScene(gameObject.scene.name);
             if (!easy && !EnemyRange.AppliesTo(map))
                 return;
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
@@ -77,7 +80,7 @@ namespace Dustline.Raid
                 if (easy)
                     BeginnerValeria.Space(gameObject.scene.GetRootGameObjects(), player.transform.position, Save.GameSession.Current.Profile.Level, LastSeed);
                 else
-                    EnemyRange.Apply(gameObject.scene.GetRootGameObjects(), map, player.transform.position, NightRaid.Active, LastSeed, Enemies.BossGuards.Extra(map));
+                    EnemyRange.Apply(gameObject.scene.GetRootGameObjects(), map, player.transform.position, NightRaid.Active, LastSeed, Enemies.BossGuards.Extra(map, bosses));
                 break;
             }
         }

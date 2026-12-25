@@ -8,7 +8,7 @@ function source(rev) {
   if (!rev) {
     return {
       list: dir => fs.readdirSync(path.join(REPO, dir)).map(f => `${dir}/${f}`),
-      read: files => files.map(f => fs.readFileSync(path.join(REPO, f), 'utf8')),
+      read: files => files.map(f => fs.readFileSync(path.join(REPO, f), 'utf8').replace(/\r\n/g, '\n')),
     };
   }
   const git = (args, input) => execFileSync('git', args, { cwd: REPO, input, maxBuffer: 1 << 30 });

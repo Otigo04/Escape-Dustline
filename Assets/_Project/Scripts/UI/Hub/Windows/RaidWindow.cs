@@ -251,7 +251,7 @@ namespace Dustline.UI
                     : $"WANTED THIS WEEK: {wanted.Value.Boss}. {WantedBoss.Describe(WantedBoss.VariantOf(Ctx.State.Wanted.week))}. Pays {WantedBoss.Coins} coins and {WantedBoss.Crystals} crystals.", "row-warn", "wm-warn"));
             scroll.Add(UiKit.Text(place.Description, "rs-desc", "wm-desc"));
             scroll.Add(Fact("Enemies", place.Enemies));
-            scroll.Add(Fact("Boss", place.Boss));
+            scroll.Add(Fact("Boss", $"{place.Boss} ({BossPresence.Chance * 100f:0}% chance{(place.Boss.Contains(",") ? " each" : "")})"));
             var text = UiKit.Div("wm-text");
             text.Add(scroll);
             KeepLinesWhole(text, scroll);

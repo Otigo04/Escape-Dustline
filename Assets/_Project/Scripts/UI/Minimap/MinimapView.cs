@@ -208,6 +208,7 @@ namespace Dustline.UI
                 label.style.color = new Color(0.9f, 1f, 0.9f);
                 label.style.textShadow = new TextShadow { offset = new Vector2(2f, 2f), color = new Color(0f, 0f, 0f, 0.8f) };
                 label.style.whiteSpace = WhiteSpace.NoWrap;
+                Plate(label);
                 dot.Add(label);
                 bigDots.Add(dot);
                 bigLabels.Add(label);
@@ -848,7 +849,21 @@ namespace Dustline.UI
             label.style.color = color;
             label.style.textShadow = new TextShadow { offset = new Vector2(2f, 2f), color = new Color(0f, 0f, 0f, 0.8f) };
             label.style.whiteSpace = WhiteSpace.NoWrap;
+            Plate(label);
             return label;
+        }
+
+        // A dark plate under a name: the pictures of the maps go from night streets to bright snow (Blackpine Forest), where
+        // light words with a shadow alone could not be read.
+        public static readonly Color PlateColor = new Color(0.05f, 0.06f, 0.08f, 0.78f);
+
+        static void Plate(Label label)
+        {
+            label.style.backgroundColor = PlateColor;
+            label.style.paddingLeft = label.style.paddingRight = 6f;
+            label.style.paddingTop = label.style.paddingBottom = 1f;
+            label.style.marginLeft = label.style.marginRight = label.style.marginTop = label.style.marginBottom = 0f;
+            label.style.borderTopLeftRadius = label.style.borderTopRightRadius = label.style.borderBottomLeftRadius = label.style.borderBottomRightRadius = 5f;
         }
 
         // under the player arrow, so the arrow stays on top when the player stands on the spot

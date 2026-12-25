@@ -201,6 +201,11 @@ Wünsche für die Winterkarte. Fehlt eine Datei, spielt der Code den Namen in de
 | `gondola_run` | 1 | P2 | Seilbahn fährt ein oder ab, Rollen und Motor, etwa 8 s | `crane_groan` |
 | `stag_call` | 2 | P2 | Ruf des weißen Hirsches, fern und klar, etwas unwirklich | `loot_reveal` |
 | `whiteout_wind` | 3 | P2 | Schneesturm, Böe von etwa 4 s, wird aneinandergereiht | `storm_gust` |
+| `blizzard_wind` | 1 | P2 | Schneesturm als Wetter (Blackpine), gleichmäßiger Wind, Schleife | keiner |
+| `rain_drizzle` | 1 | P2 | Wetter: Nieselregen, Schleife | keiner |
+| `rain_steady` | 1 | P2 | Wetter: Regen, Schleife | keiner |
+| `rain_storm` | 1 | P2 | Wetter: Sturmregen, Schleife | keiner |
+| `thunder_roll` | 4 | P2 | Wetter: Donner im Sturm, verschieden weit weg | keiner |
 | `market_music` | 1 | P2 | Spieluhr des Karussells, etwa 5 s, leicht verstimmt, wird aneinandergereiht | `loot_reveal` |
 | `market_lights` | 1 | P2 | Lichterketten gehen an, Schalter und Summen | `power_up` |
 | `season_flare` | 1 | P2 | Leuchtkugel steigt zischend auf (auch für die geworfene Falle) | `grenade_throw` |

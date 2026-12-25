@@ -212,11 +212,14 @@ namespace Dustline.Enemies
         }
 
         // The player stands behind the fog.
-        public bool Hazed()
+        public bool Hazed() => HazedFrom(transform.position);
+
+        // The same for something of his that looks from another place (MiniTurret).
+        public bool HazedFrom(Vector3 eye)
         {
             if (!targetIsPlayer || float.IsPositiveInfinity(Haze) || target == null)
                 return false;
-            Vector3 d = target.transform.position - transform.position;
+            Vector3 d = target.transform.position - eye;
             d.y = 0f;
             return d.sqrMagnitude > Haze * Haze;
         }

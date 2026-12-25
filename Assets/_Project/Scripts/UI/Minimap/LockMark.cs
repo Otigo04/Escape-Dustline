@@ -4,14 +4,14 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // How a locked room (KeyDirector) is marked on the map: a grey padlock, or a blue key when the player has what opens it.
+    // How a locked room (KeyDirector) is marked on the map: a pale padlock, or a blue key when the player has what opens it.
     public enum LockLook { None, Locked, HasKey }
 
     // The sign of one locked room on a map.
     public sealed class LockMark : VisualElement
     {
         public const float Size = 30f;
-        public static readonly Color KeyColor = new Color(0.45f, 0.82f, 1f), LockColor = new Color(0.72f, 0.74f, 0.78f);
+        public static readonly Color KeyColor = new Color(0.45f, 0.82f, 1f), LockColor = new Color(0.94f, 0.95f, 0.97f);
         static readonly Color Rim = new Color(0.05f, 0.07f, 0.1f);
 
         LockLook look;

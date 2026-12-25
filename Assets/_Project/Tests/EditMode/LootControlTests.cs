@@ -62,6 +62,19 @@ namespace Dustline.Tests
             Assert.AreEqual(0f, first.Rarities[(int)Rarity.Legendary]);
         }
 
+        // Epics alone would all turn into scrap on the first maps.
+        [Test]
+        public void EventCrates_HoldSomethingRareNowAndThen_OnEveryMap()
+        {
+            foreach (LootLevel level in LootLevels.All)
+            {
+                ContainerDefinition box = Box("SupplyCrate");
+                LootPreview crate = LootPreview.Of(box, LootGroup.Event, level, LootControl.OddsFor(box, LootSource.Crate, true), 600);
+                float good = crate.Rarities[(int)Rarity.Rare] + crate.Rarities[(int)Rarity.Epic] + crate.Rarities[(int)Rarity.Legendary];
+                Assert.Greater(good, 0.08f, "level " + level.Number);
+            }
+        }
+
         [Test]
         public void EverythingSearched_HasItsGroup()
         {

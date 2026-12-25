@@ -19,8 +19,8 @@ namespace Dustline.Raid
     public sealed class WeatherDirector : MonoBehaviour
     {
         // half of the area around the player that gets rain (the view is about 23 x 14 m)
-        const float Reach = 14f, Fall = 17f, DropLife = 0.5f, FlakeFall = 2.6f, FlakeLife = 2.6f;
-        const int MaxDrops = 480, MaxFlakes = 420, MaxRings = 40;
+        const float Reach = 14f, Fall = 17f, DropLife = 0.5f, FlakeFall = 2.6f, FlakeLife = 2.6f, BlizzardFall = 5.5f, BlizzardLife = 1.3f;
+        const int MaxDrops = 480, MaxFlakes = 760, MaxRings = 40;
         const float TurnSeconds = 4f, SkyEvery = 0.12f, HousesEvery = 0.5f, HouseRange = 45f;
         // the level of the other background beds (MusicPlayer), and what is left of it under a roof
         const float SoundLevel = 1.6f, Indoors = 0.5f, IndoorsCut = 1400f, OpenCut = 21000f;
@@ -84,7 +84,7 @@ namespace Dustline.Raid
             Current = this;
             snows = WeatherOf.Snows(gameObject.scene.name);
             Kind = Wanted();
-            Look = from = to = WeatherLook.Of(Kind);
+            Look = from = to = WeatherLook.Of(Kind, snows);
             MapSky.Weather = sky = Tint;
             Sight();
         }
@@ -113,7 +113,7 @@ namespace Dustline.Raid
         {
             Kind = kind;
             from = Look;
-            to = WeatherLook.Of(kind);
+            to = WeatherLook.Of(kind, snows);
             turned = 0f;
         }
 
@@ -194,7 +194,9 @@ namespace Dustline.Raid
             if (falling == null && !Build())
                 return;
             float share = GraphicsApplier.Knobs.ParticleDensity;
-            float fall = snows ? FlakeFall : Fall, life = snows ? FlakeLife : DropLife;
+            // the harder the wind, the faster the flakes come down
+            float driven = snows ? Mathf.InverseLerp(2f, 9f, Look.Wind) : 0f;
+            float fall = snows ? Mathf.Lerp(FlakeFall, BlizzardFall, driven) : Fall, life = snows ? Mathf.Lerp(FlakeLife, BlizzardLife, driven) : DropLife;
             var wind = new Vector2(0.86f, 0.51f) * (Look.Wind * (snows ? 0.9f : 1f));
             float rate = snows ? Look.Drops * 0.22f : Look.Drops;
             dropDue = Mathf.Min(dropDue + rate * share * dt, 40f);
@@ -299,7 +301,7 @@ namespace Dustline.Raid
         string SoundOf(WeatherKind kind)
         {
             if (snows)
-                return null;
+                return kind == WeatherKind.Storm ? "blizzard_wind" : null;
             switch (kind)
             {
                 case WeatherKind.Drizzle: return "rain_drizzle";

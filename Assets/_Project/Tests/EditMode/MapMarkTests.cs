@@ -16,6 +16,20 @@ namespace Dustline.Tests
             Assert.AreEqual(unseen.r, unseen.g, 0.1f);
         }
 
+        // On the bright snow of Blackpine Forest grey names could not be read.
+        [Test]
+        public void NamesOfRooms_StandOutFromTheirPlate_OnAnyMap()
+        {
+            foreach (float ground in new[] { 0f, 0.5f, 1f })
+            {
+                Color plate = Color.Lerp(new Color(ground, ground, ground), MinimapView.PlateColor, MinimapView.PlateColor.a);
+                foreach (Color word in new[] { LockMark.LockColor, LockMark.KeyColor })
+                    Assert.Greater((Light(word) + 0.05f) / (Light(plate) + 0.05f), 4.5f, $"{word} on {ground}");
+            }
+        }
+
+        static float Light(Color c) => 0.2126f * c.linear.r + 0.7152f * c.linear.g + 0.0722f * c.linear.b;
+
         [TestCase(KeyPlace.Ring)]
         [TestCase(KeyPlace.Backpack)]
         [TestCase(KeyPlace.Safe)]

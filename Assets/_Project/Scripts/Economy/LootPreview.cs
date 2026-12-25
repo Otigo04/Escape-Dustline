@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using Dustline.Enemies;
 using Dustline.Loot;
 using UnityEngine;
 
@@ -35,10 +34,9 @@ namespace Dustline.Economy
         {
             var preview = new LootPreview();
             LootBonus bonus = box.Bonus;
-            // the crates of an event have the best table on top (Raid.EventLoot)
-            EnemyContent content = group == LootGroup.Event ? EnemyContent.Load() : null;
-            if (content != null)
-                bonus = new LootBonus(content.LootFor(EnemyTier.Champion), 1, 2);
+            // the crates of an event have a better table on top
+            if (group == LootGroup.Event)
+                bonus = Raid.EventLoot.BonusFor(level);
             var seen = new Dictionary<ItemDefinition, int>();
             var here = new HashSet<ItemDefinition>();
             for (int seed = 0; seed < rolls; seed++)

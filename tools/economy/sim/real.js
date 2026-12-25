@@ -20,8 +20,9 @@ const ASSUME = {
   before: { crates: 7, kills: 5.5, boss: 0.85, death: 0, quests: 1.6, questXp: () => 1750, questCoins: () => 700, orders: 0.7, sellLeft: 0.75 },
   // mehr Gegner und schwerere Bosse; Quests mit den Zahlen vom Zweig fb/quests (Schnitt der Belohnungen je Stufe,
   // ein Viertel der XP, die Hälfte der Münzen, in kleinen Wellen; Aufträge verlangen das Doppelte bis Vierfache)
+  // boss: er ist in 40 % der Raids da (BossPresence.Chance), die Hälfte davon wird besiegt
   // home: Leute in den Häusern (Raid/Indoors, etwa sechs Häuser betreten, knapp die Hälfte bewohnt), meist Scavenger mit fast leeren Taschen
-  after: { crates: 7, kills: 8, home: 3, boss: 0.5, death: 0.08, quests: 1.5, questXp: l => l < 10 ? 265 : l < 15 ? 460 : l < 22 ? 500 : 740,
+  after: { crates: 7, kills: 8, home: 3, boss: 0.2, death: 0.08, quests: 1.5, questXp: l => l < 10 ? 265 : l < 15 ? 460 : l < 22 ? 500 : 740,
     questCoins: l => l < 5 ? 127 : l < 10 ? 141 : l < 15 ? 320 : l < 22 ? 358 : 678, orders: 0.5, sellLeft: 0.75 },
 };
 // Ab diesem Level hat der Spieler den Bauplan aus der Quest (Economy/BlueprintPlan.cs), vorher baut die Forge das nicht

@@ -67,7 +67,7 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [Tree Creaking](https://opengameart.org/content/tree-creaking) | CC0 | `trap_creak` |
 | [Western rock-metal song](https://opengameart.org/content/western-rock-metal-song) | CC0 | `music_boss` |
 | [wind1](https://opengameart.org/content/wind1) | CC0 | `express_pass`, `storm_gust` |
-| [windy ambient noise](https://opengameart.org/content/windy-ambient-noise) | CC0 | `amb_camp`, `amb_day`, `amb_night`, `whiteout_wind` |
+| [windy ambient noise](https://opengameart.org/content/windy-ambient-noise) | CC0 | `amb_camp`, `amb_day`, `amb_night`, `whiteout_wind`, `blizzard_wind` |
 | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | CC0 | `crusher_bite`, `ice_splash`, `loot_reveal`, `loot_rummage`, `metal_drip`, `ropeway_dock`, `sled_ride`, `step_metal_run`, `step_metal_walk`, `storm_gust`, `wagon_roll` |
 | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | CC0 | `body_fall`, `coupling_clank`, `crate_open`, `impact_flesh`, `impact_metal`, `impact_wood`, `rock_crack`, `sled_hit`, `step_wood_run`, `step_wood_walk`, `trap_log`, `trap_snap`, `wolf_bite` |
 | [25 CC0 bang / firework SFX](https://opengameart.org/content/25-cc0-bang-firework-sfx) | CC0 | `crate_drop`, `ice_break`, `press_slam`, `rock_roll`, `steam_burst`, `steam_chuff`, `trap_log`, `turret_shot` |

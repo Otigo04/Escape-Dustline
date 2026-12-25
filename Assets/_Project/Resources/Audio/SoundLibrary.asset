@@ -53,6 +53,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: d3be36f39b5dc2d418db317034ad58b6, type: 3}
     - {fileID: 8300000, guid: b1e2b2edb838fcc4b98cdb84c8abd208, type: 3}
+  - id: blizzard_wind
+    category: 6
+    clips:
+    - {fileID: 8300000, guid: 9c212a8a96ca5794d9c39919c1eefe58, type: 3}
   - id: bloom_grow
     category: 3
     clips:
@@ -865,6 +869,18 @@ MonoBehaviour:
     category: 3
     clips:
     - {fileID: 8300000, guid: 4af2acdf4fb1fac46819ce81e13f27de, type: 3}
+  - id: rain_drizzle
+    category: 6
+    clips:
+    - {fileID: 8300000, guid: f1e333f91ae94497c95e1ebb417187c8, type: 3}
+  - id: rain_steady
+    category: 6
+    clips:
+    - {fileID: 8300000, guid: 37029301e9bfa46e9ba64ffbaff9e472, type: 3}
+  - id: rain_storm
+    category: 6
+    clips:
+    - {fileID: 8300000, guid: a1d30753451e849bb9c5d64dfc98f039, type: 3}
   - id: reload_bolt
     category: 0
     clips:
@@ -1359,6 +1375,13 @@ MonoBehaviour:
     category: 3
     clips:
     - {fileID: 8300000, guid: 417c5981d7bda1d4f916d1de66d96fd1, type: 3}
+  - id: thunder_roll
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 5d3a8b99dbbe44b218504deb477d6876, type: 3}
+    - {fileID: 8300000, guid: 234afdd35c6af4f4580d1e9cf55579b0, type: 3}
+    - {fileID: 8300000, guid: 35d7b1f90635142468f28856caf93fba, type: 3}
+    - {fileID: 8300000, guid: c90c5d738918e49129fee55e04189f6d, type: 3}
   - id: train_brake
     category: 3
     clips:

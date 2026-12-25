@@ -82,6 +82,16 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void ABlizzard_IsMuchMoreThanSnow_ButBlindsNobody()
+        {
+            WeatherLook snow = WeatherLook.Of(WeatherKind.Rain, true), blizzard = WeatherLook.Of(WeatherKind.Storm, true);
+            Assert.Greater(blizzard.Drops, snow.Drops * 3f);
+            Assert.Greater(blizzard.Wind, snow.Wind * 3f);
+            Assert.That(blizzard.Haze, Is.InRange(0.1f, 0.3f));
+            Assert.AreEqual(0f, WeatherLook.Of(WeatherKind.Storm, false).Haze);
+        }
+
+        [Test]
         public void Sun_LeavesTheLightAlone_AndTheNightStaysReadable()
         {
             SkyState day = SkyKeyframes.Evaluate(13f), night = SkyKeyframes.Evaluate(23f);
