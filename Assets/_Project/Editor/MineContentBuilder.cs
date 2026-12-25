@@ -128,7 +128,7 @@ namespace Dustline.EditorTools
             Color color = source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor") : source.color;
             glow.SetColor("_BaseColor", color);
             glow.EnableKeyword("_EMISSION");
-            glow.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            glow.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission; // with None URP takes _EMISSION off again
             glow.SetColor("_EmissionColor", color * GlowStrength);
             EditorUtility.SetDirty(glow);
             return glow;
