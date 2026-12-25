@@ -30,6 +30,11 @@ namespace Dustline.Enemies
             return aim;
         }
 
+        // Where the line to the player starts for the question whether both can hit each other: the middle of a body of ordinary
+        // size on the same floor. From the middle of a Loader (1.34 m) the line went over a casting line (1.1 m) which his
+        // own pellets clear and the player's rounds, 15 cm thick at 1.04 m, do not: he stood behind it and could not be hit.
+        public static Vector3 ShotFrom(Vector3 middle, float scale) => middle - Vector3.up * (Dustline.World.Storeys.CentreHeight * Mathf.Max(0f, scale - 1f));
+
         // The lead an enemy uses for one shot: its skill with some error (noise 0.3 = about 30 % off), never below 0.
         public static float RollLead(float lead, float noise, System.Func<float> gaussian)
         {

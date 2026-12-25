@@ -173,8 +173,7 @@ namespace Dustline.Raid
         {
             var list = new List<string>(room.Rarity == Rarity.Common ? common : room.Rarity == Rarity.Uncommon ? uncommon
                 : room.Rarity == Rarity.Rare ? rare : room.Rarity == Rarity.Epic ? epic : legendary);
-            Economy.LootLevel level = Economy.LootLevels.For(RaidMaps.Get(room.Map));
-            if (level != null && level.Number >= RichFrom)
+            if (LevelOf(room) >= RichFrom)
                 list.RemoveAt(list.Count - 1);
             return list;
         }
@@ -184,10 +183,56 @@ namespace Dustline.Raid
         static readonly string[] common = { "SupplyCrate", "AmmoCan" }, uncommon = { "WeaponCase", "MedicalBox" }, rare = { "ArmoredCrate", "WeaponCase", "Toolbox" };
         static readonly string[] epic = { "ArmoredCrate", "PayrollSafe", "WeaponCase" }, legendary = { "PayrollSafe", "ArmoredCrate", "WeaponCase" };
 
-        // Loot_Tier<n>, and how many pieces of it each strongbox holds on top of its own roll
-        public static int Tier(Rarity rarity) => rarity <= Rarity.Uncommon ? 2 : 3;
+        // Loot_Tier<n>, and how many pieces of it each strongbox holds on top of its own roll. Tier 3 begins at Epic: the maps
+        // that hardly have any turned nearly all of it into material, and a rare key gave less than an uncommon one.
+        public static int Tier(LockedRoom room) => room.Rarity <= Rarity.Uncommon || LevelOf(room) < EpicFrom ? 2 : 3;
         // (a hut has nothing but its strongboxes)
         public static int Extra(LockedRoom room) => room.Rarity >= Rarity.Legendary || room.Rarity == Rarity.Epic && room.IsHut ? 2 : 1;
+
+        // The prize: one piece of this rarity lies in every locked room for sure, on top of the rolls (tester: "better loot in
+        // rooms one only gets into with a key"). Epic only from the maps of level 14 on (EpicFrom is a loot level) and only for
+        // the rarer keys; the plain keys of the richest maps give it too, rare things lie in every crate there.
+        public static Rarity Prize(LockedRoom room)
+        {
+            int level = LevelOf(room);
+            return level >= RichFrom || level >= EpicFrom && room.Rarity >= Rarity.Epic ? Rarity.Epic : Rarity.Rare;
+        }
+
+        public const int EpicFrom = 4;
+
+        // Common keys are bought for little on the first day: their prize is something to sell or to swap, never gear.
+        public static bool PrizeMayBeGear(LockedRoom room) => room.Rarity > Rarity.Common;
+
+        // One entry of the tier tables, by weight; null when they hold nothing that fits. roll from 0 to 1.
+        public static ItemDefinition PickPrize(LockedRoom room, IEnumerable<LootTable> tables, float roll)
+        {
+            Rarity rarity = Prize(room);
+            var fitting = new List<LootEntry>();
+            float total = 0f;
+            foreach (LootTable table in tables)
+            {
+                if (table == null)
+                    continue;
+                foreach (LootEntry e in table.Entries)
+                {
+                    if (e.item == null || e.weight <= 0f || e.item.Rarity != rarity || !Economy.LootLevels.Graded(e.item)
+                        || !PrizeMayBeGear(room) && (e.item.IsEquipment || e.item.Category == ItemCategory.Equipment))
+                        continue;
+                    fitting.Add(e);
+                    total += e.weight;
+                }
+                // one table is enough, the next one has the same things with other weights
+                if (fitting.Count > 0)
+                    break;
+            }
+            float target = Mathf.Clamp01(roll) * total;
+            foreach (LootEntry e in fitting)
+                if ((target -= e.weight) < 0f)
+                    return e.item;
+            return fitting.Count > 0 ? fitting[fitting.Count - 1].item : null;
+        }
+
+        static int LevelOf(LockedRoom room) => Economy.LootLevels.For(RaidMaps.Get(room.Map))?.Number ?? 1;
 
         // ----- where a key turns up -----
 

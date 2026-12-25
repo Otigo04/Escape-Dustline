@@ -89,7 +89,7 @@ function play(d, r, A, rnd, out, only) {
     return kept.length || kind !== 'crate' ? kept : mat();
   };
 
-  const s = { level: 1, xp: 0, coins: 150, metal: 0, elec: 0, cloth: 0, scrap: 0, earned: 0, spent: 0, builds: Array(9).fill(1), forge: 1, gear: {}, rounds: 60, perks: new Set() }; // perks: Profile/Perks.cs, nur mit Premium
+  const s = { level: 1, xp: 0, coins: 150, metal: 0, elec: 0, cloth: 0, scrap: 0, earned: 0, spent: 0, builds: Array(9).fill(1), forge: 1, gear: {}, rounds: 60, keys: {}, perks: new Set() }; // perks: Profile/Perks.cs, nur mit Premium
   out.trophies = new Set(only ? MAPS.map(m => d.containers[m[2]].trophy.id) : []);
   if (only) s.gear[5] = d.items.pack_big;
   const addXp = n => { s.xp += s.perks.has('xp') ? n * 1.1 : n; const need = () => { const k = s.level - 1; return r.curve[0] + r.curve[1] * k + r.curve[2] * k * k; }; while (s.level < 50 && s.xp >= need()) { s.xp -= need(); s.level++; } };
@@ -102,6 +102,12 @@ function play(d, r, A, rnd, out, only) {
     const level = levelOf(map[0]), idx = MAPS.indexOf(map), boxes = out.boxes[map[1]] ||= d.scene(map[1]).list, stage = r.unlock[map[0]];
     const loot = [], kills = many(A.kills * (1 + idx * 0.08)), boss = rnd() < A.boss;
     for (let i = 0; i < A.crates; i++) { const b = boxes[Math.floor(rnd() * boxes.length)]; loot.push(...roll(b.box, b.bonus, b.min, b.max, level, 'crate')); }
+    // Schlüsselräume (A.keys = Anteil der Schlüssel einer Karte, den man findet): Räume, für die ein Schlüssel am Ring hängt, werden meist geöffnet
+    if (A.keys) for (const room of (out.rooms ||= require('./rooms.js').rooms(d, r))) {
+      if (room.map !== map[0]) continue;
+      if (s.keys[room.key] > 0) { if (rnd() < 0.7) { s.keys[room.key]--; loot.push(...room.open(rnd)); out.opened = (out.opened || 0) + 1; } }
+      else if (rnd() < room.chance * A.keys) s.keys[room.key] = room.uses;
+    }
     let hp = 0;
     for (let i = 0; i < kills; i++) {
       const raider = rnd() < (stage < 4 ? 0.4 : stage < 10 ? 0.75 : 0.95), t = rnd(), champ = stage >= 4 && t < 0.04 + stage * 0.002, vet = !champ && stage >= 4 && t < 0.2;
@@ -226,6 +232,7 @@ if (require.main === module) {
   print(`Vorher (${old})`, simulate(old, 'before', runs));
   print('Nachher (Arbeitsstand)', simulate(undefined, 'after', runs));
   print('Nachher ohne Verlust beim Tod', simulate(undefined, 'after', runs, { noLoss: true }));
+  print('Nachher mit Schlüsselräumen (die Hälfte der Schlüssel gefunden)', simulate(undefined, 'after', runs, { keys: 0.5 }));
   for (const noLoss of [true, false]) print(`Nachher, 30 % Tode, ${noLoss ? 'ohne' : 'mit'} Verlust`, simulate(undefined, 'after', runs, { death: 0.3, noLoss }));
   for (const [title, rev, kind] of [['Vorher', old, 'before'], ['Nachher', undefined, 'after']]) {
     console.log(`\n${title}, je geglücktem Raid\n| Karte | Loot-Wert | Metall | seltene Teile | epische | legendäre |\n|---|---|---|---|---|---|`);

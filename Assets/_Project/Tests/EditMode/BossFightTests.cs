@@ -3,6 +3,7 @@ using System.Linq;
 using Dustline.Combat;
 using Dustline.Enemies;
 using Dustline.Raid;
+using Dustline.World;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -61,9 +62,12 @@ namespace Dustline.Tests
         [Test]
         public void Warlord_CanBeDodgedByANewcomer()
         {
-            // walking at 4 m/s out of the lane, the ring and the middle of the grenades, with half a second to notice
-            const float walk = 4f, notice = 0.5f, body = 0.35f;
+            // walking out of the lane, the ring and the middle of the grenades, with half a second to notice
+            const float walk = 4f * Pace.Walk, notice = 0.5f, body = 0.35f;
             Assert.Greater((WarlordPlan.ChargeWarn - notice) * walk, WarlordPlan.ChargeWidth * 0.5f + body);
+            // the lane turns with him at first: from the moment it lies still there is time as well, also right in front of him
+            float runs = (WarlordPlan.ChargeNearest - 1.6f) / WarlordPlan.ChargeSpeed;
+            Assert.Greater((WarlordPlan.ChargeWarn - WarlordPlan.ChargeFollow + runs - 0.35f) * walk, WarlordPlan.ChargeWidth * 0.5f + body);
             // the kick reaches 0.6 m farther than where it starts
             Assert.Greater((WarlordPlan.KickWarn - 0.4f) * walk, WarlordPlan.KickRadius - WarlordPlan.KickReach + body);
             // between two grenades of the volley nobody is hit by both at full strength
@@ -71,15 +75,91 @@ namespace Dustline.Tests
             Assert.Greater(WarlordPlan.VolleyApart, grenade.Radius);
         }
 
+        // ----- walking backwards and shooting (feedback 0.7.0) -----
+
+        const float PlayerWalk = 4f * Pace.Walk;
+
+        [Test]
+        public void Warlord_KeepsUpWithAPlayerWhoWalksAway([Values(0, 1)] int phase)
+        {
+            float own = Prefab(EnemyRoster.Warlord).GetComponent<RangedEnemy>().Definition.MoveSpeed;
+            // near him the player is faster, so there is a way out of the kick
+            Assert.Less(own * WarlordPlan.WalkPace(phase, 3f, own), PlayerWalk);
+            // off the edge of the picture he would do nothing, and up and down that is about 7 m. While he takes aim he is slower
+            Assert.Less(WarlordPlan.StrideFrom, 6.6f);
+            Assert.Greater(own * WarlordPlan.WalkPace(phase, 7f, own) * 0.92f, PlayerWalk);
+            Assert.AreEqual(WarlordPlan.WalkPace(phase), WarlordPlan.WalkPace(phase, 11f, own), "RangedEnemy hurries there by itself");
+        }
+
+        // The charge of the game, second by second, against a player who walks one way and never looks. from: his distance at
+        // the shout. True if he is run over.
+        static bool RunsOver(float from, Vector3 velocity)
+        {
+            var charge = new ChargeState(WarlordPlan.ChargeWarn, WarlordPlan.ChargeSpeed, WarlordPlan.ChargeStun);
+            charge.Begin(WarlordPlan.ChargeLength);
+            Vector3 boss = Vector3.zero, player = Vector3.forward * from, direction = Vector3.forward;
+            const float dt = 0.02f;
+            for (float t = 0f; t < 6f && charge.Step != ChargeStep.Idle; t += dt)
+            {
+                player += velocity * dt;
+                if (t < WarlordPlan.ChargeFollow)
+                    direction = (WarlordPlan.ChargeAt(boss, player, velocity, WarlordPlan.ChargeWarn - t) - boss).normalized;
+                Vector3 last = boss;
+                boss += direction * (charge.Tick(dt, false) * dt);
+                if (charge.Step == ChargeStep.Run && BossMath.InLane(last, direction, player, BossMath.FlatDistance(last, boss) + 0.6f, WarlordPlan.ChargeWidth * 0.5f))
+                    return true;
+            }
+            return false;
+        }
+
+        [Test]
+        public void Warlord_ChargeReachesWhoeverWalksAway([Values(4f, 6f, 9f)] float from, [Values(0f, 20f, 40f)] float aside)
+        {
+            Vector3 away = Quaternion.Euler(0f, aside, 0f) * Vector3.forward * PlayerWalk;
+            Assert.IsTrue(RunsOver(from, away), "straight on");
+            Assert.LessOrEqual(from, WarlordPlan.ChargeFarthest);
+        }
+
+        [Test]
+        public void Warlord_ChargeMissesWhoeverWalksAcross([Values(4f, 6f, 9f)] float from)
+        {
+            Assert.IsFalse(RunsOver(from, Vector3.right * PlayerWalk));
+        }
+
+        [Test]
+        public void Warlord_ChargesSooner_WhenThePlayerKeepsWalkingAway()
+        {
+            float First(bool leaves)
+            {
+                var plan = new WarlordPlan();
+                plan.Next(100f, 0, 8f, true);
+                plan.Done(WarlordMove.Charge, 100f, 0);
+                for (float t = 0f; t < 20f; t += 0.1f)
+                {
+                    plan.Watch(leaves, 0.1f);
+                    if (plan.Next(100f + t, 0, 8f, true) == WarlordMove.Charge)
+                        return t;
+                }
+                return float.PositiveInfinity;
+            }
+            Assert.That(First(true), Is.InRange(4f, First(false) - 2f));
+            Assert.IsTrue(WarlordPlan.Leaves(Vector3.forward * PlayerWalk, Vector3.forward, 7f));
+            Assert.IsFalse(WarlordPlan.Leaves(Vector3.right * PlayerWalk, Vector3.forward, 7f), "sideways is what he should do");
+            Assert.IsFalse(WarlordPlan.Leaves(Vector3.forward * PlayerWalk, Vector3.forward, 3f), "a step back from the kick");
+        }
+
         [Test]
         public void Volley_LandsAlongTheWayOfTheRunner()
         {
             Vector3 player = new Vector3(3f, 0f, 9f), run = new Vector3(4f, 0f, 0f);
-            Assert.AreEqual(player, WarlordPlan.Spot(player, run, Vector3.forward, 0));
-            Assert.AreEqual(player + Vector3.right * WarlordPlan.VolleyApart, WarlordPlan.Spot(player, run, Vector3.forward, 1));
-            Assert.AreEqual(player - Vector3.right * WarlordPlan.VolleyApart, WarlordPlan.Spot(player, run, Vector3.forward, 2));
+            Assert.AreEqual(player, WarlordPlan.Spot(player, run, Vector3.forward, 0, 1.5f));
+            // where he is when it goes off, but never on top of the first one and not out of the picture
+            Assert.AreEqual(6f, WarlordPlan.Spot(player, run, Vector3.forward, 1, 1.5f).x - player.x, 1e-4f);
+            Assert.AreEqual(WarlordPlan.VolleyApart, WarlordPlan.Spot(player, run * 0.25f, Vector3.forward, 1, 1.5f).x - player.x, 1e-4f);
+            Assert.AreEqual(WarlordPlan.VolleyFarthest, WarlordPlan.Spot(player, run * 2f, Vector3.forward, 1, 1.5f).x - player.x, 1e-4f);
+            Assert.AreEqual(player - Vector3.right * WarlordPlan.VolleyApart, WarlordPlan.Spot(player, run, Vector3.forward, 2, 1.5f));
             // a standing player gets them across the line
-            Assert.AreEqual(0f, Vector3.Dot(WarlordPlan.Spot(player, Vector3.zero, Vector3.forward, 1) - player, Vector3.forward), 1e-4f);
+            Assert.AreEqual(0f, Vector3.Dot(WarlordPlan.Spot(player, Vector3.zero, Vector3.forward, 1, 1.5f) - player, Vector3.forward), 1e-4f);
         }
 
         [Test]

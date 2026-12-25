@@ -51,6 +51,11 @@ namespace Dustline.Enemies
         protected override bool Fight(Health target, float distance, bool clearShot, float dt)
         {
             float now = Time.time;
+            if (!Busy)
+            {
+                Self.MovePace = WarlordPlan.WalkPace(Phase, distance, Self.Definition.MoveSpeed);
+                plan.Watch(WarlordPlan.Leaves(VelocityOf(target), DirectionTo(target.transform.position), distance), dt);
+            }
             if (MayAttack)
             {
                 WarlordMove next = plan.Next(now, Phase, distance, clearShot);
@@ -62,7 +67,7 @@ namespace Dustline.Enemies
 
             if (move == WarlordMove.Charge)
             {
-                Charge(dt);
+                Charge(target, dt);
                 return true;
             }
 
@@ -115,9 +120,7 @@ namespace Dustline.Enemies
                     break;
                 case WarlordMove.Charge:
                     struck = false;
-                    direction = DirectionTo(target.transform.position);
-                    float body = 0.5f * transform.lossyScale.x;
-                    way = Mathf.Min(WarlordPlan.ChargeLength, AbilityFx.FreeWay(transform.position, direction, WarlordPlan.ChargeLength + body, body * 0.8f) + body);
+                    AimCharge(target);
                     charge.Begin(WarlordPlan.ChargeLength);
                     last = transform.position;
                     AttackStarts("OUT OF MY CAMP!", AbilityFx.Danger, WarlordPlan.ChargeWarn);
@@ -127,7 +130,16 @@ namespace Dustline.Enemies
 
         // ----- charge -----
 
-        void Charge(float dt)
+        void AimCharge(Health target)
+        {
+            direction = DirectionTo(WarlordPlan.ChargeAt(transform.position, target.transform.position, VelocityOf(target), Mathf.Max(0f, start + WarlordPlan.ChargeWarn - Time.time)));
+            float body = 0.5f * transform.lossyScale.x;
+            way = Mathf.Min(WarlordPlan.ChargeLength, AbilityFx.FreeWay(transform.position, direction, WarlordPlan.ChargeLength + body, body * 0.8f) + body);
+        }
+
+        static Vector3 VelocityOf(Health target) => target.TryGetComponent(out CharacterController body) ? body.velocity : Vector3.zero;
+
+        void Charge(Health target, float dt)
         {
             bool running = charge.Step == ChargeStep.Run;
             float ahead = WarlordPlan.ChargeSpeed * dt;
@@ -136,6 +148,8 @@ namespace Dustline.Enemies
 
             if (charge.Step == ChargeStep.Warn)
             {
+                if (Time.time < start + WarlordPlan.ChargeFollow)
+                    AimCharge(target);
                 Hold(transform.position + direction, 3f, dt);
                 lane ??= Keep(GroundMark.Lane(AbilityFx.Danger));
                 lane.ShowLane(AbilityFx.GroundUnder(transform), direction, WarlordPlan.ChargeWidth, way, charge.Warned);
@@ -199,11 +213,11 @@ namespace Dustline.Enemies
             if (grenade == null)
                 return;
             Vector3 at = target.transform.position, toward = DirectionTo(at);
-            Vector3 velocity = target.TryGetComponent(out CharacterController body) ? body.velocity : Vector3.zero;
+            Vector3 velocity = VelocityOf(target);
             Vector3 hand = transform.position + Vector3.up * 1.2f;
             for (int i = 0; i < WarlordPlan.VolleyCount; i++)
             {
-                Vector3 spot = WarlordPlan.Spot(at, velocity, toward, i);
+                Vector3 spot = WarlordPlan.Spot(at, velocity, toward, i, grenade.FuseSeconds);
                 // the ones beside him only where there is a way: not over a house
                 if (i == 0 || Grenade.FliesFree(hand, spot, out _))
                     Grenade.Throw(grenade, Team.Enemy, hand, spot, gameObject, Self.Faction);

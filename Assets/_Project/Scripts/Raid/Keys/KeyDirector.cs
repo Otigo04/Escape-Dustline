@@ -354,7 +354,7 @@ namespace Dustline.Raid
                 return;
             List<string> kinds = KeyPlan.Strongboxes(room.Room);
             var spots = Spots(room, doors, kinds.Count);
-            LootTable tier = content.Tier(KeyPlan.Tier(room.Room.Rarity));
+            LootTable tier = content.Tier(KeyPlan.Tier(room.Room));
             int extra = KeyPlan.Extra(room.Room);
             var placed = new List<LootContainer>();
             var without = new List<LootContainer>();
@@ -397,6 +397,14 @@ namespace Dustline.Raid
                     foreach (GridInventory.Entry e in ContainerLoot.Roll(without[i].Definition.Table, without[i].Definition.MinItems, without[i].Definition.MaxItems, random,
                         bonus: tier != null ? new LootBonus(tier, extra, extra) : default, level: Economy.LootLevels.Current, source: Economy.LootSource.Locked).Items)
                         placed[i % placed.Count].AddExtra(e.Stack);
+
+            // the first box stands farthest from the door
+            if (placed.Count > 0)
+            {
+                ItemDefinition prize = KeyPlan.PickPrize(room.Room, content.tiers, (float)random.NextDouble());
+                if (prize != null)
+                    placed[0].AddExtra(new ItemStack(prize, 1));
+            }
         }
 
         // Free places along the walls, the ones far from the doors first, not too close to each other. The box looks into the room.

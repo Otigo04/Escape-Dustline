@@ -96,7 +96,7 @@ const A = (name, every, warn, rest, damage, min, max, phase = 0, closes = false)
 const bosses = [
   { id: 'Warlord', map: 'valeria', gun: 'WarlordSmg', arms: 'ServicePistol', phases: [0.5],
     old: [A('grenade', 6, 0.75, 0, 34, 2.8, 11)],
-    now: [A('grenade', 9, 0.75, 0, 34, 2.8, 11), A('kick', 3.5, 0.7, 0.8, 18, 0, 2.6), A('charge', 8, 1, 1.3, 28, 3.2, 12, 0, true), A('volley', 11, 0.8, 0.8, 34, 2.5, 13)] },
+    now: [A('grenade', 9, 0.75, 0, 34, 2.8, 11), A('kick', 3.5, 0.7, 0.8, 18, 0, 2.6), A('charge', 8, 1.1, 1.7, 28, 3.2, 9, 0, true), A('volley', 11, 0.8, 0.8, 34, 2.5, 13)] },
   { id: 'Captain', map: 'suburbs', gun: 'CaptainRifle', arms: 'Smg', phases: [0.6, 0.25],
     old: [A('grenade', 7, 0.75, 0, 34, 2.8, 11)],
     now: [A('grenade', 10, 0.75, 0, 34, 2.8, 11), A('fan', 6, 0.8, 1.2, 28, 0, 13), A('mortar', 10, 0.7, 0.8, 60, 0, 20)] },

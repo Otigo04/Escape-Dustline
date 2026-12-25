@@ -134,6 +134,8 @@ namespace Dustline.Enemies
         readonly EnemyNavigator navigator = new EnemyNavigator();
         float nextLineCheck;
         bool lineOpen = true;
+        // the same line as low as a gun of ordinary size is held: a big one sees over things that stop the player's bullets
+        bool shotOpen = true;
         static readonly RaycastHit[] lineHits = new RaycastHit[8];
 
         // Set by Tag-Nacht part 2 (DayNightCycle): how far enemies see, as a factor on the detection range.
@@ -572,7 +574,7 @@ namespace Dustline.Enemies
                 if (engaged && level && ability != null)
                 {
                     abilityMoved = false;
-                    if (ability.Tick(this, target, distance, seen && !veiled && HasClearShot(), Time.deltaTime))
+                    if (ability.Tick(this, target, distance, seen && !veiled && HasClearShot() && shotOpen, Time.deltaTime))
                     {
                         StopAim();
                         StopArc();
@@ -630,7 +632,8 @@ namespace Dustline.Enemies
                     if (walk == Vector3.zero)
                         walk = toward;
                     // with a NavMesh: no shots into stone, walk until there is a line to the player
-                    bool openShot = level && NoWallBefore();
+                    // nor over a machine the player cannot shoot back over
+                    bool openShot = level && NoWallBefore() && shotOpen;
                     FaceTowards(openShot ? toward : walk);
                     if (seen && openShot)
                     {
@@ -878,7 +881,7 @@ namespace Dustline.Enemies
             else if (slotGood && left.sqrMagnitude < 0.8f)
             {
                 // there, and still no shot: straight at him for a while
-                if (!lineOpen)
+                if (!lineOpen || !shotOpen)
                 {
                     slotGood = false;
                     slotBanUntil = Time.time + 2.5f;
@@ -1344,7 +1347,7 @@ namespace Dustline.Enemies
             nextLineCheck = Time.time + 0.2f;
             Vector3 delta = target.transform.position - transform.position;
             float length = delta.magnitude;
-            lineOpen = true;
+            lineOpen = shotOpen = true;
             if (length < 0.01f)
                 return true;
 
@@ -1359,6 +1362,10 @@ namespace Dustline.Enemies
                 }
             }
 
+            // a boss has his own ways round a crate (BossBase)
+            float scale = transform.lossyScale.y;
+            if (lineOpen && engaged && Weight < 2 && scale > 1f)
+                shotOpen = Open(EnemyAim.ShotFrom(transform.position, scale), target.transform.position);
             return lineOpen;
         }
 
