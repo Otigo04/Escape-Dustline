@@ -23,7 +23,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 | 7 | `harbor` | Rust Harbor | Hafen | schwer | 15 | – | The Dschungelmungel | ein U um ein Wasserbecken, man fährt selbst Boot; Frachter, Neonstraße, Aquarium, Containerdorf, schwimmendes Kasino, Urwald; Harpunen, Wasserwerfer, Fischnetze; **kein Nachschub**; im Bau |
 | 8 | `oldtown` | Old Tungelheim | Altstadt | schwer | 17 | – | The Bullnuss | Häuserkampf auf drei Ebenen, Dächer, Tramtunnel; die Rathausuhr übertönt Lärm und öffnet Stundentüren, **ruft aber keine Gegner**; kein Nachschub, **spielbar** |
 | 9 | `forest` | Blackpine Forest | Winterwald auf der Hochebene | schwer | 18 | – | The Poacher | Schnee, Fußspuren, brechendes Eis, Schlitten, Wölfe, Fallen, **spielbar** |
-| 10 | `mine` | Hollow Mine | Bergwerk unter Tage | sehr schwer | 20 | – | The Lampman | immer dunkel, die Lampe verrät dich; eine Ebene aus Kammern und Stollen; lauter Aufzug, Geisterzug, singende Kristalle; kein Nachschub, **spielbar** |
+| 10 | `mine` | Hollow Mine | Bergwerk unter Tage | sehr schwer | 20 | – | The Mori | immer dunkel, die Lampe verrät dich; eine Ebene aus Kammern und Stollen; lauter Aufzug, Geisterzug, singende Kristalle; kein Nachschub, **spielbar** |
 | 11 | `checkpoint` | Checkpoint Zero | Grenzfestung | schwer | 22 | `Q-MAIN-4-03` (The Foreman) | Paulingo | Reise von West nach Ost durch eine begehbare Mauer: fünf Wege hindurch, Suchscheinwerfer, Alarm schließt das Tor und weckt die Wandgeschütze, **ruft aber niemanden**; Mohnfeld mit Minen, Visum für den Ausgang drüben; kein Nachschub |
 | 12 | `signal` | Signal Mountain | Funkstation | schwer | 25 | `Q-MAIN-5-02` (Whose Loot Is It?) | The Announcer | Sender nacheinander abschalten |
 
@@ -53,7 +53,7 @@ Der Boss ist **Paulingo**, der Einzige, der nicht in der Schlange stand: Er hat 
 
 ### Warum brennt in der Hollow Mine noch Licht?
 
-Weil einer zählt. Osric Hale war der Lampenmeister: Morgens gab er jedem Bergmann eine Lampe und eine Messingmarke, abends zählte er die Marken. Am Tag der Räumung blieb der Aufzug stehen, und einundvierzig Marken fehlten. Er ging hinunter, um die Leute zu holen, „back for supper“. Sie waren aber längst draußen, durch den alten Stollen hinter den Kristallen, und jeder dachte, ein anderer sagt es ihm (Questline-Masterplan, 10.17). Seitdem zündet er die Lampen an und zählt: das ist **The Lampman**. Wer eine Lampe trägt, ist für ihn einer, der noch nicht oben ist. Wer keine Marke hat, ist ein Dieb.
+Weil einer zählt. Osric Hale war der Lampenmeister: Morgens gab er jedem Bergmann eine Lampe und eine Messingmarke, abends zählte er die Marken. Am Tag der Räumung blieb der Aufzug stehen, und einundvierzig Marken fehlten. Er ging hinunter, um die Leute zu holen, „back for supper“. Sie waren aber längst draußen, durch den alten Stollen hinter den Kristallen, und jeder dachte, ein anderer sagt es ihm (Questline-Masterplan, 10.17). Seitdem zündet er die Lampen an und zählt: das ist **The Mori**. Wer eine Lampe trägt, ist für ihn einer, der noch nicht oben ist. Wer keine Marke hat, ist ein Dieb.
 
 Der frühere Plan mit drei Ebenen gilt nicht mehr: Alles liegt auf **einer Ebene**, in Kammern und Stollen (`MinePlan.cs`, Entwurf in `docs/superpowers/specs/2026-12-25-hollow-mine-design.md`). Es ist immer Nacht, und niemand kommt nach: 20 bis 26 Gegner sind von Anfang an da, geräumt bleibt geräumt.
 
@@ -115,7 +115,7 @@ Budget in MB im APK (geschätzt). Gebaut wird nicht streng nach Level, sondern s
 | 4 | Rust Harbor | 30 | wenig: Stockwerke, Ausgänge, Geschütz der Mauer | **im Bau** (seit 23.12.2026): Wasser und Boot, MS Halden, Anchor Street, Aquarium, Boxtown, Pfahldorf, Strand, Dschungel, 6 Ereignisse, The Dschungelmungel |
 | 5 | Old Tungelheim | 35 | Suburbs-Häuser (Townhouse, Terrace, Shop), Treppen und Stockwerke | **spielbar** (seit 23.12.2026): 18 begehbare Häuser mit Dächern, Uhrturm, Ratssaal, Theater, Straßenbahntunnel, 5 Ereignisse, The Bullnuss |
 | 6 | Blackpine Forest | 25 | Bäume, Büsche, Wachturm, Zelte | Jagdhütte, Nebel, Fußspuren, Fallen |
-| 7 | Hollow Mine | 30 | Kestrel Quarry als Vorbild (Aufbau, Dateien, Tests) | **spielbar** (seit 25.12.2026): Fels-Masse mit Kammern und Stollen, Grubenlampen, Aufzug, Geisterzug, Steinschlag, Kristallgrotte, 4 Ereignisse, The Lampman. APK-Größe noch nicht gemessen |
+| 7 | Hollow Mine | 30 | Kestrel Quarry als Vorbild (Aufbau, Dateien, Tests) | **spielbar** (seit 25.12.2026): Fels-Masse mit Kammern und Stollen, Grubenlampen, Aufzug, Geisterzug, Steinschlag, Kristallgrotte, 4 Ereignisse, The Mori. APK-Größe noch nicht gemessen |
 | 8 | Checkpoint Zero | 35 | wenig: Fahrzeuge, Container, Stockwerke | **spielbar** (seit 23.12.2026): Mauer mit Räumen und Wehrgang, Schlange, Wartestadt, Zollhalle, Mohnstreifen, andere Seite, Suchscheinwerfer, Alarm, Kofferband, 6 Ereignisse, Paulingo |
 | 9 | Signal Mountain | 30 | Mauern, Hallen innen, Generatoren | Funkmast, Schüsseln, Berggelände |
 

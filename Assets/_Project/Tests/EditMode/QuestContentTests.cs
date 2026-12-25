@@ -714,7 +714,7 @@ namespace Dustline.Tests
                 foreach (QuestObjective o in All(q))
                 {
                     if (o.kind == QuestKinds.Boss)
-                        Assert.AreEqual("the_lampman", o.target, q.id);
+                        Assert.AreEqual("the_mori", o.target, q.id);
                     if (o.kind == QuestKinds.Kill || o.kind == QuestKinds.Search || o.kind == QuestKinds.Extract || o.kind == QuestKinds.Fetch)
                         CollectionAssert.AreEqual(new[] { "mine" }, o.maps, q.id);
                     // 20 to 26 enemies, and none come later
@@ -746,7 +746,7 @@ namespace Dustline.Tests
                 Assert.IsTrue(MinePlan.IsOpen(p.x, p.z, 1f), p.id);
                 MinePlan.Chamber c = MinePlan.Of(zones[p.id]);
                 Assert.Less(new Vector2((p.x - c.Center.x) / c.Radius.x, (p.z - c.Center.y) / c.Radius.y).magnitude, 1f, p.id);
-                // the Great Dark belongs to the Lampman
+                // the Great Dark belongs to The Mori
                 Assert.Greater(Vector2.Distance(new Vector2(p.x, p.z), new Vector2(MinePlan.BossHome.x, MinePlan.BossHome.z)), MinePlan.ArenaRadius + p.r, p.id);
             }
 

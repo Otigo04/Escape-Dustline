@@ -174,7 +174,7 @@ namespace Dustline.Raid
                 Id = "mine", Name = "Hollow Mine", Short = "Hollow Mine", EnemiesMin = 20, EnemiesMax = 26, UnlockLevel = 20, Pin = new UnityEngine.Vector2(0.0934f, 0.4454f),
                 Tagline = "Underground, and the lamps are out",
                 Description = "Tunnels below the old headframe, dark at every hour. Your lamp shows you the way, and shows you to everybody else. The lift is quick, but the whole mine hears its bell.",
-                LootLevel = 6, Difficulty = RaidDifficulty.VeryHard, Enemies = "Elite raiders in the dark", Boss = "The Lampman",
+                LootLevel = 6, Difficulty = RaidDifficulty.VeryHard, Enemies = "Elite raiders in the dark", Boss = "The Mori",
                 Scene = Dustline.Core.SceneNames.RaidMine,
                 // no waves, not even when the time is up
                 Clock = new RaidClockSettings { Minutes = 22f, Reinforcements = false },

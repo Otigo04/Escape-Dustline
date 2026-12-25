@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 
 namespace Dustline.EditorTools
 {
-    // The Lampman of Hollow Mine: his values, body, machine gun, great lamp, the stone of Eternal Death, what he carries, his
+    // The Mori of Hollow Mine: his values, body, machine gun, great lamp, the stone of Eternal Death, what he carries, his
     // trophy, and his place in Resources/Enemies/EnemyContent.asset. Safe to run again: it writes only its own assets and
     // adds to the lists. Run it after Build Enemy Roster (that one writes the list anew).
     // Command line: -executeMethod Dustline.EditorTools.MineEnemyBuilder.Build
@@ -58,7 +58,7 @@ namespace Dustline.EditorTools
             Lampman();
             Content();
             AssetDatabase.SaveAssets();
-            Debug.Log("Mine enemies built: The Lampman.");
+            Debug.Log("Mine enemies built: The Mori.");
         }
 
         // CharacterBake reads the meshes in the game.
@@ -88,7 +88,7 @@ namespace Dustline.EditorTools
         {
             const string asset = Prefab;
             // no gun of his own: LampmanBoss fires it
-            Call("Enemy", asset, "The Lampman", EnemyRank.Boss, 1700f, Speed, 22f, 5f, 8.5f, 0.6f, "Weapon_EnemyRanged", "CorpseLampman", null, 7f);
+            Call("Enemy", asset, "The Mori", EnemyRank.Boss, 1700f, Speed, 22f, 5f, 8.5f, 0.6f, "Weapon_EnemyRanged", "CorpseLampman", null, 7f);
             Set(Asset<EnemyDefinition>($"{Root}/Enemies/{asset}.asset"), so =>
             {
                 so.FindProperty("weapon").objectReferenceValue = null;
@@ -149,7 +149,7 @@ namespace Dustline.EditorTools
             {
                 if (!items.TryGetValue(id, out ItemDefinition item))
                 {
-                    Debug.LogWarning($"Mine enemies: item {id} is missing, the Lampman goes without it.");
+                    Debug.LogWarning($"Mine enemies: item {id} is missing, The Mori goes without it.");
                     return default;
                 }
                 return new LootEntry { item = item, weight = weight, minCount = min, maxCount = max };
@@ -167,7 +167,7 @@ namespace Dustline.EditorTools
             Set(body, so =>
             {
                 so.FindProperty("id").stringValue = "corpselampman";
-                so.FindProperty("displayName").stringValue = "The Lampman";
+                so.FindProperty("displayName").stringValue = "The Mori";
                 so.FindProperty("description").stringValue = "A ledger with forty-one open lines, a pencil stub, and a tag he wore himself: number one. Next to it, in small letters: last man up turns off the light.";
                 so.FindProperty("table").objectReferenceValue = table;
                 Entries(so.FindProperty("guaranteed"), E("ammo_rifle", 1f, 40, 60), E("medkit", 1f), E("frag_grenade", 1f, 1, 2),

@@ -17,9 +17,9 @@ GameObject:
   - component: {fileID: 7337452927025088037}
   - component: {fileID: 253757104786769358}
   - component: {fileID: 8165173074279657351}
-  - component: {fileID: 3461183485143894889}
-  - component: {fileID: 2520055145211414916}
-  - component: {fileID: 8396074548458486955}
+  - component: {fileID: 3120949625817451047}
+  - component: {fileID: 5915830516137894493}
+  - component: {fileID: 320786530283595517}
   m_Layer: 0
   m_Name: Enemy_Lampman
   m_TagString: Untagged
@@ -210,7 +210,7 @@ MonoBehaviour:
   extras: []
   randomLook: 0
   runSpeed: 2.9
---- !u!114 &3461183485143894889
+--- !u!114 &3120949625817451047
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -224,7 +224,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.LampmanOutfit
   body: {fileID: 919132149155446097, guid: 29587a2a3d7244b0836ec186611cd25f, type: 3}
   lamp: {fileID: 919132149155446097, guid: e35ae219742d42e78b318b6b160aabb3, type: 3}
---- !u!114 &2520055145211414916
+--- !u!114 &5915830516137894493
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -244,7 +244,7 @@ MonoBehaviour:
   sweepDamage: 28
   shellDamage: 28
   slamDamage: 30
---- !u!114 &8396074548458486955
+--- !u!114 &320786530283595517
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

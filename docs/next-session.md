@@ -13,7 +13,7 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Werte jetzt (Verkaufswert, gerechnet):** Kisten rund +2 bis +7 %, Gegner +6 %, Events +15 bis +31 %, Bosse +5 bis +24 % (mehr auf schweren Karten). 5 % mehr XP überall (`GameState.XpGain`).
 - **Gerufene Abwürfe:** Marke „Your drop“ auf beiden Karten, bis die Kiste leer ist (`SupplyPlane.CalledAt`).
 
-## 25.12. nachmittags, Mac: Hollow Mine und The Lampman (Branch `mine/integration`)
+## 25.12. nachmittags, Mac: Hollow Mine und The Mori (Branch `mine/integration`)
 
 - **Stand:** Karte 11 ist gebaut und spielbar, lokal auf `mine/integration` (enthält `feedback-0.6.1`), nicht gepusht, keine Version gebaut. Plan und Zahlen: `docs/superpowers/specs/2026-12-25-hollow-mine-design.md`, `MinePlan.cs`.
 - **Boss nach Orhans Beschreibung:** Gewehr, Nachladen (ruhig), Strahl, Schwenk, Artillerie, Lampe kühlt ab (ruhig, 25 % mehr Schaden). Bei 50 % „Eternal Death“: dunkel, sechs Steine, dreimal 5 s Zielen und tödlicher Strahl, der Stein zerbricht. Werte in `LampmanPlan.cs`.

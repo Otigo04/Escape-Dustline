@@ -162,7 +162,7 @@ Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsich
 | **The Bullnuss** (eiserne Nuss an der Ankerkette, rennt in Säulen und ist dann benommen, schlägt die gefallene Glocke, wirft Leute hinaus) | Old Tungelheim, Ratssaal | keins, er ruft nie Hilfe | The Bullnuss Helmet | Akt XI, Weapon Dealer und Armor Dealer Kapitel 14; war Kraftmensch und Türsteher Bruno Nussbaum (10.13) |
 | **Paulingo** (1750 LP, Phasen bei 65 % und 30 %; wirft Molotows, legt Benzinspuren, schwingt den Beutesack, ruft den Fluchtwagen; je weniger Leben, desto schneller und stärker; Flasche aus der Hand schießen, vier Hydranten löschen) | Checkpoint Zero, Zero Plaza | kleine Maskierte (`matchstick`), höchstens drei zugleich und acht im Kampf | Paulingo's Mask | Akt XII (Abzweig `Q-MAIN-12-07`), Weapon Dealer Kapitel 15; ein Bankräuber (10.14) |
 | **The Dschungelmungel** (1550 LP, Phasen bei 66 % und 33 %; Kokosnüsse, Sturmlauf, Lianen, Wurzeln, Bananenschalen; sein Papagei sagt jeden Angriff an und lügt zuletzt manchmal; die Riesenblume Old Gertrude verschluckt ihn, wenn man ihn hineinlockt) | Rust Harbor, Lichtung im Dschungel | keins | The Mungel Mask | Akt XIII (Abzweig `Q-MAIN-13-07`), Weapon Dealer Kapitel 17; war der Schiffskoch Manfred Ungel (10.16) |
-| **The Lampman** (Salven aus dem Maschinengewehr mit ruhigen Phasen dazwischen, Laser aus der großen Lampe, Artillerie von oben; bei 50 % ETERNAL DEATH: es wird dunkel, dreimal zielt er 5 Sekunden, nur hinter einem Stein überlebt man) | Hollow Mine, The Great Dark | keins | The Lampman's Lantern | Akt XIV (Abzweig `Q-MAIN-14-05`); war der Lampenmeister Osric Hale (10.17) |
+| **The Mori** (Salven aus dem Maschinengewehr mit ruhigen Phasen dazwischen, Laser aus der großen Lampe, Artillerie von oben; bei 50 % ETERNAL DEATH: es wird dunkel, dreimal zielt er 5 Sekunden, nur hinter einem Stein überlebt man) | Hollow Mine, The Great Dark | keins | The Mori's Lantern | Akt XIV (Abzweig `Q-MAIN-14-05`); war der Lampenmeister Osric Hale (10.17) |
 | **The Foreman** (Phasen, ruft Verstärkung, Ofen als Gefahrenzone) | Industrial, Schmelze | Elite-Raider | Foreman's Master Key, Rivet Cannon und Welding Mask (5 %) | Akt IV, Weapon Dealer Kapitel 5 |
 
 ### 2.5 Weltzustands-Flags
@@ -1722,7 +1722,7 @@ Ein Nebenakt wie VII bis XIII: Er hängt nur an `Q-MAIN-1-02`. Er erzählt von e
 
 **Der Schluss.** Mara poliert die Marken und lässt eine neue stanzen, die Nummer eins: Osric gab jedem eine und hatte selbst nie eine, darum fiel nie auf, dass er fehlt. Der Läufer hängt sie an sein Brett und läutet den Aufzug. In der Nacht steht ein Licht oben am Förderturm und geht am Morgen wieder hinunter. „Thirty years of habit. But he took his break.“
 
-**The Lampman** ist Osric Hale. Er ist kein Böser, er macht Feierabend-Zählung. Wer eine Lampe trägt, gehört zu seinen Leuten; wer keine Marke hat, ist ein Dieb. Nach dem Kampf fragt er den Läufer nach seiner Nummer: „Forty-two.“ Er kommt wieder, darum darf man ihn mehrmals besiegen.
+**The Mori** ist Osric Hale. Er ist kein Böser, er macht Feierabend-Zählung. Wer eine Lampe trägt, gehört zu seinen Leuten; wer keine Marke hat, ist ein Dieb. Nach dem Kampf fragt er den Läufer nach seiner Nummer: „Forty-two.“ Er kommt wieder, darum darf man ihn mehrmals besiegen.
 
 | Quest | Name | ab Level | Aufgabe | Belohnung | nach |
 | --- | --- | --- | --- | --- | --- |
@@ -1730,7 +1730,7 @@ Ein Nebenakt wie VII bis XIII: Er hängt nur an `Q-MAIN-1-02`. Er erzählt von e
 | `Q-MAIN-14-02` | Forty-One Hooks | 21 | 4× `q_miner_tags` in `m_lake`, `m_chapel`, `m_bones`, `m_mill` bergen | 420 Coins, XP XL | `Q-MAIN-14-01` |
 | `Q-MAIN-14-03` | The Other Way Out | 22 | in `m_adit` die Kreide an der Wand lesen; extrahieren über `m_exit_adit` | 480 Coins, XP XL | `Q-MAIN-14-02` |
 | `Q-MAIN-14-04` | Somebody Tell Osric | 25 | 4× `q_miner_tags` und 1× `q_tag_one` in `m_lamp` aufhängen; extrahieren über `m_exit_lift` | 1100 Coins, XP Boss + 1000, Grinder LMG, Titel „Number Forty-Two“ | `Q-MAIN-14-03` |
-| `Q-MAIN-14-05` | The Lampman | 23 | The Lampman besiegen | 620 Coins, XP Boss | `Q-MAIN-14-02` |
+| `Q-MAIN-14-05` | The Mori | 23 | The Mori besiegen | 620 Coins, XP Boss | `Q-MAIN-14-02` |
 
 `Q-MAIN-14-05` ist ein Abzweig nach `Q-MAIN-14-02` mit eigener Linie (`mara_lampman`). Das Finale (`Q-MAIN-14-04`) hängt nicht daran.
 

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f06cd4af93eff94b9a724c958aec4e1, type: 3}
   m_Name: Enemy_Lampman
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyDefinition
-  displayName: The Lampman
+  displayName: The Mori
   rank: 2
   maxHealth: 1700
   moveSpeed: 2.9

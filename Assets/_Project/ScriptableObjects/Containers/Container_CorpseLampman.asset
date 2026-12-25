@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Container_CorpseLampman
   m_EditorClassIdentifier: Dustline::Dustline.Loot.ContainerDefinition
   id: corpselampman
-  displayName: The Lampman
+  displayName: The Mori
   description: 'A ledger with forty-one open lines, a pencil stub, and a tag he wore himself: number one. Next to it, in small letters: last man up turns off the light.'
   table: {fileID: 11400000, guid: 4943956ef87434f09907a4fc63b06ddb, type: 2}
   guaranteed:

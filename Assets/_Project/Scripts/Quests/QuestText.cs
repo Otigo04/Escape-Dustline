@@ -77,7 +77,7 @@ namespace Dustline.Quests
                 case "the_poacher": return "The Poacher";
                 case "the_powderman": return "The Powderman";
                 case "the_bullnuss": return "The Bullnuss";
-                case "the_lampman": return "The Lampman";
+                case "the_mori": return "The Mori";
                 case "paulingo": return "Paulingo";
                 case "the_dschungelmungel": return "The Dschungelmungel";
                 default: return "a boss";

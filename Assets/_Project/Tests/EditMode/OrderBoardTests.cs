@@ -192,7 +192,7 @@ namespace Dustline.Tests
         {
             GameState state = GameState.CreateNew();
             DailyOrders.Grant(state, new OrderDef { xp = 400, coins = 130, crystals = 2 });
-            Assert.AreEqual(400, state.Profile.TotalXp);
+            Assert.AreEqual(state.XpGain(400), state.Profile.TotalXp);
             Assert.AreEqual(GameState.StartCoins + 130, state.Wallet.Coins);
             Assert.AreEqual(GameState.StartCrystals + 2, state.Wallet.Crystals);
         }

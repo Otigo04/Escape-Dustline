@@ -44,11 +44,11 @@
       "reward": { "coins": 1100, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "grinder_lmg", "count": 1 } ], "title": "Number Forty-Two" }
     },
     {
-      "id": "Q-MAIN-14-05", "giver": "mara", "act": 14, "level": 23, "name": "The Lampman", "type": "BOSS", "maps": [ "mine" ], "after": [ "Q-MAIN-14-02" ],
+      "id": "Q-MAIN-14-05", "giver": "mara", "act": 14, "level": 23, "name": "The Mori", "type": "BOSS", "maps": [ "mine" ], "after": [ "Q-MAIN-14-02" ],
       "offer": "There is one more thing, and I did not want to say it. The raiders do not go into the big hall in the northeast. They call it the Great Dark. Something stands in there, as tall as a door and a half, with a hood and a mask, and in place of one hand it has a lamp. If you carry a light, you are one of his who has not come up yet. If you have no tag, you are a thief. You have a light and no tag, runner. Stay behind the rocks. When he takes aim for a long time, stand behind a stone, whatever happens.",
       "turnin": "He put the lamp down? (she says nothing for a while) And he asked you for your number. ... What did you say? 'Forty-two.' (she laughs and wipes her eyes) That is the best answer anybody could give him. Now he has one more to look after. He will stand there again tomorrow, runner. But I think he counts a little more slowly now.",
       "objectives": [
-        { "kind": "BOSS", "target": "the_lampman" }
+        { "kind": "BOSS", "target": "the_mori" }
       ],
       "reward": { "coins": 620, "xp_tier": "Boss" }
     },

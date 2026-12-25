@@ -88,7 +88,7 @@ namespace Dustline.Tests
             Assert.IsFalse(map.Clock.Reinforcements);
             Assert.AreEqual(20, map.EnemiesMin);
             Assert.AreEqual(26, map.EnemiesMax);
-            Assert.AreEqual("The Lampman", map.Boss);
+            Assert.AreEqual("The Mori", map.Boss);
             CollectionAssert.AreEqual(new[] { MinePlan.BossHome }, MapBosses.HomesFor(SceneNames.RaidMine));
         }
 

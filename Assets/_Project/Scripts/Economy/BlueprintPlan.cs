@@ -54,7 +54,7 @@ namespace Dustline.Economy
             Plan("bp_mule_frame", "Item_BpMuleFrame", "mule_frame", "Mule Frame", Rarity.Legendary, 560, 0, Workshop.ArmorForge, 9, 0,
                 "From the Armor Dealer's quests", "Drawn by a mule, says a note in the margin."),
             Plan("bp_longshot", "Item_BpLongshot", "longshot", "Longshot .50", Rarity.Legendary, 580, 0, Workshop.WeaponForge, 8, 8,
-                "From the Weapon Dealer's quests, rarely on the Lampman", "One gun, eleven pages."),
+                "From the Weapon Dealer's quests, rarely on The Mori", "One gun, eleven pages."),
         };
 
         public static IEnumerable<EconomyContent.Item> Items => All.Select(b => b.Item);

@@ -10,7 +10,7 @@ Stand 25.12.2026. Map-ID `mine`, Szene `Raid_Mine`, Level 20, Schwierigkeit VERY
 2. **Der Aufzug.** Lauter Ausgang (`ExitRule.CallIn`) in der Lift Hall: Glocke, der Korb kommt.
 3. **Der Geisterzug.** Eine Kette Loren rollt auf den Schienen durch die Karte, Licht voraus, überfährt alles.
 4. **Kristalle** singen und leuchten in der Grotto, sie geben Licht ohne Lampe.
-5. **The Lampman** in „The Great Dark“, der großen runden Halle im Nordosten.
+5. **The Mori** in „The Great Dark“, der großen runden Halle im Nordosten.
 
 **Farben:** Fels #4A4048, Fels dunkel #2A242C (Deckfläche der Wände fast schwarz #17131A), Boden #6B5A4C, Weg #7E6A56, Holz #7A5534, Eisen #5C6066, Rost #9C5230, Messing #C99A3B, Knochen #D9CDB4, Wasser #0E1A22. Leuchtend: Lampe #FFB45A, Kristall #4FE3D6 und #B46BFF, Pilz #7CF08A, Boss-Laser #FF3B24. Low poly, aber schön: klare Formen, gebrochene Kanten, warm gegen kalt. Nichts endet einfach, der Boden hat Details (Schotter, Bohlen, Pfützen, Schienen).
 
@@ -71,7 +71,7 @@ FBX in `Art/Models/Mine/`, Ursprung am Boden in der Mitte, Vorderseite -z, Maße
 
 Fehlt ein Modell, stellt der Builder einen grauen Kasten hin und nennt es im Bericht (wie bei Quarry).
 
-## 4. Der Boss: The Lampman
+## 4. Der Boss: The Mori
 
 Vorlage (nur Stimmung, nicht kopieren): `/Users/otigo_mac/Dustline/Escape_Dustline/Feedback/boss-lampman-vorlage.png`. Riesiger, massiger Räuber: dunkle Kapuze, Maske mit gebleckten Zähnen und zwei glühenden Lampenaugen, dunkelrotes Gewand mit orangem Saum, brauner Umhang, breite Gürtel mit Nieten, daran Grubenmarken. Rechts ein schweres Maschinengewehr, links ein schwarzer, genieteter Eisenkasten über der Faust: die große Lampe, aus ihr kommt der Laser. `BossKind.Lampman`, Prefab `Enemy_Lampman`, deutlich größer als alle anderen (Skalierung etwa 1,9).
 

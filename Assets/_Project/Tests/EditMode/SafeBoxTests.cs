@@ -147,7 +147,7 @@ namespace Dustline.Tests
             Assert.AreEqual(300, state.Stats.lootValue, "only the new gem (scrap is worth 0)");
             // the open scene may be a raid map, a harder one gives more
             float factor = Economy.LootLevels.Current?.Xp ?? 1f;
-            Assert.AreEqual(Mathf.RoundToInt(RaidRewards.XpExtractBonus * factor) + 300 / RaidRewards.LootValueDivisor, state.Profile.Xp - xpBefore);
+            Assert.AreEqual(state.XpGain(Mathf.RoundToInt(RaidRewards.XpExtractBonus * factor) + 300 / RaidRewards.LootValueDivisor), state.Profile.Xp - xpBefore);
             Assert.AreEqual(0, state.Storage.CountOf(gem));
         }
 
@@ -162,7 +162,7 @@ namespace Dustline.Tests
 
             manager.EndRaid(RaidState.Died);
 
-            Assert.AreEqual(RaidRewards.XpSurviveConsolation, GameSession.Current.Profile.Xp - xpBefore);
+            Assert.AreEqual(GameSession.Current.XpGain(RaidRewards.XpSurviveConsolation), GameSession.Current.Profile.Xp - xpBefore);
             Assert.AreEqual(0, GameSession.Current.Stats.lootValue);
         }
 
