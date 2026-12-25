@@ -32,7 +32,8 @@ namespace Dustline.Raid
             said.TryGetValue(news, out int turn);
             said[news] = turn + 1;
             string[] lines = Lines(news);
-            return string.Format(lines[turn % lines.Length], NameOf(at));
+            string words = string.Format(lines[turn % lines.Length], NameOf(at));
+            return char.ToUpperInvariant(words[0]) + words.Substring(1);
         }
 
         public static string[] Lines(SignalNews news)

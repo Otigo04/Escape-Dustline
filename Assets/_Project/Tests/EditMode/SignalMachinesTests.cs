@@ -49,6 +49,14 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void EveryLineBeginsWithACapital()
+        {
+            var voice = new SignalVoice();
+            for (int i = 0; i < 6; i++)
+                Assert.IsTrue(char.IsUpper(voice.Say(SignalNews.OffAir, SignalPlan.Of(SignalZone.WeatherGarden).Ground, i)[0]));
+        }
+
+        [Test]
         public void EveryPlaceHasItsOwnName()
         {
             foreach (SignalPlan.Place p in SignalPlan.Places)
