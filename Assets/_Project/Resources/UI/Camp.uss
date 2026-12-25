@@ -75,8 +75,9 @@
 
 /* ----- HUD ----- */
 /* the quests under the profile card, the goal line beside them (its touch area reaches 32 further to the left) */
-.round.quests-button { position: absolute; left: 0; top: 143px; margin: 0; padding: 14px 14px 12px 14px; align-items: stretch; }
-.quests-button .quests-label { font-size: 28px; margin: -4px 0 0 0; padding: 0; -unity-text-align: middle-center; }
+.round.quests-button { position: absolute; left: 0; top: 143px; margin: 0; padding: 14px 14px 22px 14px; align-items: stretch; }
+/* small and high enough to stay inside the metal ring of the round button */
+.quests-button .quests-label { font-size: 24px; margin: -4px 0 0 0; padding: 0; -unity-text-align: middle-center; }
 .hud > .next-goal { left: 164px; }
 
 .upgrade-here {
