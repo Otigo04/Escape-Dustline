@@ -56,6 +56,8 @@ namespace Dustline.Cheats
                 list.Add(Checkpoint(kind));
             foreach (HarborEvent kind in Enum.GetValues(typeof(HarborEvent)))
                 list.Add(Harbor(kind));
+            foreach (MineEvent kind in Enum.GetValues(typeof(MineEvent)))
+                list.Add(Mine(kind));
             foreach (ValeriaEvent kind in Enum.GetValues(typeof(ValeriaEvent)))
                 list.Add(Valeria(kind));
             foreach (SuburbsEvent kind in Enum.GetValues(typeof(SuburbsEvent)))
@@ -136,6 +138,19 @@ namespace Dustline.Cheats
             {
                 QuarryDirector director = QuarryDirector.Current;
                 return Force(QuarryPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
+            }
+        };
+
+        static Entry Mine(MineEvent kind) => new Entry
+        {
+            Map = MinePlan.MapId, Name = NameOf(kind), Hint = HintOf(kind),
+            Running = () => MineDirector.Current != null && MineDirector.Current.IsRunning(kind),
+            Place = kind == MineEvent.LampsOut ? null : () => MineDirector.Current != null ? MineDirector.Current.PlaceOf(kind) : Vector3.zero,
+            Beside = () => MineDirector.Current.BesideOf(kind),
+            Start = () =>
+            {
+                MineDirector director = MineDirector.Current;
+                return Force(MinePlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
             }
         };
 
@@ -380,6 +395,28 @@ namespace Dustline.Cheats
                 case QuarryEvent.RunawayTruck: return "Down the haul road, deadly, 3 crates";
                 case QuarryEvent.LunchBreak: return "45 s, everybody goes to the canteen";
                 default: return "Falcons circle a camp: leader, 2 crates";
+            }
+        }
+
+        static string NameOf(MineEvent kind)
+        {
+            switch (kind)
+            {
+                case MineEvent.CaveIn: return "Cave-in";
+                case MineEvent.GhostTrain: return "Ghost train";
+                case MineEvent.CrystalSong: return "Crystal song";
+                default: return "Lamps out";
+            }
+        }
+
+        static string HintOf(MineEvent kind)
+        {
+            switch (kind)
+            {
+                case MineEvent.CaveIn: return "6 s circles in a tunnel, rocks, ore with a case";
+                case MineEvent.GhostTrain: return "Runs the rails, deadly, loses a crate at the lift";
+                case MineEvent.CrystalSong: return "60 s, the grotto hears nothing, rare crystal";
+                default: return "45 s dark, only crystals and your flashlight";
             }
         }
 

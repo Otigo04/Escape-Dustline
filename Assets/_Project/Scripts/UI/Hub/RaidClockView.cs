@@ -201,8 +201,9 @@ namespace Dustline.UI
             OldTownDirector town = OldTownDirector.Current;
             CheckpointDirector checkpoint = CheckpointDirector.Current;
             HarborDirector harbor = HarborDirector.Current;
+            MineDirector mine = MineDirector.Current;
             PlaceDirector place = PlaceDirector.Current;
-            string line = depot != null ? depot.HudLine : forest != null ? forest.HudLine : quarry != null ? quarry.HudLine : town != null ? town.HudLine : checkpoint != null ? checkpoint.HudLine : harbor != null ? harbor.HudLine : place != null ? place.HudLine : "";
+            string line = depot != null ? depot.HudLine : forest != null ? forest.HudLine : quarry != null ? quarry.HudLine : town != null ? town.HudLine : checkpoint != null ? checkpoint.HudLine : harbor != null ? harbor.HudLine : mine != null ? mine.HudLine : place != null ? place.HudLine : "";
             // when the storm takes health nothing else matters
             string storm = StormToll.Current != null ? StormToll.Current.Line : "";
             if (storm != "")
@@ -216,7 +217,7 @@ namespace Dustline.UI
                 // written a few times a second by the director of the map
                 trains.text = line;
                 trains.style.top = town != null ? LineTopTown : LineTop;
-                trains.style.color = (storm != "" || (depot != null ? depot.HudAlarm : forest != null ? forest.HudAlarm : quarry != null ? quarry.HudAlarm : town != null ? town.HudAlarm : checkpoint != null ? checkpoint.HudAlarm : harbor != null ? harbor.HudAlarm : place != null && place.HudAlarm)) ? Storm : Calm;
+                trains.style.color = (storm != "" || (depot != null ? depot.HudAlarm : forest != null ? forest.HudAlarm : quarry != null ? quarry.HudAlarm : town != null ? town.HudAlarm : checkpoint != null ? checkpoint.HudAlarm : harbor != null ? harbor.HudAlarm : mine != null ? mine.HudAlarm : place != null && place.HudAlarm)) ? Storm : Calm;
             }
 
             if (banner.style.display == DisplayStyle.Flex && (Time.unscaledTime > bannerUntil || !visible))
