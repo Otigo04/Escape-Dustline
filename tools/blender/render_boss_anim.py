@@ -28,10 +28,11 @@ exec(compile(open(ns["__file__"], encoding="utf-8").read(), "char5.py", "exec"),
 arm, lp, ca = ns["arm"], ns["lp"], ns["char_anim"]
 sys.path.insert(0, HERE)
 import boss_anim as ba
-# the Lampman has no clips of his own (BossMoves.Moves): for the pictures only, never exported
+# these have no clips of their own (BossMoves.Moves): for the pictures only, never exported
 if "export" not in args:
     for table in (ba.CLIPS, ba.CONTACT, ba.KEYS):
-        table.update({n.replace("Compactor", "Lampman"): v for n, v in table.items() if n.startswith("Compactor_")})
+        for his, borrowed in (("Lampman", "Compactor"), ("Weatherman", "Compactor"), ("Lineman", "Poacher"), ("Announcer", "Switchman")):
+            table.update({n.replace(borrowed, his): v for n, v in table.items() if n.startswith(borrowed + "_")})
 
 MODELS = os.path.join(ROOT, "Assets", "_Project", "Art", "Models")
 SWITCHED = ("Hair_", "Hat_", "Backpack_", "Extra_", "Gear_")
@@ -69,6 +70,12 @@ BOSSES = {
     # as in MineEnemyBuilder (lampman/make_lampman.py): moves with the clips of the Compactor (BossMoves), the lamp upright where the door is
     "Lampman": dict(wear=(), only=("Nothing",), body="Lampman_Body", eyes=True, eye=((0.050, -0.172, 1.123), (0.052, 0.020, 0.052), "#FFB45A"), folder=os.path.join("Mine", "Enemies"), top="#7E2020", pants="#33251D",
                     skin="#D8B48A", hair="#2B1C15", gun="Acc_LampmanGun", gear=[], left="Acc_LampmanLamp", upright=True, scale=1.9),
+    # as in SignalEnemyBuilder (signalboss/): clips of the Poacher, the Compactor and the Switchman
+    "Lineman": dict(wear=(), only=("Nothing",), body="Lineman_Body", folder=os.path.join("Signal", "Enemies"), top="#D8692C", pants="#A2481C", skin="#C98F66", hair="#2B1C15", gun="Acc_LinemanGun", gear=[], left=None, scale=1.35),
+    "Weatherman": dict(wear=(), only=("Nothing",), body="Weatherman_Body", folder=os.path.join("Signal", "Enemies"), top="#D9AE2E", pants="#3A4650", skin="#D9A17C", hair="#ECE8DC", gun="Acc_WeathermanHorn", gear=[],
+                       left="Acc_WeathermanUmbrella", upright=True, scale=1.7),
+    "Announcer": dict(wear=(), only=("Nothing",), body="Announcer_Body", folder=os.path.join("Signal", "Enemies"), top="#7A2436", pants="#1F2024", skin="#E6C3A6", hair="#D5D8DC", gun="Acc_AnnouncerStand", gear=[],
+                      left="Acc_AnnouncerPapers", upright=True, scale=1.45),
 }
 HARVEST = os.path.join("Harvest", "Enemies")
 SPARE = Vector((0.150, 0.232, 0.690))
@@ -202,7 +209,7 @@ def outfit(boss):
         out += [("mask_held", "HandL", d, palm @ Matrix.Translation(MASK) @ m, {}) for d, m in imported(os.path.join(enemies, "Mungel_MaskCracked.fbx"))[0]]
         # on the left shoulder (MungelParrot.Seat)
         out += [("bird", "Chest", d, Matrix.Translation(Vector(PARROT)) @ Matrix.Diagonal((0.72, 0.72, 0.72, 1)) @ m, {}) for d, m in imported(os.path.join(enemies, "Captain_Peanut.fbx"))[0]]
-    elif "body" in b and not b.get("upright"):
+    elif "body" in b and b["left"] and not b.get("upright"):
         found = imported(os.path.join(enemies, b["left"] + ".fbx"))[0]
         # ReaperOutfit.Belt: two sickles crossed on his back, tucked into the rope; the grip and where blade and edge point
         for side, depth in ((-1, 0.172), (1, 0.190)):

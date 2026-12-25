@@ -31,32 +31,24 @@ namespace Dustline.Enemies
             public bool On;
         }
 
-        struct Falling
-        {
-            public GroundMark Mark;
-            public Vector3 At;
-            public float Lands;
-            public bool On;
-        }
-
         readonly Cable[] cables = new Cable[LinemanMath.Cables];
-        readonly Falling[] drops = new Falling[3];
+        readonly BossDrops drops = new BossDrops(3, AbilityFx.Current, LinemanMath.DropRadius, LinemanMath.DropWarn);
         readonly List<LinemanFuse> masts = new List<LinemanFuse>();
         readonly List<Vector3> feet = new List<Vector3>();
         readonly LinemanPlan plan = new LinemanPlan();
 
         LinemanOutfit outfit;
-        CharacterController body;
+        BossFlight flight;
         GroundMark lane, ring;
         LampmanBeam beam;
         LineRenderer line;
         Transform world, dish;
         Quaternion dishRest;
-        Vector3 centre, aim, from, to;
+        Vector3 centre, aim, from;
         LinemanAttack attack;
-        float start, step, cableHurts, dishHurts, dishFrom, dishSide, dishLooks, nextDrop, nextJag, floor;
-        int shots, dropped, mastA, mastB;
-        bool struck, aloft, falling, arena, hinted, wasLeashed;
+        float start, step, cableHurts, dishHurts, dishFrom, dishSide, dishLooks, nextDrop, nextJag;
+        int shots, mastA, mastB;
+        bool struck, arena, hinted, wasLeashed;
 
         public override BossKind Kind => BossKind.Lineman;
         protected override float[] PhaseAt => LinemanPlan.Phases;
@@ -66,8 +58,8 @@ namespace Dustline.Enemies
         protected override float Rest => 0f;
 
         // on the rope only: while he falls he can be hit already
-        public bool IsInvulnerable => aloft && !falling;
-        public bool IsAloft => aloft;
+        public bool IsInvulnerable => IsAloft && !flight.Falling;
+        public bool IsAloft => flight != null && flight.Aloft;
         public LinemanAttack Attack => attack;
         public IReadOnlyList<LinemanFuse> Masts => masts;
         public float DamageFactor(in DamageInfo info) => Busy ? LinemanMath.FactorOf(attack) : 1f;
@@ -76,7 +68,7 @@ namespace Dustline.Enemies
         {
             base.Awake();
             TryGetComponent(out outfit);
-            TryGetComponent(out body);
+            flight = new BossFlight(Self, Lift);
             beam = new LampmanBeam(transform);
         }
 
@@ -85,7 +77,7 @@ namespace Dustline.Enemies
             base.Start();
             world = new GameObject("Lineman Wires").transform;
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(world.gameObject, gameObject.scene);
-            floor = AbilityFx.GroundUnder(transform).y;
+            float floor = AbilityFx.GroundUnder(transform).y;
             arena = gameObject.scene.name == SignalPlan.SceneName && BossMath.FlatDistance(Home, LinemanArena.Home) < 6f;
             centre = arena ? LinemanArena.Centre : new Vector3(Home.x, floor, Home.z);
             var placed = new List<Transform>();
@@ -361,15 +353,8 @@ namespace Dustline.Enemies
             mastA = LinemanMath.FirstMast(feet, transform.position, target.transform.position);
             mastB = (mastA + 1) % masts.Count;
             from = transform.position;
-            to = Middle(LinemanMath.OnRope(feet[mastA], feet[mastB], 0f));
-            aloft = true;
-            falling = false;
+            flight.TakeOff();
             nextDrop = Time.time + LinemanMath.ClimbSeconds + 0.4f;
-            dropped = 0;
-            Self.KeepsTrack = true;
-            // nobody bumps into a man on a rope, and no bullet stops at him
-            if (body != null)
-                body.enabled = false;
             Charge();
             Sound("ropeway_run", 1.4f, 0.8f);
             if (hinted)
@@ -377,8 +362,6 @@ namespace Dustline.Enemies
             hinted = true;
             BarkBubbles.Show(masts[mastB].transform, 3.4f, "SHOOT THE GLOWING MAST", AbilityFx.Current, true);
         }
-
-        Vector3 Middle(Vector3 ground) => new Vector3(ground.x, floor + Storeys.CentreHeight * transform.lossyScale.y, ground.z);
 
         // The two masts of his rope are under current.
         void Charge()
@@ -393,16 +376,16 @@ namespace Dustline.Enemies
         void Wires(Health target, float age, float dt)
         {
             Self.AbilityFace(DirectionTo(target.transform.position), dt * 2f);
-            if (falling)
+            if (flight.Falling)
             {
-                Fall();
+                if (flight.TickFall())
+                    Landed();
                 return;
             }
             if (age < LinemanMath.ClimbSeconds)
             {
                 float up = Mathf.SmoothStep(0f, 1f, age / LinemanMath.ClimbSeconds);
-                Self.AbilityFly(Vector3.Lerp(from, to, up));
-                Lift(LinemanMath.WireHeight * up);
+                flight.Fly(Vector3.Lerp(from, flight.Middle(LinemanMath.OnRope(feet[mastA], feet[mastB], 0f)), up), LinemanMath.WireHeight * up);
                 line.SetPosition(0, feet[mastA] + Vector3.up * 8f);
                 line.SetPosition(1, transform.position + Vector3.up * (LinemanMath.WireHeight * up + 1f));
                 line.enabled = true;
@@ -420,8 +403,7 @@ namespace Dustline.Enemies
                 gone = 0f;
                 Charge();
             }
-            Self.AbilityFly(Vector3.MoveTowards(transform.position, Middle(LinemanMath.OnRope(feet[mastA], feet[mastB], gone)), 12f * dt));
-            Lift(LinemanMath.WireHeight);
+            flight.Fly(Vector3.MoveTowards(transform.position, flight.Middle(LinemanMath.OnRope(feet[mastA], feet[mastB], gone)), 12f * dt), LinemanMath.WireHeight);
             if (age >= LinemanMath.ClimbSeconds + LinemanMath.WireSeconds)
             {
                 // nobody shot him down: he comes by himself, on his feet
@@ -431,56 +413,31 @@ namespace Dustline.Enemies
             if (Time.time < nextDrop)
                 return;
             nextDrop = Time.time + LinemanMath.DropEvery;
-            Drop(target);
-        }
-
-        void Drop(Health target)
-        {
-            int i = dropped++ % drops.Length;
-            drops[i].Mark ??= GroundMark.Disc(AbilityFx.Current);
-            drops[i].At = AbilityFx.GroundUnder(target.transform);
-            drops[i].Lands = Time.time + LinemanMath.DropWarn;
-            drops[i].On = true;
+            drops.Call(AbilityFx.GroundUnder(target.transform));
             Show(BossMove.Shot);
             Sound("charge_beep", 1.5f, 0.5f);
         }
 
-        void TickDrops()
+        void Dropped(Vector3 at)
         {
-            for (int i = 0; i < drops.Length; i++)
-            {
-                if (!drops[i].On)
-                    continue;
-                float left = drops[i].Lands - Time.time;
-                drops[i].Mark.ShowDisc(drops[i].At, LinemanMath.DropRadius, 1f - left / LinemanMath.DropWarn);
-                if (left > 0f)
-                    continue;
-                drops[i].On = false;
-                drops[i].Mark.Hide();
-                Vector3 above = aloft ? transform.position + Vector3.up * LinemanMath.WireHeight : drops[i].At + Vector3.up * 8f;
-                for (int k = 0; k < 2; k++)
-                    CombatFx.Arc(above, drops[i].At, AbilityFx.Current);
-                CombatFx.Shock(drops[i].At, LinemanMath.DropRadius);
-                AbilityFx.HurtCircle(drops[i].At, LinemanMath.DropRadius, dropDamage, gameObject, Self.Faction);
-                Sfx.Play("electric_zap", drops[i].At, 1f, 1.1f);
-            }
+            Vector3 above = IsAloft ? transform.position + Vector3.up * flight.Height : at + Vector3.up * 8f;
+            for (int k = 0; k < 2; k++)
+                CombatFx.Arc(above, at, AbilityFx.Current);
+            CombatFx.Shock(at, LinemanMath.DropRadius);
+            AbilityFx.HurtCircle(at, LinemanMath.DropRadius, dropDamage, gameObject, Self.Faction);
+            Sfx.Play("electric_zap", at, 1f, 1.1f);
         }
 
-        void OnFuseBroken(LinemanFuse fuse)
+        void OnFuseBroken(SignalTarget fuse)
         {
-            if (aloft && !falling && attack == LinemanAttack.Wires)
+            if (IsAloft && !flight.Falling && attack == LinemanAttack.Wires)
                 Falls(true);
         }
 
         void Falls(bool shot)
         {
-            falling = true;
             struck = shot;
-            step = Time.time;
-            from = transform.position;
-            to = from;
-            if (Storeys.Sample(new Vector3(from.x, floor + 0.1f, from.z), floor, 4f, out Vector3 free))
-                to = Middle(free);
+            flight.Fall(shot ? LinemanMath.FallSeconds : LinemanMath.DownSeconds);
             foreach (LinemanFuse fuse in masts)
                 fuse.Quiet();
             line.enabled = false;
@@ -488,14 +445,8 @@ namespace Dustline.Enemies
                 AbilityFx.Shout(Self, "NO! She let go!", AbilityFx.Current);
         }
 
-        void Fall()
+        void Landed()
         {
-            float seconds = struck ? LinemanMath.FallSeconds : LinemanMath.DownSeconds, gone = Mathf.Clamp01((Time.time - step) / seconds);
-            Self.AbilityFly(Vector3.Lerp(from, to, gone));
-            Lift(LinemanMath.WireHeight * (1f - gone * gone));
-            if (gone < 1f)
-                return;
-            Land();
             if (!struck)
             {
                 Through();
@@ -507,18 +458,6 @@ namespace Dustline.Enemies
             CombatFx.Shatter(AbilityFx.GroundUnder(transform), DestructibleKind.Sandbag, new Color(0.52f, 0.5f, 0.42f), 1.2f);
             CombatFx.Shake(0.45f, 0.2f);
             CombatFx.PlaySound(FxSynth.Sound.Explosion, transform.position, 0.5f, 1.2f);
-        }
-
-        // Back on the ground, however it came to it.
-        void Land()
-        {
-            if (!aloft)
-                return;
-            aloft = falling = false;
-            Lift(0f);
-            Self.AbilityFly(to);
-            if (body != null && !Body.IsDead)
-                body.enabled = true;
         }
 
         void Open(float age, float dt)
@@ -568,7 +507,7 @@ namespace Dustline.Enemies
             if (Body.IsDead)
                 return;
             TickCables();
-            TickDrops();
+            drops.Tick(Dropped);
             if (Leashed == wasLeashed)
                 return;
             wasLeashed = Leashed;
@@ -584,23 +523,16 @@ namespace Dustline.Enemies
         void ClearAll()
         {
             ClearCables();
-            for (int i = 0; i < drops.Length; i++)
-            {
-                drops[i].On = false;
-                drops[i].Mark?.Hide();
-            }
+            drops.Clear();
         }
 
         // Also after every attack that ran to its end.
         protected override void Interrupt()
         {
             base.Interrupt();
-            if (aloft)
-            {
-                if (!falling)
-                    Falls(false);
-                Land();
-            }
+            flight?.Land();
+            foreach (LinemanFuse fuse in masts)
+                fuse.Quiet();
             beam?.Off();
             if (line != null)
                 line.enabled = false;
@@ -618,8 +550,7 @@ namespace Dustline.Enemies
         {
             foreach (Cable c in cables)
                 c?.Mark.Destroy();
-            foreach (Falling drop in drops)
-                drop.Mark?.Destroy();
+            drops.Destroy();
             if (world != null)
                 Destroy(world.gameObject);
             base.OnDestroy();

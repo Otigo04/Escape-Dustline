@@ -386,7 +386,8 @@ namespace Dustline.Enemies
                         CombatFx.Shake(0.15f, 0.05f);
                     break;
                 case BossKind.Lineman:
-                    // the current jumps out of the drum on his back
+                case BossKind.Announcer:
+                    // the current jumps out of the drum on his back, out of his microphone
                     if (!Due(age, 0, 0.36f))
                         return;
                     for (int i = 0; i < 6; i++)
@@ -424,6 +425,7 @@ namespace Dustline.Enemies
                     break;
                 case BossKind.Compactor:
                 case BossKind.Lampman:
+                case BossKind.Weatherman:
                     // three times the door (his lamp) into the ground
                     if (!Due(age, 0, 0.3f) && !Due(age, 1, 0.58f) && !Due(age, 2, 0.86f))
                         return;

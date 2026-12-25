@@ -10,7 +10,7 @@ namespace Dustline.Tests
     // left standing when an attack is broken off.
     public class BossMoveTests
     {
-        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss, BossKind.Paulingo, BossKind.Dschungelmungel, BossKind.Lampman, BossKind.Lineman };
+        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss, BossKind.Paulingo, BossKind.Dschungelmungel, BossKind.Lampman, BossKind.Lineman, BossKind.Weatherman, BossKind.Announcer };
 
         static BossMoveInfo Info(BossKind boss, BossMove move)
         {
@@ -103,6 +103,15 @@ namespace Dustline.Tests
             Assert.AreEqual(LinemanMath.ButtWarn, Info(BossKind.Lineman, BossMove.Butt).Contact);
             Assert.AreEqual(LinemanMath.OpenSeconds, Info(BossKind.Lineman, BossMove.Stun).Length);
             Assert.AreEqual(VaultMath.Land, Info(BossKind.Lineman, BossMove.Leap).Contact);
+            // borrowed from the Compactor
+            Assert.AreEqual(WeathermanMath.HailCall, Info(BossKind.Weatherman, BossMove.Crane).Contact);
+            Assert.AreEqual(WeathermanMath.SlamWarn, Info(BossKind.Weatherman, BossMove.Crane).Contact);
+            Assert.LessOrEqual(Info(BossKind.Weatherman, BossMove.Warn).Contact, WeathermanMath.GustAgain);
+            Assert.LessOrEqual(Info(BossKind.Weatherman, BossMove.Stun).Length, WeathermanMath.RestSeconds);
+            // borrowed from the Switchman: the swing is started so late that it ends in the blow
+            Assert.AreEqual(1f, Info(BossKind.Announcer, BossMove.Sweep).Contact);
+            Assert.AreEqual(0.8f, Info(BossKind.Announcer, BossMove.Turn).Contact);
+            Assert.AreEqual(AnnouncerMath.OpenSeconds, Info(BossKind.Announcer, BossMove.Stun).Length);
             const BossKind mungel = BossKind.Dschungelmungel;
             Assert.AreEqual(MungelMath.NutsWarn, Info(mungel, BossMove.Throw).Contact);
             Assert.AreEqual(MungelMath.PawWarn, Info(mungel, BossMove.Warn).Contact);
