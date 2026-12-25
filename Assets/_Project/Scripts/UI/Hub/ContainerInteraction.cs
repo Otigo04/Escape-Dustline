@@ -46,6 +46,10 @@ namespace Dustline.UI
         public bool Searching => searching != null;
         public bool Busy => searching != null || nearest != null || Quests != null && Quests.Working;
 
+        // aiming, shooting or just hit: no button of the world shows (FightPause)
+        readonly FightPause pause = new FightPause();
+        public bool Fighting => pause.Active(Time.time);
+
         InventoryWindow window;
         LootContainer windowContainer;
 
@@ -59,6 +63,10 @@ namespace Dustline.UI
             avatar = health != null ? health.GetComponent<PlayerAvatar>() : null;
             controller = health != null ? health.GetComponent<PlayerController>() : null;
             weapon = health != null ? health.GetComponent<PlayerWeapon>() : null;
+            if (weapon != null)
+                weapon.Fired += OnFired;
+            if (health != null)
+                health.Damaged += OnDamaged;
 
             skills.SearchingLevelUp += OnLevelUp;
             Codex.CodexTracker.NewEntry += OnNewEntry;
@@ -72,6 +80,19 @@ namespace Dustline.UI
             Mastery.MasteryTracker.LevelUp -= OnMastery;
             if (skills != null)
                 skills.SearchingLevelUp -= OnLevelUp;
+            if (weapon != null)
+                weapon.Fired -= OnFired;
+            if (health != null)
+                health.Damaged -= OnDamaged;
+        }
+
+        void OnFired() => pause.Note(Time.time);
+
+        // bullets only: the storm, gas and falls are no fight
+        void OnDamaged(Health who, DamageInfo info)
+        {
+            if (info.Weapon != null && info.SourceTeam != health.Team)
+                pause.Note(Time.time);
         }
 
         void BuildUi(VisualElement safe)
@@ -123,6 +144,8 @@ namespace Dustline.UI
             }
 
             UpdateWindow();
+            if (weapon != null && weapon.IsAiming)
+                pause.Note(Time.time);
 
             if (searching != null)
             {
@@ -131,7 +154,7 @@ namespace Dustline.UI
             }
 
             // the choice of a grenade or a bandage opens over the same place and goes first
-            nearest = Quests != null && Quests.Working || screen.WindowOpen || screen.Hud != null && screen.Hud.ChoiceOpen ? null : FindNearest();
+            nearest = Fighting || Quests != null && Quests.Working || screen.WindowOpen || screen.Hud != null && screen.Hud.ChoiceOpen ? null : FindNearest();
             bool show = nearest != null;
             bool was = prompt.ClassListContains("visible");
             if (show)

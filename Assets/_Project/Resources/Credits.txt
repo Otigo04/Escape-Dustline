@@ -1,0 +1,46 @@
+// The credits of the game (Settings > Credits). Orhan writes here who helped. How it works:
+//   # Heading          starts a new block
+//   Name | what for    one line per person, the part after | may be left out
+//   // text            a note, never shown
+// A heading without names is not shown. The game only needs to be started again to show changes.
+
+# Game
+Orhan | Idea, design, everything. Otigo Games
+
+# Special thanks
+// Example, take away the two slashes and change it:
+// Max | Played every version and found the worst bugs
+
+# Playtesters
+// Max | First raid in Valeria
+
+# Music
+Tsorthan Grove
+vitalezzz
+Loyalty Freak Music
+nene
+cynicmusic
+Indieteur
+Kistol
+Adiutorium
+Centurion_of_war
+Cleyton Kauffman
+Dizzy Crow
+Eldritch Grim
+Emma_MA
+MintoDog
+NBJDLukasAbsolute
+Pro Sensory
+Ruskerdax
+skrjablin
+SubspaceAudio
+Sudocolon
+Trex0n
+yd
+
+# Sounds and font
+Everyone who shares recordings as CC0 | on Freesound, OpenGameArt and iNaturalist
+Dharma Type | Bebas Neue, SIL Open Font License 1.1
+
+# And you
+Thank you for playing the alpha.

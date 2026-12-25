@@ -114,7 +114,7 @@ namespace Dustline.UI
                 return;
             }
 
-            nearest = LockedDoor.Active.Count == 0 || containers.Busy || screen.WindowOpen || screen.Hud != null && screen.Hud.ChoiceOpen ? null : FindNearest();
+            nearest = LockedDoor.Active.Count == 0 || containers.Fighting || containers.Busy || screen.WindowOpen || screen.Hud != null && screen.Hud.ChoiceOpen ? null : FindNearest();
             Show(nearest);
             Keyboard keyboard = Keyboard.current;
             if (nearest != null && keyboard != null && keyboard.eKey.wasPressedThisFrame)

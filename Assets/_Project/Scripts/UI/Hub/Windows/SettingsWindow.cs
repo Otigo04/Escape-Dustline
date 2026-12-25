@@ -63,6 +63,10 @@ namespace Dustline.UI
             reset.style.marginTop = 10f;
             var aboutButtons = UiKit.Div("report-buttons");
             aboutButtons.Add(reset);
+            var credits = UiKit.Btn("Credits", () => Ctx.Host.Open(new CreditsWindow()), "btn-small");
+            credits.name = "credits-button";
+            credits.style.marginTop = 10f;
+            aboutButtons.Add(credits);
             if (Ctx.ReportBug != null)
             {
                 var report = UiKit.Btn("Report a bug", () => Ctx.ReportBug(), "btn-small", "btn-accent");

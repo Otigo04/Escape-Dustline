@@ -106,7 +106,7 @@ namespace Dustline.UI
                 Work(director);
             if (!run.Running)
             {
-                bool away = containers.Searching || doors.Turning || screen.WindowOpen || screen.Hud != null && screen.Hud.ChoiceOpen;
+                bool away = containers.Fighting || containers.Searching || doors.Turning || screen.WindowOpen || screen.Hud != null && screen.Hud.ChoiceOpen;
                 job = away ? default : director.JobHere();
             }
             // hits before the button do not count
