@@ -74,6 +74,11 @@
 .wm-panel .rs-diff { flex-shrink: 0; font-size: 28px; }
 .wm-tagline { font-size: 29px; color: rgb(240, 232, 220); margin: 0 0 0 12px; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
 
+/* the weather of the region, at the right end of the line under the name */
+.wm-weather { flex-direction: row; align-items: center; flex-shrink: 0; margin: 0 0 0 auto; padding: 0 0 0 12px; }
+.wm-weather-icon { width: 44px; height: 44px; flex-shrink: 0; margin: -6px 8px -6px 0; }
+.wm-weather-name { font-size: 28px; color: rgb(240, 232, 220); margin: 0; padding: 0; white-space: nowrap; }
+
 /* the only part that gives way (RaidPanelLayout has these sizes): the scroll view inside ends after a whole line */
 .wm-text { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; overflow: hidden; }
 .wm-scroll { flex-grow: 0; flex-shrink: 0; height: 100%; }

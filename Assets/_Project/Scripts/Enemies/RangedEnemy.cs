@@ -144,6 +144,10 @@ namespace Dustline.Enemies
         public static System.Func<EnemyDefinition, float> HealthScale = _ => 1f;
         // Set by a map (the power cut of the industrial zone): one more factor on how far enemies see.
         public static System.Func<float> SightScale = () => 1f;
+        // Set by the weather (WeatherDirector). Haze: the player beyond this many metres is not seen, shot at or hit by an ability,
+        // whatever else the enemy knows, because the player cannot see him either. WeatherNotice: factor on the detection range.
+        public static float Haze = float.PositiveInfinity;
+        public static float WeatherNotice = 1f;
         // Set by a map with cover to hide in (the crop of Harvest Fields): from how far this body can be seen at most.
         public static System.Func<Health, float> CoverRange = NoCover;
         static float NoCover(Health body) => float.PositiveInfinity;
@@ -159,6 +163,8 @@ namespace Dustline.Enemies
             HealthScale = _ => 1f;
             SightScale = () => 1f;
             CoverRange = NoCover;
+            Haze = float.PositiveInfinity;
+            WeatherNotice = 1f;
             PlayerEngagedAt = BossEngagedAt = float.NegativeInfinity;
             active.Clear();
             sharedGrenade = null;
@@ -166,7 +172,7 @@ namespace Dustline.Enemies
         }
 
         // The distance at which this enemy notices the player, used for every "do I see the player" decision.
-        public float EffectiveDetectionRange() => definition != null ? definition.DetectionRange * Mathf.Max(0f, DetectionScale()) * Mathf.Max(0f, SightScale()) : 0f;
+        public float EffectiveDetectionRange() => definition != null ? definition.DetectionRange * Mathf.Max(0f, DetectionScale()) * Mathf.Max(0f, SightScale()) * WeatherNotice : 0f;
 
         // The same for one body, which may hide in something.
         // Tall crop hides nobody from this one (The Reaper: it is his field).
@@ -200,8 +206,21 @@ namespace Dustline.Enemies
         float SightTo(Health body)
         {
             float range = Mathf.Min(EffectiveDetectionRange() * (mind != null && mind.IsWary(Time.time) ? WarySight : 1f), CoverTo(body));
+            if (targetIsPlayer)
+                range = Mathf.Min(range, Haze);
             return Rest != null ? Rest.Sight(range) : range;
         }
+
+        // The player stands behind the fog.
+        public bool Hazed()
+        {
+            if (!targetIsPlayer || float.IsPositiveInfinity(Haze) || target == null)
+                return false;
+            Vector3 d = target.transform.position - transform.position;
+            d.y = 0f;
+            return d.sqrMagnitude > Haze * Haze;
+        }
+
         // busy with something else when the raid starts (EnemyRest.Settle), null for most
         public EnemyRest Rest { get; set; }
         // on guard since the squad found one of its dead (BodyWatch)
@@ -555,7 +574,7 @@ namespace Dustline.Enemies
                 // only what the player can see may notice, shoot or throw at him; a fight with the other faction goes on
                 // anywhere (that is how the player comes across one)
                 bool level = SameStorey(target);
-                bool seen = level && (!targetIsPlayer || InPicture(Camera.main));
+                bool seen = level && (!targetIsPlayer || InPicture(Camera.main) && !Hazed());
                 if (mind == null && !engaged && seen && distance <= SightTo(target) && NoWallBefore())
                     engaged = true;
 
@@ -739,6 +758,8 @@ namespace Dustline.Enemies
 
         bool Veil()
         {
+            if (Hazed())
+                return true;
             if (!SmokeCloud.Any)
                 return FlashStatus.On(gameObject);
             if (Time.time >= nextVeilLook)
@@ -1398,7 +1419,8 @@ namespace Dustline.Enemies
 
         void Fire(WeaponDefinition weapon)
         {
-            if (target == null || target.IsDead)
+            // not the rest of a burst either, once the fog has closed
+            if (target == null || target.IsDead || Hazed())
                 return;
 
             Transform muzzle = MuzzleTransform;
@@ -1447,7 +1469,7 @@ namespace Dustline.Enemies
             {
                 Vector3 d = player.transform.position - transform.position;
                 d.y = 0f;
-                float seen = Mathf.Min(range, CoverTo(player));
+                float seen = Mathf.Min(range, CoverTo(player), Haze);
                 if (SameStorey(player) && (Time.time < playerAggroUntil || (d.sqrMagnitude <= seen * seen && IsOnScreen(Camera.main, transform.position))))
                     return player;
             }

@@ -9,6 +9,8 @@ namespace Dustline.World
     public static class MapSky
     {
         public static System.Func<SkyState, SkyState> Modifier;
+        // The weather of the region, over whatever the map does (WeatherDirector). Null: none.
+        public static System.Func<SkyState, SkyState> Weather;
         // A map without a sky (the mine) is always this dark, also for the enemies' sight. Null: by the clock.
         public static float? FixedDarkness;
         // how much of the moonlight that keeps shapes readable (NightFill) there is
@@ -20,10 +22,16 @@ namespace Dustline.World
         static void ResetStatics()
         {
             Modifier = null;
+            Weather = null;
             FixedDarkness = null;
             Fill = 1f;
         }
 
-        public static SkyState Apply(SkyState s) => Modifier == null ? s : Modifier(s);
+        public static SkyState Apply(SkyState s)
+        {
+            if (Modifier != null)
+                s = Modifier(s);
+            return Weather == null || FixedDarkness != null ? s : Weather(s);
+        }
     }
 }

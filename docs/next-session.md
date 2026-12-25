@@ -3,24 +3,47 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
-**Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
+## Hier weitermachen (Stand 25.12. abends, Branch `signal/map`, gepusht)
 
-## 25.12., Mac: Signal Mountain dichter, Broadcasting House (Branch `signal/map`, nicht gepusht)
+Orhan hat pausiert. Das Hauptprojekt steht auf `signal/map`, der Arbeitsordner `agents-0.6.1/world` ist losgelöst (detached). Vorschaubilder: `~/Dustline/Signal_Mountain_Vorschau/` (1 bis 31).
 
-- **Entwurf:** `superpowers/specs/2026-12-25-signal-mountain-dichte-design.md` (sechs große Häuser, 16 Schlossräume, mindestens 40 Gebäude). Von Orhan freigegeben.
-- **Fertig:** kaputte Stellen und Brücke, dazu das Broadcasting House: drei Etagen, zwei Treppen, drei Schlossräume, 13 Wachen. Im Editor gespielt: beide Treppen, alle drei Türen, Tresore, Kämpfe auf jeder Etage.
-- **Schlösser auf der unfertigen Karte:** `RaidMap.Draft` nennt die Szene, solange die Karte zu ist. Mit den Ausgängen wird daraus `Scene`.
-- **Offen beim Haus:** Bildrate auf dem Handy messen.
-- **Danach:** Hotel Longwave, Garrison, Observatory, Power House, Cable Works, dann kleine Gebäude und Inhalt (Schritt 5 im ersten Entwurf).
-- **Danach zuerst (Wunsch von Orhan, 25.12.): Wetter für alle Karten.**
-  - Ein Wetter für die ganze Region, auf jeder Karte dasselbe. Es hält mehrere Raids (etwa 2 bis 4 sonnige, dann Nieselregen, bewölkt, Sturm) und springt nicht nach jedem Raid.
-  - Arten: sonnig, bewölkt, Nieselregen, Regen, Sturm, Nebel. Nebel seltener.
-  - Nebel muss fair sein: Gegner sehen den Spieler nicht weiter, als er sie sieht.
-  - Anzeige bei der Kartenauswahl, dezent, mit Symbol (Wolke, Wolke mit Strichen nach unten, Wolke mit Balken).
-  - Im Raid wirklich zu sehen, dazu angenehme, leise Regen- und Sturmgeräusche.
-- **Beim Testen:** Gegner nicht mit `enabled = false` ruhigstellen. Sie fallen aus `RangedEnemy.Active`, und der FloorTracker versteckt sie nicht mehr.
+### Fertig in dieser Session
 
-## 25.12. nachts, Mac: Signal Mountain, Gelände und drei Bosse (Branch `signal/map`, nicht gepusht)
+- **Hotel Longwave:** drei Etagen, zwei Treppen, drei Eingänge, drei Schlossräume (Kitchen Store, Hotel Safe, Room 207), eigene Wachen. Im Editor gespielt: alle Treppen und Türen begehbar, Schlösser öffnen, Tresore stehen frei.
+- **Tresore** suchen in jedem Schlossraum zuerst Plätze mit mehr Abstand (`KeyDirector`).
+- **Wetter für alle Karten** (`Scripts/Raid/Weather/`): sonnig, bewölkt, Nieselregen, Regen, Sturm, Nebel. Ein Wetter für die ganze Region, bleibt 1 bis 4 Raids, steht im Spielstand (`GameState.Weather`). Übergänge und Dauer: `WeatherPlan`. Werte für Licht, Tropfen und Sicht: `WeatherLook`.
+  - Blackpine Forest bekommt statt Regen Schnee, Hollow Mine liegt unter Tage und hat kein Wetter. Tutorial und Arena haben immer Sonne.
+  - Nebel: Gegner sehen und schießen höchstens 8 m weit (`RangedEnemy.Haze`). Gemessen: 78 Schüsse im Nebel, der weiteste aus 7,97 m; bei Sonne bis 10,5 m.
+  - Anzeige mit Symbol in der Kartenauswahl. Symbole zeichnet `tools/ui_weather_icons.py`.
+  - Geräusche: CC0-Aufnahmen, Quellen in `Audio/QUELLEN.md`, Rezepte in `tools/audio/recipes.py`.
+  - **Zum Testen:** Cheat-Menü, Reiter World, Abschnitt "Weather (all maps)".
+
+### To-dos
+
+1. **Wetter fertig prüfen**
+   - Orhan testet alle sechs Arten und hört Regen und Donner an (Lautstärke wurde nie mit dem Ohr geprüft).
+   - Schneesturm in Blackpine ist noch zu schwach, er sieht fast wie leichter Schnee aus.
+   - Das kleine Geschütz (`MiniTurret`) kennt die Nebelgrenze noch nicht. Angriffe der Bosse im Nebel einzeln ansehen.
+   - Noch nicht angesehen: Nacht mit Regen und Nebel, Signal Mountain (verschiedene Höhen), Regen im offenen Haus, Blitz als Bild, Nebel zusammen mit den Events, die eigenen Nebel oder Sturm haben.
+   - Bildrate auf dem Handy bei Sturm und Nebel messen.
+2. **Signal Mountain, große Häuser:** The Garrison, Observatory, Power House, Cable Works. Danach die fünf Schlossräume in vorhandenen Häusern (Relay Hall, Tape Archive, Concert Hall, Radio Museum, Bunker). Entwurf: `superpowers/specs/2026-12-25-signal-mountain-dichte-design.md`.
+3. **Dichte:** jetzt 23 Gebäude, Ziel mindestens 40, dazu Mauern und Höfe. Schlüssel sollen bevorzugt im Nachbarhaus liegen (noch nicht gebaut).
+4. **Schritt 5, Inhalt:** Gegner und Kisten, vier Ausgänge, besondere Items, Trophäenwand und Erfolge, Quests, sechs Events, Bosse auf die Karte setzen, Karte überall eintragen. Mit den Ausgängen wird aus `RaidMap.Draft` `Scene`.
+5. **Schritt 6:** Minimap, Handy-Messung, voller Testlauf. Dann Merge nach `feedback-paul-5` und Android-APK (Version über 0.7.0, Eintrag in `devlog/CHANGELOG.md`; dabei Backup, Vibration und Absturzbericht am Handy prüfen).
+6. **Kleinigkeiten:** Rote Ansagen des Announcers sind auf rotem Boden schwer lesbar. `Acc_AnnouncerPapers.fbx` einmal neu exportieren. Musik im Hafen anhören. Das Schild am Hotel ist etwas schmaler als sein Text. Schlösser wurden nur per Skript geöffnet, noch nie mit einem echten Schlüssel aus der Tasche.
+
+### Testlauf
+
+Voller Lauf nach dem Wetter läuft noch, Ergebnis folgt. Vor dem Wetter: 3492 von 3495 grün.
+
+### Stolperfallen
+
+- Vor und hinter jeder Treppe 2 m Platz lassen, sonst reißt der Laufweg für Gegner ab. Der Kartenbau meldet dann "no whole path".
+- Gegner für Bilder nicht mit `enabled = false` ruhigstellen: Sie fallen aus `RangedEnemy.Active`, und der FloorTracker versteckt sie nicht mehr.
+- Schlösser auf der unfertigen Karte brauchen `RaidMap.Draft`.
+- Das ffmpeg auf dem Mac kann kein Vorbis schreiben. `tools/audio/master.py` nimmt dann das Python-Paket `soundfile`.
+
+## 25.12. nachts, Mac: Signal Mountain, Gelände und drei Bosse (Branch `signal/map`)
 
 - **Stand:** Gelände, drei Sender, Stimme und Suchscheinwerfer stehen, dazu The Lineman, The Weatherman und The Announcer mit Modellen, Prefabs, Beute und Trophäen als Items. Entwurf: `superpowers/specs/2026-12-25-signal-mountain-design.md`. Bilder: `~/Dustline/Signal_Mountain_Vorschau/`.
 - **Im Play Mode gesehen (Editor, unverwundbarer Spieler):** Lineman mit Sicherung, Absturz und Schüssel-Strahl; Weatherman mit Blitzableiter, Ballonseil und Nebel; Announcer mit Ansagen, Dead Air und Final Bulletin; Tod aller drei.

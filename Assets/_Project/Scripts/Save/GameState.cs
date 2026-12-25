@@ -157,6 +157,7 @@ namespace Dustline.Save
             RaidInProgress = false;
             RaidSeed = 0;
             FirstRaidDone = true;
+            PassWeather();
             RaiseChanged();
         }
 
@@ -176,6 +177,7 @@ namespace Dustline.Save
             RaidSeed = 0;
             Stats.deaths++;
             Stats.raids++;
+            PassWeather();
             QuestsSave.raidLost = true;
             AbandonedRaidNotice = true;
             RaiseChanged();
@@ -279,6 +281,11 @@ namespace Dustline.Save
         }
 
         public Raid.ContractBook Contracts { get; } = new Raid.ContractBook();
+        // What hangs over the region, the same on every map. Every raid that ends brings the next one closer.
+        public Raid.SavedWeather Weather { get; private set; } = Raid.WeatherPlan.Start();
+        public void SetWeather(Raid.WeatherKind kind) => Weather = new Raid.SavedWeather { kind = (int)kind, left = 3 };
+        void PassWeather() => Weather = Raid.WeatherPlan.After(Weather, new System.Random(Guid.NewGuid().GetHashCode()));
+
         public Raid.SavedWanted Wanted { get; private set; } = new Raid.SavedWanted();
 
         // Trophies that came home at least once: they hang on the wall in the camp (Hub.TrophyWall).
@@ -569,6 +576,7 @@ namespace Dustline.Save
             data.trophyWall = true;
             data.heat = Contracts.ToSave();
             data.wanted = new Raid.SavedWanted { week = Wanted.week, trophy = Wanted.trophy, paid = Wanted.paid };
+            data.weather = Raid.WeatherPlan.Read(Weather);
             data.trophiesHome.AddRange(trophiesHome);
             data.buildings = Buildings.ToSave();
             data.builders = Buildings.Builders;
@@ -755,6 +763,7 @@ namespace Dustline.Save
             state.Contracts.Restore(data.heat);
             if (data.wanted != null)
                 state.Wanted = new Raid.SavedWanted { week = data.wanted.week, trophy = data.wanted.trophy ?? "", paid = data.wanted.paid };
+            state.Weather = Raid.WeatherPlan.Read(data.weather);
             IEnumerable<string> home = data.trophyWall ? data.trophiesHome : data.trophiesDropped;
             if (home != null)
                 foreach (string id in home)

@@ -138,7 +138,7 @@ namespace Dustline.Raid
         }
 
         // Soft values on a wrapped grid, two sizes of them.
-        static Texture2D MakeNoise(int size)
+        internal static Texture2D MakeNoise(int size)
         {
             var random = new System.Random(20261);
             var pixels = new Color32[size * size];

@@ -76,6 +76,8 @@ namespace Dustline.Enemies
             if (now < nextShot)
                 return;
             nextShot = now + Mathf.Max(0.05f, gun.FireInterval);
+            if (Self.Hazed())
+                return;
             // the shots wander from edge to edge of the cone
             wave += 0.55f;
             Vector3 way = Quaternion.AngleAxis(Mathf.Sin(wave) * cone * 0.42f, Vector3.up) * transform.forward;

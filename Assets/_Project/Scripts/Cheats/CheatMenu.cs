@@ -517,6 +517,15 @@ namespace Dustline.Cheats
             quick.Add(Switch("Flashlight", () => PlayerFlashlight.IsOn, v => Say(CheatActions.Flashlight(v))));
             body.Add(quick);
 
+            Section("Weather (all maps)");
+            var weather = Row();
+            foreach (WeatherKind kind in System.Enum.GetValues(typeof(WeatherKind)))
+            {
+                WeatherKind captured = kind;
+                weather.Add(Btn(kind.ToString(), () => Say(CheatActions.SetWeather(captured))));
+            }
+            body.Add(weather);
+
             Section("Slow motion");
             body.Add(SliderRow("Speed", 0.1f, 1f, Time.timeScale, SetTimeScale, "x{0:0.00}"));
             var slow = Row();

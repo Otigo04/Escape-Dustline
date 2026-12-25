@@ -78,7 +78,7 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | CC0 | `shot_energy`, `shot_energy_far`, `shot_lmg`, `shot_lmg_far`, `shot_pistol`, `shot_pistol_far`, `shot_railgun`, `shot_railgun_far`, `shot_revolver`, `shot_revolver_far`, `shot_rifle`, `shot_rifle_far`, `shot_sawedoff`, `shot_sawedoff_far`, `shot_shotgun`, `shot_shotgun_far`, `shot_smg`, `shot_smg_far`, `shot_sniper`, `shot_sniper_far` |
 | [Impact](https://opengameart.org/content/impact) | CC0 | `impact_concrete`, `impact_flesh`, `impact_metal`, `impact_wood`, `player_hurt` |
 | [50 CC0 Sci-Fi SFX](https://opengameart.org/content/50-cc0-sci-fi-sfx) | CC0 | `shot_energy`, `shot_energy_far` |
-| [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2) | CC0 | `dry_fire`, `impact_dirt`, `impact_metal`, `impact_wood`, `lake_drain`, `lake_fill`, `step_metal_run`, `step_metal_walk` |
+| [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2) | CC0 | `dry_fire`, `impact_dirt`, `impact_metal`, `impact_wood`, `lake_drain`, `lake_fill`, `step_metal_run`, `step_metal_walk`, `thunder_roll` |
 | [30 CC0 SFX loops](https://opengameart.org/content/30-cc0-sfx-loops) | CC0 | `lake_drain`, `pivot_start`, `slag_flow` |
 | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | CC0 | `ice_splash` |
 | [Hunting horn tone](https://commons.wikimedia.org/wiki/File:Hunting_horn_tone.ogg) | CC0 | `season_horn`, `stag_call` |
@@ -137,3 +137,5 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [Determined Pursuit (epic orchestra loop)](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) | Emma_MA | CC0 | `music_boss_06` |
 | [The Final Battle](https://opengameart.org/content/the-final-battle) | skrjablin | CC0 | `music_boss_07` |
 | [Boss Battle #9 (Metal)](https://opengameart.org/content/boss-battle-9-metal) | nene | CC0 | `music_boss_08` |
+| [Rain (loopable)](https://opengameart.org/content/rain-loopable) | CC0 | `rain_drizzle`, `rain_steady`, `rain_storm` |
+| [rain and thunders](https://opengameart.org/content/rain-and-thunders) | CC0 | `thunder_roll` |

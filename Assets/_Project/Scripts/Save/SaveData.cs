@@ -95,6 +95,9 @@ namespace Dustline.Save
         public List<Raid.SavedHeat> heat = new List<Raid.SavedHeat>();
         public Raid.SavedWanted wanted = new Raid.SavedWanted();
 
+        // The weather of the region (Raid.WeatherPlan). Older files lack it: sun.
+        public Raid.SavedWeather weather = new Raid.SavedWeather();
+
         // The safe container with the place of every item (T5). Older files lack it: it starts empty.
         public List<SavedCell> safeBox = new List<SavedCell>();
         // How many cells it has, so a player never loses one to a balance change. Older files lack it: 0, the old rule counts.

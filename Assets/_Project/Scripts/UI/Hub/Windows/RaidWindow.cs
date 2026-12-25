@@ -346,8 +346,21 @@ namespace Dustline.UI
             var line = UiKit.Div("wm-banner-line");
             line.Add(UiKit.Text(place.Difficulty.Label().ToUpperInvariant(), "rs-diff", "rs-diff-" + place.Difficulty.Css()));
             line.Add(UiKit.Text(place.Tagline, "wm-tagline"));
+            line.Add(Weather(place));
             banner.Add(line);
             return banner;
+        }
+
+        // The weather of the region as this map has it: what the next raid will get.
+        VisualElement Weather(RaidMap place)
+        {
+            var kind = (WeatherKind)Ctx.State.Weather.kind;
+            string scene = place.Scene ?? place.Draft;
+            var box = UiKit.Div("wm-weather");
+            box.name = "weather";
+            box.Add(UiKit.Icon(UiKit.UiIcon(WeatherOf.Icon(kind, scene)), "wm-weather-icon"));
+            box.Add(UiKit.Text(WeatherOf.Name(kind, scene), "wm-weather-name"));
+            return box;
         }
 
         static VisualElement LockNote(RaidMapStatus status)

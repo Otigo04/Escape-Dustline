@@ -1,3 +1,14 @@
+# Weitermachen (Stand 25.12., abends, Mac, nach der Pause)
+
+Branch `signal/map` (gepusht). Zuerst `docs/next-session.md`, Abschnitt „Hier weitermachen“: Dort stehen die To-dos.
+
+1. **Orhan testet das Wetter:** Cheat-Menü, Reiter World, „Weather (all maps)“. Regen, Sturm, Nebel, Geräusche, Anzeige in der Kartenauswahl.
+2. **Wetter nachbessern:** Schneesturm stärker, Geschütz im Nebel, Nacht und Signal Mountain ansehen.
+3. **Signal Mountain:** The Garrison als nächstes großes Haus.
+4. **Nur auf Ansage von Orhan:** APK bauen, mergen, Multiplayer.
+
+---
+
 # Weitermachen (Stand 25.12., abends, Mac)
 
 Branch `feedback-paul-5`. Zuerst `docs/next-session.md`, die Abschnitte „25.12. abends“ und „25.12. nachmittags, Mac“.

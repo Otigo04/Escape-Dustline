@@ -6,22 +6,20 @@ using UnityEngine.SceneManagement;
 
 namespace Dustline.Raid
 {
-    // The air of the Industrial Zone: soot drifting down, a drizzle with wet patches in some raids, and fixed sources
+    // The air of the Industrial Zone: soot drifting down, wet patches when it rains (WeatherDirector), and fixed sources
     // (steam at pipes, sparks over the transformers, embers over the smelter, the refinery flare). Everything lives
     // around the player only and stays out of the buildings. No sounds, no colliders, no lights, no effect on the fight.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class IndustrialAmbience : MonoBehaviour
     {
-        public const int MaxSoot = 60, MaxDrops = 110;
-        public const float RainChance = 0.4f;
+        public const int MaxSoot = 60;
         public const float SourceRange = 30f;
-        const float SootLife = 5f, DropLife = 0.55f;
-        // half of the area around the player that gets soot and rain (the view is about 23 x 14 m)
+        const float SootLife = 5f;
+        // half of the area around the player that gets soot (the view is about 23 x 14 m)
         const float Reach = 15f;
         const int Puddles = 60;
 
         static readonly Color Soot = new Color(0.42f, 0.404f, 0.392f, 0.75f); // #6B6764
-        static readonly Color Drop = new Color(0.72f, 0.78f, 0.84f, 0.4f);
         static readonly Color Steam = new Color(0.82f, 0.85f, 0.87f, 0.3f);
         static readonly Color Spark = new Color(0.7f, 0.88f, 1f, 0.95f);
         static readonly Color Ember = new Color(1f, 0.45f, 0.12f, 0.9f);
@@ -44,12 +42,10 @@ namespace Dustline.Raid
         }
 
         readonly List<Source> sources = new List<Source>();
-        ParticleSystem soot, rain;
+        ParticleSystem soot;
         Mesh puddles;
         Material wet;
-        float sootDue, rainDue, nextCheck;
-
-        public bool Raining => rain != null;
+        float sootDue, nextCheck;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -85,8 +81,8 @@ namespace Dustline.Raid
             // both are fed by hand (Fall), so nothing falls inside a building
             soot = AmbientParticles.Create(transform, "Soot", Vector3.zero, 0f, SootLife, -0.8f, 0.09f, Soot, Vector3.one, soft, new Vector2(-0.5f, -0.4f));
             Limit(soot, MaxSoot);
-            if (Random.value < RainChance)
-                StartRain(soft);
+            if (WeatherDirector.Current != null && WeatherDirector.Current.Look.Drops > 0f)
+                WetPatches(soft);
 
             foreach (Vector3 at in SteamAt)
                 Add(at, AmbientParticles.Create(transform, "Steam", at, 5f, 2.4f, 0.9f, 0.9f, Steam, new Vector3(0.4f, 0.1f, 0.4f), soft));
@@ -115,17 +111,6 @@ namespace Dustline.Raid
         {
             ParticleSystem.MainModule main = system.main;
             main.maxParticles = max;
-        }
-
-        void StartRain(Material soft)
-        {
-            rain = AmbientParticles.Create(transform, "Drizzle", Vector3.zero, 0f, DropLife, -13f, 0.035f, Drop, Vector3.one, soft, new Vector2(-1f, -0.6f));
-            Limit(rain, MaxDrops);
-            var streaks = rain.GetComponent<ParticleSystemRenderer>();
-            streaks.renderMode = ParticleSystemRenderMode.Stretch;
-            streaks.velocityScale = 0.05f;
-            streaks.lengthScale = 2f;
-            WetPatches(soft);
         }
 
         // Soft wet spots on the roads, one mesh for the whole map.
@@ -174,8 +159,6 @@ namespace Dustline.Raid
             Vector3 focus = raid.Player.transform.position;
 
             Fall(soot, focus, MaxSoot / SootLife, 1f, 5f, ref sootDue);
-            if (rain != null)
-                Fall(rain, focus, MaxDrops / DropLife, 4f, 7f, ref rainDue);
 
             if (Time.time < nextCheck)
                 return;

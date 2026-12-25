@@ -459,6 +459,16 @@ namespace Dustline.Cheats
             return $"Clock {hour:0.0} h";
         }
 
+        // The weather of the region, at once also in the running raid.
+        public static string SetWeather(WeatherKind kind)
+        {
+            if (Save.GameSession.Current != null)
+                Save.GameSession.Current.SetWeather(kind);
+            if (WeatherDirector.Current != null)
+                WeatherDirector.Current.Turn(kind);
+            return $"Weather: {kind}";
+        }
+
         public static string Flashlight(bool on)
         {
             PlayerFlashlight light = PlayerFlashlight.Instance;

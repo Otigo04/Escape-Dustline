@@ -346,7 +346,15 @@ def build(job):
         r16 = np.random.default_rng(good).uniform(-0.5, 0.5, y.shape) / 32768
         wavfile.write(path, SR, np.int16(np.clip(y + r16 * (np.abs(y) > 0), -1, 1) * 32767))
         if stereo or loop and len(y) > 8 * SR:
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-c:a", "libvorbis", "-q:a", "5", path[:-3] + "ogg"], check=True)
+            try:
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-c:a", "libvorbis", "-q:a", "5", path[:-3] + "ogg"], check=True)
+            except subprocess.CalledProcessError:
+                # an ffmpeg without libvorbis (Homebrew): pip install soundfile
+                import soundfile
+                x16, _ = soundfile.read(path)
+                with soundfile.SoundFile(path[:-3] + "ogg", "w", SR, 1 if x16.ndim == 1 else x16.shape[1], format="OGG", subtype="VORBIS") as f:
+                    for k in range(0, len(x16), SR):
+                        f.write(x16[k:k + SR])
             os.remove(path)
     if good < count:
         report.append(f"{ident}: only {good} of {count}")
