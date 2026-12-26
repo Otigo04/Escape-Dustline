@@ -24,13 +24,15 @@ Einladen, beitreten, gemeinsam starten, gleiche Welt bei beiden (Prüfsumme glei
 
 ### Offen, in dieser Reihenfolge
 
-1. **Trifft der Gast über den echten Server?** Im letzten Test schoss der Gast 24-mal aus 4 m mit freier Linie, der Gegner behielt 100 % Leben. Die Ursache ist nicht bekannt. Es kann am Testskript liegen (`fight2.cs` zielt über den Stick; auch der Host traf nichts, stand aber ohne geprüfte freie Linie). Über den lokalen Relay hatte der Gast vorher Gegner getötet. Zuerst nachstellen, wo die Schüsse landen, erst beim Host, dann beim Gast.
+1. **Trifft der Gast über den echten Server?** Im letzten Test schoss der Gast 24-mal aus 4 m mit freier Linie, der Gegner behielt 100 % Leben. Die Ursache ist nicht bekannt. Es kann am Testskript liegen (`fight2.cs` zielt über den Stick; auch der Host traf nichts, stand aber ohne geprüfte freie Linie). Über den lokalen Relay hatte der Gast vorher Gegner getötet. Zuerst nachstellen, wo die Schüsse landen, erst beim Host, dann beim Gast. Dann zählen, ob die Treffermeldung des Gasts beim Host ankommt: Kommt sie an, liegt es am Spielcode. Kommt sie nicht an, baut die Server-Session auf dem Testserver einen Zähler für verworfene Nachrichten ein (der Server verwirft still bei mehr als 60 Nachrichten je Sekunde, leeren Daten, über 8 KB oder leerem Zielplatz). Das Serverprotokoll beider Raids war fehlerfrei.
 2. **Koop-Fenster, Knopf und Pop-up sind noch nie im laufenden Spiel angesehen worden.** Der Test am Server ging über `CoopTestStart`, also am Fenster vorbei. Ansehen und messen in 20:9, 16:9 und 4:3, mit langen Namen, leerer Liste, voller Gruppe, als Gast; besonders, ob fünf Knöpfe oben links bei 4:3 passen. Danach einmal echt durchklicken: einladen, Pop-up, Join, Start.
 3. **Händlerfenster** im laufenden Spiel mit der Ware aus dem Portal ansehen, auch wenn ein Angebot verschwindet, während es ausgewählt ist.
 4. **Voller Testlauf** (5 bis 10 Minuten) und die Prüfung des Player-Codes (`CompilePlayerScripts`). Beides lief seit dem Koop-Kern nicht. Bekannt rot sind genau drei: `AchievementTests.Bosses_AreTheOnesInTheCodex`, `GearModifierTests.EveryNewItem_CanBeFoundOrBought`, `LootSourcesTests.EveryContainer_IsListedOnce`.
 5. **Koop noch ungeprüft:** drei Spieler, Nacht, höheres Level mit Lagern, mehrere Minuten ohne eigene Nachrichten, Anzeige am Boden und „Give up“ beim Gast, 20:9 und 4:3 im Raid, Abschiedsmeldung im Camp.
 6. **Konto sofort löschen im Spiel** (Orhans Wunsch, noch nicht angefangen, Server kann es): `account_delete` mit `{confirm:true, now:true}`, gelöscht nur bei `deleted === true`. `HttpBackend.SignIn` nutzt noch `create=true` und legt nach einer Löschung still ein neues Konto an: `create=false`, sobald `CloudMark.userId` gesetzt ist; 404 heißt gelöscht. Dann Bild „This account was deleted“ mit „Start new“, erst danach die lokalen Dateien löschen. Nie mit echten Konten ausprobieren.
 7. **Später:** weitere Karten für Koop (`CoopSession.CanPlay`), Gruppe nach dem Raid behalten, Gegnerleben ×1,6 und ×2,2 bei zwei und drei Spielern.
+
+**Zum nächsten Build:** Am 26.12. um 00:28 und 00:29 UTC wies der Server noch einmal 176 Anfragen ab („Too much at once“), vermutlich von den ausgelieferten 0.7.1-Spielen. Die Behebung (`a2ec3924`) ist committet, aber noch in keinem ausgelieferten Build.
 
 ### Orhan fragen
 
