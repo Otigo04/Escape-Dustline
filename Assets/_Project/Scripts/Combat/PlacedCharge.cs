@@ -27,6 +27,8 @@ namespace Dustline.Combat
         Action<Health> hit;
         bool mine;
         float born, end, nextLook, nextBeep;
+        // 0: of a friend, whose own device does the damage
+        public float Harm { get; set; } = 1f;
         Health carrier;
         Vector3 onBody;
 
@@ -142,7 +144,7 @@ namespace Dustline.Combat
             mines.Remove(this);
             Destroy(gameObject);
             enabled = false;
-            Grenade.BlastAt(definition, at, team, faction, source, hit);
+            Grenade.BlastAt(definition, at, team, faction, source, hit, Harm);
         }
 
         // The nearest living body this side may hurt, not behind a wall.

@@ -83,7 +83,42 @@ namespace Dustline.Loot
         public bool AtHome { get; set; }
 
         // Still worth walking to: closed, or open with something left in it.
-        public bool HasLootLeft => !opened || (loot != null && !loot.IsEmpty);
+        public bool HasLootLeft => !opened || leftByFriend || (loot != null && !loot.IsEmpty);
+
+        // Co-op: a friend has opened it, and something is still in it.
+        bool leftByFriend;
+
+        public void ShowOpened(bool empty)
+        {
+            leftByFriend = !empty;
+            if (empty)
+                loot = new ContainerLoot();
+            if (opened)
+                return;
+            opened = true;
+            CombatFx.ContainerOpened(transform.position + Vector3.up * 0.4f);
+        }
+
+        // Co-op: what is in it, from the device that knows.
+        public void Fill(List<ItemStack> stacks)
+        {
+            leftByFriend = false;
+            if (!opened)
+                CombatFx.ContainerOpened(transform.position + Vector3.up * 0.4f);
+            opened = true;
+            // quest items of this player are nobody else's
+            if (extras != null)
+            {
+                stacks.InsertRange(0, extras);
+                extras = null;
+            }
+            int rows = ContainerLoot.Rows;
+            ContainerLoot made;
+            do
+                made = ContainerLoot.FromStacks(stacks, ContainerLoot.Columns, rows++);
+            while (made.Items.Count < stacks.Count && rows < 60);
+            loot = made;
+        }
 
         // The ground it stands on; a body's position is its middle, not its feet.
         public float GroundHeight => isCorpse ? Storeys.Feet(transform) : transform.position.y;
@@ -156,6 +191,7 @@ namespace Dustline.Loot
                 foreach (GridInventory.Entry e in loot.Items)
                     all.Add(e.Stack);
                 loot = ContainerLoot.FromStacks(all);
+                extras = null;
             }
             CombatFx.ContainerOpened(transform.position + Vector3.up * 0.4f);
         }

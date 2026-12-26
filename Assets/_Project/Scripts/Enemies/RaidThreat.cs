@@ -89,7 +89,7 @@ namespace Dustline.Enemies
             if (map == null || Cheats.ArenaSession.Active)
                 return Neutral;
             GameState state = GameSession.Current;
-            return For(map.Id, state != null ? state.Profile.Level : int.MaxValue);
+            return For(map.Id, state != null ? Coop.CoopSession.LevelOf(state) : int.MaxValue);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

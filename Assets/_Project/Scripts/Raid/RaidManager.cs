@@ -280,6 +280,8 @@ namespace Dustline.Raid
             // the rounds in the magazine count as carried
             List<ItemStack> rounds = player != null && player.TryGetComponent(out PlayerWeapon weapon) ? weapon.Unload() : new List<ItemStack>();
             var roundsLeft = new List<ItemStack>();
+            if (!extracted && carried != null && Coop.CoopSession.InRaid)
+                Coop.CoopKeep.TrimGear(state, Coop.CoopKeep.Pool(carried.Snapshot(), Coop.CoopKeep.Worn(Gear)));
 
             int notStored = 0;
             var items = new List<ItemStack>();
@@ -421,7 +423,36 @@ namespace Dustline.Raid
             return all;
         }
 
-        public void ReturnToBase() => Dustline.UI.LoadingScreen.Load(SceneNames.Base);
+        public void ReturnToBase()
+        {
+            if (Coop.CoopRaid.Current != null && !Coop.CoopRaid.Current.MayLeave())
+                return;
+            Coop.CoopSession.EndRaid();
+            Dustline.UI.LoadingScreen.Load(SceneNames.Base);
+        }
+
+        // Co-op: nobody is left who runs this raid. It counts for nothing: the player goes home with what they brought and still have.
+        public void BreakOff()
+        {
+            if (State != RaidState.Running)
+                return;
+            State = RaidState.BrokenOff;
+            Buffs.Clear();
+            GameState state = GameSession.Current;
+            if (playerInventory != null)
+            {
+                List<ItemStack> rounds = player != null && player.TryGetComponent(out PlayerWeapon weapon) ? weapon.Unload() : new List<ItemStack>();
+                Dictionary<ItemDefinition, int> pool = Coop.CoopKeep.Pool(playerInventory.Inventory.Snapshot(), rounds, Coop.CoopKeep.Worn(Gear), Safe.Snapshot());
+                Coop.CoopKeep.Trim(state.Backpack, pool);
+                Coop.CoopKeep.Trim(state.SafeBox, pool);
+                Coop.CoopKeep.TrimGear(state, pool);
+            }
+            FreezePlayer();
+            if (!TutorialRun)
+                state.MarkRaidEnded();
+            GameSession.Hold(false);
+            GameSession.Flush();
+        }
 
         bool wantedDown;
 
@@ -456,7 +487,9 @@ namespace Dustline.Raid
         void OnPlayerDied(Health source)
         {
             Haptics.Play(Haptics.Moment.Death);
-            EndRaid(RaidState.Died);
+            // with friends around he lies on the ground for a while and can be helped up
+            if (Coop.CoopRaid.Current == null || !Coop.CoopRaid.Current.GoesDown())
+                EndRaid(RaidState.Died);
         }
 
         void OnPlayerDamaged(Health source, DamageInfo info)

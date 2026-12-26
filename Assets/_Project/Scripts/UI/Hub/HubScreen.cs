@@ -595,6 +595,8 @@ namespace Dustline.UI
             // also purchases that were finished later: approved by a parent, or cut off by a crash
             for (string notice = Store.GameStore.Current.TakeNotice(); notice != null; notice = Store.GameStore.Current.TakeNotice())
                 ShowToast(notice);
+            if (Coop.CoopHud.TakeFarewell() is string farewell)
+                ShowToast(farewell);
             if (Online.OnlineService.Current != null && Online.OnlineService.Current.TakeNotice() is string words)
                 ShowToast(words);
             if (hub.Mode == HubMode.Explore && !modal.IsOpen && !report.IsOpen && crateShow == null && Online.OnlineService.Current != null && Online.OnlineService.Current.Deletion.TakeReminder())

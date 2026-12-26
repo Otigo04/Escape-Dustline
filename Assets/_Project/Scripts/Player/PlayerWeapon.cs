@@ -90,6 +90,8 @@ namespace Dustline.Player
         public void ListGrenades(List<HealSelection.Kind> kinds) => GrenadeSelection.List(inventory.Inventory, kinds);
 
         public event Action Fired;
+        // The shot itself: muzzle, direction, scatter in degrees, round, how far it is heard (co-op).
+        public event Action<Vector3, Vector3, float, AmmoTier, float> Shot;
         public event Action OutOfAmmo;
 
         void Awake()
@@ -426,7 +428,9 @@ namespace Dustline.Player
             float suppression = gear != null ? gear.Suppression : 0f;
             CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : shot, health.Team, weapon, suppression > 0f);
             // a shot is heard by the squads around
-            NoiseBus.Emit(transform.position, GearEffects.ShotNoise(weapon.NoiseScale, (state != null ? state.Tree.NoiseMultiplier : 1f) * GearEffects.Noise, suppression));
+            float noise = GearEffects.ShotNoise(weapon.NoiseScale, (state != null ? state.Tree.NoiseMultiplier : 1f) * GearEffects.Noise, suppression);
+            NoiseBus.Emit(transform.position, noise);
+            Shot?.Invoke(origin, aimed, spreadDegrees, round != null ? round.AmmoTier : AmmoTier.Plain, noise);
 
             if (UsesAmmo && !Dustline.Cheats.CheatFlags.InfiniteAmmo)
                 rounds.Spend();

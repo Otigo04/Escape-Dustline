@@ -155,7 +155,8 @@ namespace Dustline.UI
 
         void Pause()
         {
-            if (paused)
+            // no pause in co-op: who looks into the backpack stands there unprotected
+            if (paused || Coop.CoopSession.InRaid)
                 return;
 
             paused = true;

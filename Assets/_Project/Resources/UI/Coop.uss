@@ -1,0 +1,22 @@
+/* Co-op raid: on top of the raid HUD (Scripts/Coop/CoopHud.cs), and the group in the camp (CoopWindow.cs). */
+
+.coop-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+.coop-wait, .coop-down { position: absolute; left: 0; right: 0; align-items: center; }
+.coop-wait { top: 30%; }
+.coop-down { top: 24%; }
+.coop-title { font-size: 56px; color: rgb(255, 204, 90); margin: 0; padding: 0; -unity-text-outline-width: 2px; -unity-text-outline-color: rgb(20, 16, 10); -unity-text-align: middle-center; }
+.coop-names, .coop-sub { font-size: 34px; color: rgb(255, 255, 255); margin: 10px 0 18px 0; padding: 0; -unity-text-outline-width: 1.5px; -unity-text-outline-color: rgb(20, 16, 10); -unity-text-align: middle-center; }
+
+.coop-help { position: absolute; left: 0; right: 0; bottom: 24%; align-items: center; }
+.coop-help-name { font-size: 34px; color: rgb(255, 255, 255); margin: 0 0 8px 0; padding: 0; -unity-text-outline-width: 1.5px; -unity-text-outline-color: rgb(20, 16, 10); }
+.coop-track { width: 360px; height: 18px; background-color: rgba(11, 10, 8, 0.75); border-radius: 9px; overflow: hidden; }
+.coop-fill { height: 100%; width: 0; background-color: rgb(255, 204, 90); }
+
+.coop-said { position: absolute; left: 12%; right: 12%; top: 17%; font-size: 36px; color: rgb(255, 255, 255); margin: 0; padding: 0; white-space: normal; -unity-text-align: middle-center; -unity-text-outline-width: 2px; -unity-text-outline-color: rgb(20, 16, 10); }
+
+.coop-tag { position: absolute; align-items: center; translate: -50% -100%; }
+.coop-tag-name { font-size: 28px; color: rgb(168, 224, 255); margin: 0 0 3px 0; padding: 0; white-space: nowrap; -unity-text-outline-width: 1.5px; -unity-text-outline-color: rgb(12, 18, 24); }
+.coop-tag-track { width: 110px; height: 9px; background-color: rgba(11, 10, 8, 0.7); border-radius: 4px; overflow: hidden; }
+.coop-tag-life { height: 100%; background-color: rgb(126, 214, 120); }
+.coop-tag.down .coop-tag-name { color: rgb(255, 122, 96); }

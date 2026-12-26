@@ -27,6 +27,8 @@ namespace Dustline.Characters
 
         public CharacterVisual Visual => visual;
 
+        public GameObject Model => characterModel;
+
         // For players created in code: call before the object is activated.
         public void Configure(GameObject model) => characterModel = model;
 

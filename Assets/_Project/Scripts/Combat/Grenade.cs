@@ -16,13 +16,38 @@ namespace Dustline.Combat
         Faction faction;
         Vector3 from, to;
         float age;
+        // 0: thrown by a friend, whose own device does the damage
+        float harm = 1f;
         LineRenderer ring;
         Transform body;
+
+        // Every grenade thrown on this device (co-op tells the others).
+        public static event System.Action<GrenadeDefinition, Team, Vector3, Vector3, GameObject, Faction> Thrown;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Thrown = null;
 
         // Fires for every victim of this grenade (statistics).
         public event System.Action<Health> Hit;
 
         public static Grenade Throw(GrenadeDefinition definition, Team team, Vector3 from, Vector3 to, GameObject source, Faction faction = Faction.None)
+        {
+            Grenade grenade = Fly(definition, team, from, to, source, faction);
+            if (grenade != null)
+                Thrown?.Invoke(definition, team, from, to, source, faction);
+            return grenade;
+        }
+
+        // The one a friend, or an enemy on the device of the host, has thrown.
+        public static Grenade ThrowAsTold(GrenadeDefinition definition, Team team, Vector3 from, Vector3 to, GameObject source, Faction faction)
+        {
+            Grenade grenade = Fly(definition, team, from, to, source, faction);
+            if (grenade != null && team == Team.Player)
+                grenade.harm = 0f;
+            return grenade;
+        }
+
+        static Grenade Fly(GrenadeDefinition definition, Team team, Vector3 from, Vector3 to, GameObject source, Faction faction)
         {
             if (definition == null)
                 return null;
@@ -174,13 +199,13 @@ namespace Dustline.Combat
 
         void Explode()
         {
-            if (!SpecialGrenades.Explode(definition, to, team, faction, source, Hit))
-                BlastAt(definition, to, team, faction, source, Hit);
+            if (!SpecialGrenades.Explode(definition, to, team, faction, source, Hit, harm))
+                BlastAt(definition, to, team, faction, source, Hit, harm);
             Destroy(gameObject);
         }
 
         // The blast of a grenade or a placed charge: hurts everyone this side may hurt, breaks cover, throws bodies.
-        public static void BlastAt(GrenadeDefinition definition, Vector3 to, Team team, Faction faction, GameObject source, System.Action<Health> hit)
+        public static void BlastAt(GrenadeDefinition definition, Vector3 to, Team team, Faction faction, GameObject source, System.Action<Health> hit, float harm = 1f)
         {
             Vector3 centre = to;
             centre.y = BlastHeight(to);
@@ -196,12 +221,12 @@ namespace Dustline.Combat
                 thrown.Add(health);
                 Vector3 offset = health.transform.position - to;
                 offset.y = 0f;
-                float damage = definition.DamageAt(offset.magnitude);
-                if (damage > 0f && !Blast.Shielded(to, health) && health.TakeDamage(new DamageInfo(damage, team, health.transform.position, source, DamageFlags.Explosive, faction)))
+                float damage = definition.DamageAt(offset.magnitude) * harm;
+                if (damage > 0f && !Blast.Shielded(to, health) && health.TakeDamage(new DamageInfo(damage, team, health.transform.position, source, DamageFlags.Explosive | DamageFlags.Shown, faction)))
                     hit?.Invoke(health);
             }
 
-            Destructible.BlastAll(to, definition.Damage, definition.Radius, source);
+            Destructible.BlastAll(to, definition.Damage * harm, definition.Radius, source);
             Blast.Throw(to, definition.Radius, thrown);
             CombatFx.Explosion(centre, definition.Radius);
         }

@@ -46,7 +46,7 @@ namespace Dustline.Raid
         static void Create(Scene scene)
         {
             RaidMap map = RaidMaps.ForScene(scene.name);
-            if (map == null || Cheats.ArenaSession.Active || FindAnyObjectByType<RaidManager>() == null || FindAnyObjectByType<MapLife>() != null)
+            if (map == null || Cheats.ArenaSession.Active || Coop.CoopSession.InRaid || FindAnyObjectByType<RaidManager>() == null || FindAnyObjectByType<MapLife>() != null)
                 return;
             LifeContent content = LifeContent.Load();
             if (content == null)

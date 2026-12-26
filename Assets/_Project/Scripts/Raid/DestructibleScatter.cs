@@ -60,6 +60,9 @@ namespace Dustline.Raid
         // after every Awake/OnEnable of the scene (squads registered, player placed), before the first frame of play
         void Start()
         {
+            // The NavMesh does not hand out its triangles in the same order everywhere: in co-op only the host scatters.
+            if (Coop.CoopSession.InRaid && !Coop.CoopSession.IsHost)
+                return;
             DestructibleContent content = DestructibleContent.Load();
             DestructibleContent.MapScatter plan = content != null ? content.For(mapId) : null;
             if (plan == null)
@@ -71,6 +74,15 @@ namespace Dustline.Raid
             LastSeed = seed;
             LastPlaced = placed;
             Debug.Log($"[Scatter] {mapId}: {placed} destructibles, seed {seed}, {(Time.realtimeSinceStartup - started) * 1000f:0} ms");
+        }
+
+        // Co-op: a piece where the host has put it.
+        public Destructible PlaceAsTold(string prefab, Vector3 at, float yaw)
+        {
+            foreach (DestructibleContent.Piece piece in DestructibleContent.Load().pieces)
+                if (piece.prefab != null && piece.prefab.name == prefab)
+                    return Place(piece, at, yaw, transform).GetComponentInChildren<Destructible>();
+            return null;
         }
 
         // Places the plan's pieces. Returns how many. Public for the editor and tests in a scene with a NavMesh.
@@ -255,10 +267,11 @@ namespace Dustline.Raid
         static bool Free(Vector3 p, float footprint) =>
             !Physics.CheckCapsule(p + Vector3.up * (footprint + 0.15f), p + Vector3.up * 1.2f, footprint, ~0, QueryTriggerInteraction.Ignore);
 
-        static void Place(DestructibleContent.Piece piece, Vector3 at, float yaw, Transform parent)
+        static GameObject Place(DestructibleContent.Piece piece, Vector3 at, float yaw, Transform parent)
         {
             GameObject instance = Instantiate(piece.prefab, at, Quaternion.Euler(0f, yaw, 0f), parent);
             instance.name = piece.prefab.name;
+            return instance;
         }
     }
 }

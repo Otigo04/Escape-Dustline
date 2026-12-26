@@ -69,7 +69,8 @@ namespace Dustline.Raid
         {
             RaidMap map = RaidMaps.ForScene(scene.name);
             bool valeria = map != null && map.Id == ValeriaEventPlan.MapId, suburbs = map != null && map.Id == SuburbsEventPlan.MapId;
-            if (!valeria && !suburbs || Cheats.ArenaSession.Active)
+            // events do not go over the line yet
+            if (!valeria && !suburbs || Cheats.ArenaSession.Active || Coop.CoopSession.InRaid)
                 return;
             if (FindAnyObjectByType<RaidManager>() == null || FindAnyObjectByType<PlaceDirector>() != null)
                 return;

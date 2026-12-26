@@ -139,6 +139,13 @@ namespace Dustline.UI
             if (over)
             {
                 CancelSearch();
+                // on the ground in co-op: the crate is free for the others
+                if (windowContainer != null && manager.Result == null)
+                {
+                    if (screen.Modal.IsOpen)
+                        screen.Modal.Close();
+                    UpdateWindow();
+                }
                 ShowPrompt(false);
                 return;
             }
@@ -205,10 +212,19 @@ namespace Dustline.UI
             if (nearest == null || searching != null || screen.WindowOpen)
                 return;
 
-            if (nearest.IsOpened)
-                OpenWindow(nearest);
+            LootContainer container = nearest;
+            if (Coop.CoopRaid.Current != null)
+                Coop.CoopRaid.Current.Ask(container, () => Use(container), screen.Toast);
             else
-                StartSearch(nearest);
+                Use(container);
+        }
+
+        void Use(LootContainer container)
+        {
+            if (container.IsOpened)
+                OpenWindow(container);
+            else
+                StartSearch(container);
         }
 
         // ----- Search -----
@@ -263,7 +279,17 @@ namespace Dustline.UI
         {
             LootContainer container = searching;
             EndSearchVisuals();
-            container.Open(null, GameSession.Current.Tree.ExtraItemChance);
+            if (Coop.CoopRaid.Current != null)
+                Coop.CoopRaid.Current.Open(container, GameSession.Current.Tree.ExtraItemChance, () => Opened(container));
+            else
+            {
+                container.Open(null, GameSession.Current.Tree.ExtraItemChance);
+                Opened(container);
+            }
+        }
+
+        void Opened(LootContainer container)
+        {
             PlayerStats stats = GameSession.Current.Stats;
             if (container.IsCorpse)
                 stats.bodiesSearched++;
@@ -279,7 +305,9 @@ namespace Dustline.UI
             if (searching == null)
                 return;
 
+            LootContainer left = searching;
             EndSearchVisuals();
+            Coop.CoopRaid.Current?.Done(left);
             screen.Toast("Search interrupted");
         }
 
@@ -329,6 +357,7 @@ namespace Dustline.UI
             if (!stillOpen || tooFar)
             {
                 windowContainer.Loot.Revealed -= OnRevealed;
+                Coop.CoopRaid.Current?.Done(windowContainer);
                 if (stillOpen)
                 {
                     screen.Modal.Close();

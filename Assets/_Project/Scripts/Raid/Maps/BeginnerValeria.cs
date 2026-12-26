@@ -41,7 +41,7 @@ namespace Dustline.Raid
         public static bool ActiveIn(string scene)
         {
             GameState state = GameSession.Current;
-            return state != null && !Cheats.ArenaSession.Active && AppliesTo(RaidMaps.ForScene(scene)?.Id, state.Profile.Level);
+            return state != null && !Cheats.ArenaSession.Active && AppliesTo(RaidMaps.ForScene(scene)?.Id, Coop.CoopSession.LevelOf(state));
         }
 
         public readonly struct Member

@@ -44,6 +44,9 @@ namespace Dustline.Loot
         // Used-up durability of a dropped piece of gear (0 = like new), so dropping and taking it again does not repair it.
         public float Wear { get; set; }
 
+        // Co-op: a friend took some of it.
+        public void Told(int left) => count = left;
+
         // Creates a pickup on the ground at the position.
         public static LootPickup Spawn(LootPickup prefab, ItemDefinition item, int count, Vector3 position)
         {

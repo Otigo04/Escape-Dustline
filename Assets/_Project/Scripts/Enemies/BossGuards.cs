@@ -152,7 +152,7 @@ namespace Dustline.Enemies
             RaidMap map = RaidMaps.ForScene(scene.name);
             if (map == null || Cheats.ArenaSession.Active || On(map.Id).Count == 0)
                 return;
-            int level = Save.GameSession.Current != null ? Save.GameSession.Current.Profile.Level : int.MaxValue;
+            int level = Save.GameSession.Current != null ? Coop.CoopSession.LevelOf(Save.GameSession.Current) : int.MaxValue;
             Transform player = null;
             var brains = new List<SquadBrain>();
             foreach (GameObject root in scene.GetRootGameObjects())

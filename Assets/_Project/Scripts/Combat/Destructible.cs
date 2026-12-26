@@ -59,6 +59,9 @@ namespace Dustline.Combat
             }
         }
 
+        // Co-op: the host decides about the props. True: the hit went there.
+        public static Func<Destructible, DamageInfo, bool> Elsewhere { get; set; }
+
         public event Action<Destructible, DamageInfo> Damaged;
         public event Action<Destructible> Broken;
 
@@ -90,6 +93,8 @@ namespace Dustline.Combat
             EnsureInitialized();
             if (IsBroken || info.Amount <= 0f)
                 return false;
+            if (Elsewhere != null && Elsewhere(this, info))
+                return true;
 
             current = Mathf.Max(0f, current - info.Amount * DamageFactor(kind, info.Has(DamageFlags.Explosive)));
             LastDamage = info;

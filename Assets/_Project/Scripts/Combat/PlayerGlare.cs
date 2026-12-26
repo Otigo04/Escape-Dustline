@@ -63,7 +63,8 @@ namespace Dustline.Combat
 
         public static void Flash(Vector3 at, float radius, Health player)
         {
-            if (player == null || player.IsDead || Blast.Shielded(at, player))
+            // the eyes of a friend are on another device
+            if (player == null || player.IsDead || player.Elsewhere != null || Blast.Shielded(at, player))
                 return;
             Vector3 to = at - player.transform.position;
             to.y = 0f;

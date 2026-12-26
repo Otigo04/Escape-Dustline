@@ -46,7 +46,7 @@ namespace Dustline.Enemies
         static void Create(Scene scene)
         {
             // no wars around a beginner either (BeginnerValeria)
-            if (!EnemyFactions.ActiveIn(scene.name) || BeginnerValeria.ActiveIn(scene.name) || !AllowedOn(RaidMaps.ForScene(scene.name)))
+            if (Coop.CoopSession.InRaid && !Coop.CoopSession.IsHost || !EnemyFactions.ActiveIn(scene.name) || BeginnerValeria.ActiveIn(scene.name) || !AllowedOn(RaidMaps.ForScene(scene.name)))
                 return;
             if (FindAnyObjectByType<RaidManager>() == null || FindAnyObjectByType<FactionFeud>() != null)
                 return;

@@ -9,6 +9,7 @@ namespace Dustline.Raid
     // So one message can say "crate 41 is open" and hundreds of things need no network object of their own.
     // Take the numbers right after the scene is there, before anything is added. The checksum tells whether two devices
     // number the same world; if not, they must not start a raid together.
+    // Places count to the centimetre: a place that was calculated may differ in the last digit between two processors.
     public sealed class RaidThings
     {
         readonly List<Component> things = new List<Component>();
@@ -48,19 +49,33 @@ namespace Dustline.Raid
         // null: no such number, or the thing is gone
         public Component Of(int number) => number >= 0 && number < things.Count && things[number] != null ? things[number] : null;
 
-        // The type, the names up to the root and the places as they are stored in the scene. No world positions: those are
-        // calculated and may differ in the last digit between two processors.
+        // The type, the names up to the root and the places as they are stored in the scene.
         static string Key(Component thing)
         {
             var key = new StringBuilder(thing.GetType().Name);
             for (Transform t = thing.transform; t != null; t = t.parent)
             {
                 Vector3 at = t.localPosition;
-                key.Append('/').Append(t.name).Append('@').Append(Bits(at.x)).Append(',').Append(Bits(at.y)).Append(',').Append(Bits(at.z));
+                key.Append('/').Append(t.name).Append('@').Append(Step(at.x)).Append(',').Append(Step(at.y)).Append(',').Append(Step(at.z));
             }
             return key.ToString();
         }
 
-        static int Bits(float value) => BitConverter.SingleToInt32Bits(value);
+        // One line per thing in readable numbers, to compare two devices that do not agree.
+        public string Listing()
+        {
+            var lines = new StringBuilder();
+            foreach (Component thing in things)
+            {
+                lines.Append(thing.GetType().Name);
+                for (Transform t = thing.transform; t != null; t = t.parent)
+                    lines.Append('/').Append(t.name).Append(FormattableString.Invariant($"@{t.localPosition.x:R},{t.localPosition.y:R},{t.localPosition.z:R}"));
+                lines.Append('\n');
+            }
+            return lines.ToString();
+        }
+
+        // Off the round numbers people place things at, so none of them sits on the edge between two steps.
+        static int Step(float value) => (int)Math.Floor((value + 0.00317) * 100.0);
     }
 }

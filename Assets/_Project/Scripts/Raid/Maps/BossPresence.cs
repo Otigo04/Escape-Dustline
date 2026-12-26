@@ -42,7 +42,8 @@ namespace Dustline.Raid
                 brains.AddRange(root.GetComponentsInChildren<SquadBrain>(true));
             }
 
-            bool[] rolled = Roll(bosses.Count, seed);
+            // the attacks of a boss are not on the line yet: a co-op raid has none
+            bool[] rolled = Coop.CoopSession.InRaid ? new bool[bosses.Count] : Roll(bosses.Count, seed);
             var there = new List<BossKind>();
             for (int i = 0; i < bosses.Count; i++)
             {

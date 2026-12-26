@@ -69,7 +69,7 @@ namespace Dustline.Raid
             foreach (RangedEnemy enemy in FindObjectsByType<RangedEnemy>())
                 if (enemy.Definition != null)
                     alive++;
-            level = Save.GameSession.Current != null ? Save.GameSession.Current.Profile.Level : 1;
+            level = Coop.CoopSession.LevelOf(Save.GameSession.Current);
             content = RaiderCampContent.Load();
             houses = Houses.Find();
             Barks.Hushed = new HouseHush(houses, player).Hushed;

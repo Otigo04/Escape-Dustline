@@ -27,6 +27,8 @@ namespace Dustline.Characters
         public void Show(Enemies.EnemyRest offDuty) => rest = offDuty;
 
         public CharacterVisual Visual => visual;
+        // Co-op: how fast it walks where it is decided, null when it walks by itself
+        public Vector3? Walks { get; set; }
 
         void Awake()
         {
@@ -74,7 +76,7 @@ namespace Dustline.Characters
 
         void Update()
         {
-            Vector3 v = controller.velocity;
+            Vector3 v = Walks ?? controller.velocity;
             v.y = 0f;
             float speed01 = Mathf.Clamp01(v.magnitude / runSpeed);
             bool dead = health != null && health.IsDead;

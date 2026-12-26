@@ -1310,7 +1310,8 @@ namespace Dustline.Fx
 
         public void RequestHitStop(float seconds)
         {
-            if (stop.Request(seconds, Time.timeScale))
+            // in co-op the world of the others does not stop
+            if (!Coop.CoopSession.InRaid && stop.Request(seconds, Time.timeScale))
                 Time.timeScale = HitStopModel.FrozenScale;
         }
 

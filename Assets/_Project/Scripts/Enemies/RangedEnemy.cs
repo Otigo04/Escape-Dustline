@@ -140,6 +140,13 @@ namespace Dustline.Enemies
         bool shotOpen = true;
         static readonly RaycastHit[] lineHits = new RaycastHit[8];
 
+        // Co-op: nobody acts by themselves. While the raid waits for everybody, and on every device but the one of the host.
+        public static bool Hold { get; set; }
+        // Its shot: weapon, muzzle, direction, scatter in degrees.
+        public static event System.Action<RangedEnemy, WeaponDefinition, Vector3, Vector3, float> Shot;
+        // Where it came into the world.
+        public Vector3 BornAt { get; private set; }
+
         // Set by Tag-Nacht part 2 (DayNightCycle): how far enemies see, as a factor on the detection range.
         public static System.Func<float> DetectionScale = () => 1f;
         // Set by NightRaid: a factor on the health of an enemy (night, contract, wanted boss), read when its health is set (Awake, SetTier).
@@ -168,6 +175,8 @@ namespace Dustline.Enemies
             Haze = float.PositiveInfinity;
             WeatherNotice = 1f;
             PlayerEngagedAt = BossEngagedAt = float.NegativeInfinity;
+            Hold = false;
+            Shot = null;
             active.Clear();
             sharedGrenade = null;
             nextFlashbang = 0f;
@@ -399,6 +408,7 @@ namespace Dustline.Enemies
 
         void Awake()
         {
+            BornAt = transform.position;
             controller = GetComponent<CharacterController>();
             health = GetComponent<Health>();
             flash = GetComponent<HitFlash>();
@@ -507,7 +517,7 @@ namespace Dustline.Enemies
 
         void Update()
         {
-            if (health.IsDead || definition == null || asleep)
+            if (health.IsDead || definition == null || asleep || Hold)
                 return;
 
             if (Time.time >= nextTargetSearch)
@@ -1465,8 +1475,18 @@ namespace Dustline.Enemies
             if (aimed == Vector3.zero)
                 aimed = toTarget.normalized;
             aimed = Leaned(aimed);
-            Vector3 direction = aimed;
             float spreadDegrees = weapon.SpreadDegrees * tierStats.Spread + (veiled ? BlindFireSpread : 0f);
+            Shoot(weapon, origin, aimed, spreadDegrees);
+            NoiseBus.Emit(transform.position, NoiseBus.EnemyShot);
+            LastShotAt = Time.time;
+            Shot?.Invoke(this, weapon, origin, aimed, spreadDegrees);
+            OnFired?.Invoke(target);
+        }
+
+        // Also for a shot it fired on the device of the host.
+        public void Shoot(WeaponDefinition weapon, Vector3 origin, Vector3 aimed, float spreadDegrees)
+        {
+            Vector3 direction = aimed;
             // a shotgun fires several pellets at once, each with its own spread
             for (int i = 0; i < weapon.Pellets; i++)
             {
@@ -1476,9 +1496,14 @@ namespace Dustline.Enemies
             }
 
             CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : direction, Team.Enemy, weapon);
-            NoiseBus.Emit(transform.position, NoiseBus.EnemyShot);
-            LastShotAt = Time.time;
-            OnFired?.Invoke(target);
+        }
+
+        // Co-op: what it does over there. near: the player of this device is around, so the music hears of the fight.
+        public void Told(bool isEngaged, bool near)
+        {
+            engaged = isEngaged;
+            if (isEngaged && near)
+                FightsPlayer();
         }
 
         // The player when he is in sight or hurt this enemy lately; else the nearest enemy of the other faction in range and

@@ -10,7 +10,9 @@ namespace Dustline.Combat
         // goes through armor plates and bodies (Rail Gun)
         Piercing = 1,
         // blast of a grenade, an explosive vest or a barrel: sets off other vests and barrels
-        Explosive = 2
+        Explosive = 2,
+        // a bullet or grenade that flies on every device of a co-op raid: each player is hurt by the one on their own
+        Shown = 4
     }
 
     public readonly struct DamageInfo

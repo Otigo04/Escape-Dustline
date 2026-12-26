@@ -78,6 +78,9 @@ namespace Dustline.Combat
         // Fraction between 0 and 1, for health bars.
         public float Fraction => maxHealth > 0f ? Mathf.Clamp01(Current / maxHealth) : 0f;
 
+        // Co-op: another device decides about this body, it hears of every hit. Here nothing is taken off, Show tells what is left.
+        public Action<DamageInfo> Elsewhere { get; set; }
+
         public event Action<Health> Changed;
         public event Action<Health, DamageInfo> Damaged;
         public event Action<Health> Died;
@@ -111,6 +114,13 @@ namespace Dustline.Combat
             // enemies are more dangerous on the harder maps
             amount = Dustline.Enemies.RaidThreat.Raise(info, team, amount, maxHealth);
             LastTaken = amount;
+            if (Elsewhere != null)
+            {
+                LastDamage = info;
+                Damaged?.Invoke(this, info);
+                Elsewhere(info);
+                return true;
+            }
             current = Mathf.Max(0f, current - amount);
             LastDamage = info;
             Damaged?.Invoke(this, info);
@@ -123,6 +133,39 @@ namespace Dustline.Combat
             }
 
             return true;
+        }
+
+        // As the other device says: how much is left, 0 to 1.
+        public void Show(float share)
+        {
+            EnsureInitialized();
+            if (dead)
+                return;
+            current = Mathf.Max(0.01f, maxHealth * Mathf.Clamp01(share));
+            Changed?.Invoke(this);
+        }
+
+        // It fell over there by this blow.
+        public void Fall(in DamageInfo blow)
+        {
+            EnsureInitialized();
+            if (dead)
+                return;
+            current = 0f;
+            LastDamage = blow;
+            dead = true;
+            Changed?.Invoke(this);
+            Died?.Invoke(this);
+        }
+
+        // Back on the feet with this share of the health.
+        public void Rise(float share)
+        {
+            if (!dead)
+                return;
+            dead = false;
+            current = Mathf.Max(1f, maxHealth * Mathf.Clamp01(share));
+            Changed?.Invoke(this);
         }
 
         // The product of all IDamageModifier components on this object for this hit (1 without any).

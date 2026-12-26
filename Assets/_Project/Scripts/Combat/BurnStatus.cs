@@ -117,7 +117,7 @@ namespace Dustline.Combat
             }
 
             float amount = burn.Step(Time.deltaTime);
-            if (amount > 0f && health.TakeDamage(new DamageInfo(amount, team, transform.position, source, DamageFlags.None, faction, weapon))
+            if (amount > 0f && health.TakeDamage(new DamageInfo(amount, team, transform.position, source, DamageFlags.Shown, faction, weapon))
                 && health.Team == Team.Enemy)
                 CombatFx.Number(transform.position + Vector3.up * 1.1f, amount * health.DamageTakenMultiplier, NumberColor);
         }

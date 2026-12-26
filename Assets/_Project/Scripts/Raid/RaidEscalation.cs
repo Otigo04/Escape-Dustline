@@ -106,7 +106,7 @@ namespace Dustline.Raid
         void Update()
         {
             RaidManager manager = RaidManager.Instance;
-            if (clock == null || manager == null || manager.State != RaidState.Running)
+            if (clock == null || manager == null || Coop.CoopRaid.Waiting || manager.State != RaidState.Running && !Coop.CoopRaid.GoesOn)
                 return;
             // the guided first raid has no clock
             if (manager.TutorialRun)
@@ -124,6 +124,15 @@ namespace Dustline.Raid
                 nextHunt = Time.time + HuntEvery;
                 Hunt(manager);
             }
+        }
+
+        // Co-op: the clock of the host counts.
+        public void CatchUp(float elapsed)
+        {
+            if (clock == null || RaidManager.Instance == null || elapsed < clock.Elapsed + 0.3f)
+                return;
+            foreach (RaidClockEvent e in clock.Advance(elapsed - clock.Elapsed))
+                Handle(e, RaidManager.Instance);
         }
 
         void Handle(RaidClockEvent e, RaidManager manager)

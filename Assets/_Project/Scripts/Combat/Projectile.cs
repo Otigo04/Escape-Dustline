@@ -50,7 +50,7 @@ namespace Dustline.Combat
             projectile.weapon = weapon;
             projectile.pierceLeft = weapon.Pierce;
             projectile.faction = faction;
-            projectile.flags = weapon.Pierce > 0 ? DamageFlags.Piercing : DamageFlags.None;
+            projectile.flags = DamageFlags.Shown | (weapon.Pierce > 0 ? DamageFlags.Piercing : DamageFlags.None);
             if (weapon.BurnDamage > 0f || weapon.ChainTargets > 0 || weapon.BlastRadius > 0f)
                 projectile.special = weapon;
             projectile.scale = damageScale;
@@ -243,7 +243,7 @@ namespace Dustline.Combat
                 Vector3 offset = other.transform.position - at;
                 offset.y = 0f;
                 float amount = BlastMath.DamageAt(offset.magnitude, damage, special.BlastRadius);
-                if (amount > 0f && !Blast.Shielded(at, other) && other.TakeDamage(new DamageInfo(amount, team, other.transform.position, source, DamageFlags.Explosive, faction, weapon, round)))
+                if (amount > 0f && !Blast.Shielded(at, other) && other.TakeDamage(new DamageInfo(amount, team, other.transform.position, source, DamageFlags.Explosive | DamageFlags.Shown, faction, weapon, round)))
                     HitTarget?.Invoke(other);
             }
 
