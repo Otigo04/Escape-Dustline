@@ -309,6 +309,22 @@ namespace Dustline.Coop
                 Say($"{friend.Name} helped you up");
         }
 
+        // Who stands next to the player on the ground, null for nobody.
+        public CoopFriend Helper()
+        {
+            foreach (CoopFriend friend in friends.Values)
+                if (friend != null && !friend.Down && Storeys.SameFeet(manager.Player.transform, friend.transform) && Beside(friend, manager.Player))
+                    return friend;
+            return null;
+        }
+
+        static bool Beside(CoopFriend friend, Health me)
+        {
+            Vector3 way = friend.transform.position - me.transform.position;
+            way.y = 0f;
+            return way.sqrMagnitude <= HelpWithin * HelpWithin;
+        }
+
         // Whoever stands still next to a friend on the ground helps them up.
         void Help(Health me)
         {
@@ -318,9 +334,7 @@ namespace Dustline.Coop
                 {
                     if (friend == null || !friend.Down || !Storeys.SameFeet(me.transform, friend.transform))
                         continue;
-                    Vector3 way = friend.transform.position - me.transform.position;
-                    way.y = 0f;
-                    if (way.sqrMagnitude <= HelpWithin * HelpWithin)
+                    if (Beside(friend, me))
                         near = friend;
                 }
             if (near != Helping)

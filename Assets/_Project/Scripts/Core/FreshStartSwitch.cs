@@ -35,7 +35,7 @@ namespace Dustline.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void WipeIfAsked()
         {
-            if (!UnityEditor.EditorPrefs.GetBool(Key, false))
+            if (!UnityEditor.EditorPrefs.GetBool(Key, false) || GameFolder.Test != null)
                 return;
 
             foreach (string name in SaveFiles)

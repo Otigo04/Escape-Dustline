@@ -12,8 +12,8 @@ namespace Dustline.Online
         public const int Seats = 3;
         // a reason of Join: the invitation was good for two minutes only
         public const string RanOut = "RAN_OUT";
-        // seconds an invitation lasts on the server
-        const long InviteLasts = 120;
+        // An invitation is good for two minutes, but nobody tells the host about a no: so soon the friend can be asked again.
+        const long AskAgainAfter = 30;
         // how long the server may take to give a seat
         const int Looks = 60;
         const float LookEvery = 0.2f;
@@ -76,8 +76,8 @@ namespace Dustline.Online
                 Changed?.Invoke();
         }
 
-        // Asked, and the invitation is still good.
-        public bool Asked(string userId) => asked.TryGetValue(userId, out long until) && until > now();
+        // Asked a moment ago, into the group that is open now.
+        public bool Asked(string userId) => CoopSession.InGroup && asked.TryGetValue(userId, out long until) && until > now();
 
         // Asks somebody to come along; the first one opens the group. A code, or null.
         public Task<string> Invite(string userId) => Alone(async () =>
@@ -96,7 +96,7 @@ namespace Dustline.Online
             RpcResult<Nothing> answer = await session.Send<CoopInviteIn, Nothing>(Rpc.CoopInvite, new CoopInviteIn { id = group, userId = userId });
             if (!answer.Ok)
                 return answer.Code;
-            asked[userId] = now() + InviteLasts;
+            asked[userId] = now() + AskAgainAfter;
             Changed?.Invoke();
             return null;
         });

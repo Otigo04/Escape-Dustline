@@ -65,17 +65,17 @@ namespace Dustline.Online
         {
             ready = onReady;
             Session = new OnlineSession(backend, DeviceId.Get(), Application.version, Application.platform.ToString());
-            Cloud = new CloudSave(Session, Application.persistentDataPath);
-            Trading.TraderShelves.Open(Application.persistentDataPath, Resources.Load<Loot.ItemCatalog>("ItemCatalog"));
+            Cloud = new CloudSave(Session, Core.GameFolder.Path);
+            Trading.TraderShelves.Open(Core.GameFolder.Path, Resources.Load<Loot.ItemCatalog>("ItemCatalog"));
             Friends = new Friends(Session);
             Clans = new Clans(Session);
-            Chat = new Chat(Session, () => PlayerPrefs.GetString(ChatSeen, ""), seen => PlayerPrefs.SetString(ChatSeen, seen));
+            Chat = new Chat(Session, () => PlayerPrefs.GetString(Core.GameFolder.Key(ChatSeen), ""), seen => PlayerPrefs.SetString(Core.GameFolder.Key(ChatSeen), seen));
             Clans.Changed += () => Chat.Enter(Clans.State.clan.id);
             Coop = new CoopLobby(Session, id => new Dustline.Coop.NakamaLine(Session.SocketAddress, id, Application.version), () => Now, Application.version);
             News = new SocialNews(Friends, Clans, Chat, Coop);
             Bugs = new BugUpload(Session, UI.BugReporter.Root);
             Deletion = new AccountDeletion(Session);
-            banners = new BannerBox(PlayerPrefs.GetString(BannerClosed, ""), id => PlayerPrefs.SetString(BannerClosed, id));
+            banners = new BannerBox(PlayerPrefs.GetString(Core.GameFolder.Key(BannerClosed), ""), id => PlayerPrefs.SetString(Core.GameFolder.Key(BannerClosed), id));
             bannerLine = new BannerLine(transform, () => banners.Close());
             Session.Greeted += OnGreeted;
             Cloud.Conflict += OnConflict;
@@ -282,7 +282,7 @@ namespace Dustline.Online
             comparing = true;
             try
             {
-                SaveData local = new SaveService(Application.persistentDataPath).Load(out _);
+                SaveData local = new SaveService(Core.GameFolder.Path).Load(out _);
                 bool progress = local != null && (local.totalXp > 0 || local.stats != null && local.stats.raids > 0);
                 CloudChoice? choice = await Cloud.Compare(local != null, progress, SaveData.CurrentVersion);
                 switch (choice)
@@ -391,14 +391,14 @@ namespace Dustline.Online
                     case CloudChoice.TakeServer:
                     case CloudChoice.Ask:
                         GameSession.Flush();
-                        AskPlayer(new SaveService(Application.persistentDataPath).Load(out _));
+                        AskPlayer(new SaveService(Core.GameFolder.Path).Load(out _));
                         return;
                     case CloudChoice.Upload:
                         await Upload();
                         if (Cloud.InConflict)
                         {
                             recheck = false;
-                            AskPlayer(new SaveService(Application.persistentDataPath).Load(out _));
+                            AskPlayer(new SaveService(Core.GameFolder.Path).Load(out _));
                             return;
                         }
                         break;
@@ -452,7 +452,7 @@ namespace Dustline.Online
         // What the file holds, not what the game holds: during a raid the save stays as it was before.
         Task<bool> Upload()
         {
-            SaveData saved = new SaveService(Application.persistentDataPath).Load(out _);
+            SaveData saved = new SaveService(Core.GameFolder.Path).Load(out _);
             return saved == null ? Task.FromResult(false) : Cloud.Upload(JsonUtility.ToJson(saved, true), SaveData.CurrentVersion);
         }
 
@@ -495,6 +495,8 @@ namespace Dustline.Online
 
         public static string Get()
         {
+            if (Core.GameFolder.Test != null)
+                return System.IO.File.ReadAllText(System.IO.Path.Combine(Core.GameFolder.Test, "device")).Trim();
             string id = PlayerPrefs.GetString(Key, "");
             if (id.Length > 0)
                 return id;

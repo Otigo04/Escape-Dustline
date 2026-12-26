@@ -42,6 +42,11 @@ namespace Dustline.EditorTools
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Run()
         {
+            if (Dustline.Core.GameFolder.Test != null)
+            {
+                Camp(Dustline.Core.GameFolder.Test);
+                return;
+            }
             string set = EditorPrefs.GetString(Switch, "");
             if (set.Length == 0)
                 return;
@@ -63,6 +68,31 @@ namespace Dustline.EditorTools
             }
             string[] parts = set.Split(',');
             _ = Play(int.Parse(parts[0]), int.Parse(parts[1]), Copy == (parts.Length > 2 && parts[2] == "guest"));
+        }
+
+        // The real game from its first screen on, with an account made for testing: the folder holds a file "device" with its id.
+        // The first time a player is made who has the beginning behind them.
+        static void Camp(string folder)
+        {
+            Application.runInBackground = true;
+            KeepQuiet();
+            var saves = new SaveService(folder);
+            if (saves.Load(out _) == null)
+            {
+                GameState state = GameState.CreateNew(Resources.Load<PlaceableCatalog>("PlaceableCatalog"), Resources.Load<ItemCatalog>("ItemCatalog"), Resources.Load<Profile.CosmeticCatalog>("CosmeticCatalog"));
+                state.FinishTutorial();
+                state.MarkArrivalSeen();
+                state.MarkSkillTipSeen();
+                state.MarkNameAsked();
+                state.SetCampStep((int)Hub.CampStep.Done);
+                state.SetCampTold((int)Hub.CampStep.Done + 1);
+                state.Profile.Rename(Copy ? "Guest" : "Host");
+                for (int level = EditorPrefs.GetInt(LevelSwitch, 1); state.Profile.Level < level;)
+                    state.Profile.AddXp(100);
+                saves.Write(state.ToSaveData());
+            }
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex != 0)
+                UnityEngine.SceneManagement.SceneManager.LoadScene(0);
         }
 
         // guest: whom the host asks, null for the guest

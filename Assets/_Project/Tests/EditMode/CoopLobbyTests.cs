@@ -161,6 +161,24 @@ namespace Dustline.Tests
             Assert.IsNull(news.Next());
         }
 
+        // Whoever has only one friend must not wait two minutes for the next try.
+        [Test]
+        public void AFriend_CanBeAskedAgain_AfterTheGroupIsLeft_OrWithoutAnAnswer()
+        {
+            lobby.Invite(bob.UserId).Wait();
+            CoopSession.Leave();
+            Assert.IsFalse(lobby.Asked(bob.UserId), "that group is gone");
+            Assert.IsNull(lobby.Invite(bob.UserId).Result);
+            Assert.IsTrue(lobby.Asked(bob.UserId));
+            other.Load().Wait();
+            other.Decline(other.Invites[0].id).Wait();
+            server.Now += 31;
+            Assert.IsFalse(lobby.Asked(bob.UserId), "nobody tells the host about a no");
+            Assert.IsNull(lobby.Invite(bob.UserId).Result);
+            other.Load().Wait();
+            Assert.AreEqual(1, other.Invites.Count);
+        }
+
         // Both tap Invite before they see the question of the other.
         [Test]
         public void TwoWhoAskEachOther_StillFindTogether()

@@ -58,6 +58,7 @@ namespace Dustline.UI
         VisualElement interactIcon;
         HubPlace interactIconPlace = (HubPlace)(-1);
         VisualElement toasts;
+        readonly Queue<(string giver, string text, bool plain)> unread = new Queue<(string, string, bool)>();
         VisualElement banner;
         Label bannerText;
         VisualElement dailyDot;
@@ -599,6 +600,11 @@ namespace Dustline.UI
             // also purchases that were finished later: approved by a parent, or cut off by a crash
             for (string notice = Store.GameStore.Current.TakeNotice(); notice != null; notice = Store.GameStore.Current.TakeNotice())
                 ShowToast(notice);
+            while (unread.Count > 0 && !LoadingScreen.Showing)
+            {
+                (string giver, string text, bool plain) = unread.Dequeue();
+                ShowToastFrom(giver, text, plain);
+            }
             if (Coop.CoopHud.TakeFarewell() is string farewell)
                 ShowToast(farewell);
             if (Online.OnlineService.Current != null && Online.OnlineService.Current.TakeNotice() is string words)
@@ -1187,6 +1193,12 @@ namespace Dustline.UI
         {
             if (string.IsNullOrEmpty(text))
                 return;
+            // nobody reads it behind the loading screen, and its time would run out there
+            if (LoadingScreen.Showing)
+            {
+                unread.Enqueue((giver, text, plain));
+                return;
+            }
 
             var toast = UiKit.Text(text, "toast");
             toast.enableRichText = !plain;

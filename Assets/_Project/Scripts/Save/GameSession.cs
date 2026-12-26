@@ -128,7 +128,7 @@ namespace Dustline.Save
 
         static void LoadFromDisk()
         {
-            var diskService = new SaveService(Application.persistentDataPath);
+            var diskService = new SaveService(Core.GameFolder.Path);
             var catalog = Resources.Load<ItemCatalog>("ItemCatalog");
             var placeables = Resources.Load<PlaceableCatalog>("PlaceableCatalog");
             var cosmetics = Resources.Load<Dustline.Profile.CosmeticCatalog>("CosmeticCatalog");

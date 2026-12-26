@@ -32,7 +32,7 @@ namespace Dustline.Coop
         CoopRaid raid;
         RaidInventoryScreen screen;
         VisualElement layer, wait, down, help, helpFill;
-        Label waitNames, downTitle, helpName, said;
+        Label waitNames, downTitle, downSub, helpName, said;
         readonly Dictionary<int, Tag> tags = new Dictionary<int, Tag>();
         float saidUntil;
         string pending;
@@ -94,7 +94,7 @@ namespace Dustline.Coop
 
             down = Box(layer, "coop-down");
             downTitle = Words(down, "coop-title");
-            Words(down, "coop-sub").text = "A friend can help you up. They stand still next to you";
+            downSub = Words(down, "coop-sub");
             Button give = UiKit.Btn("Give up", () => raid.GiveUp(), "btn-small", "plain");
             give.name = "coop-give-up";
             down.Add(give);
@@ -125,7 +125,11 @@ namespace Dustline.Coop
                 waitNames.text = Seats();
             Shown(down, raid.IsDown && running);
             if (raid.IsDown)
+            {
                 downTitle.text = $"You are down   {Mathf.CeilToInt(raid.DownLeft)}";
+                string helper = raid.Helper()?.Name;
+                downSub.text = helper == null ? "A friend can help you up. They stand still next to you" : $"{helper} is with you. Hold on";
+            }
             Shown(help, raid.Helping != null && running);
             if (raid.Helping != null)
             {

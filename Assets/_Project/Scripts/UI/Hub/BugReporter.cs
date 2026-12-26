@@ -83,7 +83,7 @@ namespace Dustline.UI
             if (Application.isEditor)
                 return;
 
-            watch = new CrashWatch(Application.persistentDataPath);
+            watch = new CrashWatch(Core.GameFolder.Path);
             string facts = watch.TakeLast();
             if (facts == null)
                 return;
@@ -139,7 +139,7 @@ namespace Dustline.UI
             watch.Running(BugReportText.Build(Gather()));
         }
 
-        public static string Root => Path.Combine(Application.persistentDataPath, BugReportStore.FolderName);
+        public static string Root => Path.Combine(Core.GameFolder.Path, BugReportStore.FolderName);
 
         // Takes the picture first, then opens the window in its own layer. With "veil" the window below is left out of the
         // picture (the button lies in it); F8 shows the screen as it is. Run it as a coroutine of the screen.
