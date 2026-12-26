@@ -3,7 +3,41 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
-## 26.12. nachts, PC: Koop über den echten Server, Händler aus dem Portal (HIER WEITERMACHEN)
+## 26.12. mittags, Mac: Koop und Freunde durchgespielt, Fehler behoben (HIER WEITERMACHEN)
+
+**Kein Build, keine neue Version und kein Merge nach `main`, bevor Orhan „Build machen“ sagt.** Version bleibt 0.7.2. Alles auf `signal/map`, committet, **noch nicht gepusht**.
+
+### Behoben
+
+- **Gast hatte andere Häuser als der Host.** Die Würfel für Leute in Häusern, Festung und Lager liefen über eine Liste, die Unity in beliebiger Reihenfolge liefert. `Houses.InOrder` sortiert sie. Danach sind Gegner und Möbel auf beiden Geräten gleich (26 Gegner bei Level 12, 23 bei Level 9 nachts).
+- **Leitung verliert nichts mehr.** Was passiert ist (Treffer, Kisten, Items, Tote, Start), bekommt in `CoopOutbox` eine Nummer, `CoopInbox` bestätigt sie; was fehlt, kommt gebündelt noch einmal, einmal und in Reihenfolge. Vorher ging es bei einem Abbruch verloren (doppelte Beute, fehlende Treffer, Start nur bei einem). Position und Schussbild werden nie wiederholt. **Alte und neue Fassung können nicht zusammen spielen**; 0.7.2 ist nirgends ausgeliefert.
+- **Gegenseitig einladen blockierte beide.** Eine eigene Gruppe, in der noch niemand ist, versteckt keine Einladungen mehr (`CoopLobby.Free`, `CoopSession.Alone`).
+- **Nach „Leave“ oder einem Nein blieb ein Freund zwei Minuten auf „Invited“ gesperrt.** Jetzt sofort bzw. nach 30 s wieder einladbar.
+- **Meldungen im Camp liefen hinter dem Ladebildschirm ab**, auch „The host left the raid“. Sie warten jetzt, bis man etwas sieht (`HubScreen.unread`).
+- Späte Antworten überschreiben keine neuere Liste mehr (Freunde, Clan, Koop). „Later“ bleibt „Later“. Abgelaufene Einladung wird so benannt. Beim Besuch steht auf dem Knopf nach Hause, wer wartet. Handy schläft in einer Gruppe nicht ein. „Older messages“ im Chat geht nach einem Fehler wieder. Wer am Boden liegt, liest, wer bei ihm steht.
+
+### Geprüft (zwei Editoren im echten Camp, Dev-Server, Testkonten)
+
+- Der alte Punkt 1 ist erledigt: Gast 31 von 44 Treffern, Host 34 von 44 am selben Gegner. Mit zweimal gekappter Leitung kamen 33 von 33 Treffern an.
+- Angetippt: Co-op, Invite, Pop-up, Join, Decline, Leave, Tag/Nacht, Start, Give up, Continue. Fenster in 20:9, 16:9 und 4:3 angesehen, auch als Gast und mit voller Gruppe, das Pop-up in 20:9 und 4:3. Fünf Knöpfe passen bei 4:3.
+- Raid: am Boden, Aufhelfen, Aufgeben, Gast geht zuerst, Host geht zuerst, Nacht, Level 9. Nach vier Abbrüchen standen alle 23 Gegner auf 1 cm gleich.
+- Drei Plätze: dritter Spieler war ein Bot, der nie lädt. Die anderen warten 45 s und spielen dann weiter.
+- Freund entfernen, per Code hinzufügen, annehmen; Clan gründen, einladen, beitreten, Chat in beide Richtungen, austreten, auflösen; Clan-Mitglied ohne Freundschaft in den Raid einladen; Camp besuchen. Anfragen und Nachrichten brauchen bis 20 s (Abfragetakt), Koop-Einladungen bis 8 s.
+- Voller Testlauf: 3671 Tests, 4 rot. Drei davon sind die bekannten (siehe Punkt 4 im Abschnitt darunter). Der vierte (`ContractTests.HealthHook_IsSetAfterTheReset`) hing daran, ob im Editor zuletzt ein Nacht-Raid gespielt wurde, ist unabhängig gemacht und einzeln grün. Player-Code übersetzt für macOS, iOS und Android.
+- **Nicht geprüft:** drei echte Spieler, echte Handys, lange Namen im Fenster.
+
+### Offen
+
+1. **Server-Session (Branch `online-server`, auf dev erst nach Orhans Ja):** kurze Spitzen über 60 Nachrichten je Sekunde nicht still verwerfen; Host am Handy im Hintergrund länger als 15 s halten; wer das Spiel neu startet, kommt zurück in den laufenden Raid; dem Host sagen, dass jemand abgelehnt hat.
+2. **Händlerfenster** mit Ware aus dem Portal ansehen, auch wenn ein Angebot verschwindet, während es ausgewählt ist.
+3. **Konto sofort löschen im Spiel**, siehe Punkt 6 im Abschnitt darunter.
+4. **Später:** weitere Karten für Koop, Gruppe nach dem Raid behalten, mehr Gegnerleben bei zwei und drei Spielern.
+
+### So testet man mit zwei Spielern im echten Camp
+
+`EditorPrefs "Dustline.TestPlayers"` = Ordner mit `host/device` und `guest/device` (Gerätekennung, eine GUID). Dann spielt der Haupt-Editor als Host und der virtuelle Spieler als Gast, jeder mit eigenem Speicherordner; der echte Spielstand wird nicht angefasst. **Schalter am Ende löschen.** Nach jedem Neuübersetzen verliert der virtuelle Spieler das Figurenmodell (Freund unsichtbar, Fenster hängen): vorher aus- und wieder einschalten. Seine Game View auf 1920x1080 stellen, sonst verdecken sich Knöpfe. Skripte und Testgeräte vom Mac liegen in `~/Dustline/coop-test-mac` (nicht im Repo; der Pfad `S=` in den Skripten ist der alte Scratchpad).
+
+## 26.12. nachts, PC: Koop über den echten Server, Händler aus dem Portal
 
 Orhan schläft, morgen geht es weiter. **Kein Build, keine neue Version und kein Merge nach `main`, bevor Orhan „Build machen“ sagt.** Projektversion ist 0.7.2, davon ist nichts ausgeliefert. Alles liegt auf `signal/map`, `online-accounts` ist auf demselben Stand.
 

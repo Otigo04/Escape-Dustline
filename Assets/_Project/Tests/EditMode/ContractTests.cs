@@ -130,14 +130,18 @@ namespace Dustline.Tests
             Assert.AreEqual(RuntimeInitializeLoadType.BeforeSceneLoad, when.loadType);
 
             var before = Dustline.Enemies.RangedEnemy.HealthScale;
+            // the editor remembers the last raid that was played, and one at night counts as well
+            RaidTime time = RaidTimeChoice.Current;
             try
             {
+                RaidTimeChoice.Current = RaidTime.Day;
                 hook.Invoke(null, null);
                 Contract.Take(new[] { Contract.Shells });
                 Assert.AreEqual(Contract.ShellsHealth, Dustline.Enemies.RangedEnemy.HealthScale(null), 0.001f);
             }
             finally
             {
+                RaidTimeChoice.Current = time;
                 Dustline.Enemies.RangedEnemy.HealthScale = before;
             }
         }
