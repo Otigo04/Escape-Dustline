@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Dustline.UI
 {
     // The storage, as a grid like the backpack (Tarkov style): the backpack and what is worn on the left, the storage on the
-    // right, folded to the width of the screen (StorageFold). Items sit where you put them. Works on the real grids, so every move is saved.
+    // right, which scrolls down. Items sit where you put them. Works on the real grids, so every move is saved.
     // Tabs above the storage switch to the storage cases (StorageCaseView, docs/storage-cases.md).
     public sealed class StorageWindow : InventoryWindow
     {

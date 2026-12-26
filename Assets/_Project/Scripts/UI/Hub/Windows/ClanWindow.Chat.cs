@@ -87,10 +87,13 @@ namespace Dustline.UI
         {
             if (page != Page.Chat)
                 return;
-            if (headRules != Chat.Rules || headMuted != Chat.MutedUntil)
-                Ctx.Host.Rebuild();
-            else
-                Fill();
+            calmChat.Run(list, () =>
+            {
+                if (headRules != Chat.Rules || headMuted != Chat.MutedUntil)
+                    Ctx.Host.Rebuild();
+                else
+                    Fill();
+            });
         }
 
         void FillChat()

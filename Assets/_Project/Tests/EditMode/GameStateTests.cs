@@ -322,14 +322,14 @@ namespace Dustline.Tests
             ItemCatalog catalog = ItemCatalog.CreateRuntime(rifle, scrap);
             var state = GameState.CreateNew();
             state.Storage.Place(rifle, 1, 7, 3, false);
-            state.Storage.Place(scrap, 12, 15, 0, false);
+            state.Storage.Place(scrap, 12, 11, 0, false);
 
             GameState loaded = GameState.FromSaveData(state.ToSaveData(), catalog);
 
             Assert.AreEqual(2, loaded.Storage.UsedSlots);
             Assert.AreSame(rifle, loaded.Storage.EntryAt(8, 3).Item);
             Assert.AreEqual(7, loaded.Storage.EntryAt(8, 3).X);
-            Assert.AreEqual(12, loaded.Storage.EntryAt(15, 0).Count);
+            Assert.AreEqual(12, loaded.Storage.EntryAt(11, 0).Count);
             Object.DestroyImmediate(catalog);
             Object.DestroyImmediate(rifle);
             Object.DestroyImmediate(scrap);

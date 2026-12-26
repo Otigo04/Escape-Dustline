@@ -138,7 +138,7 @@ namespace Dustline.UI
         {
             Transform player = inventory.transform;
             GridInventory ground = GroundLoot.Gather(player.position);
-            InventoryWindow.FitRows(ground, 3, ContainerLoot.Rows);
+            InventoryWindow.FitRows(ground, 3, InventoryWindow.OtherRowsMost);
             modal.Open(new InventoryWindow("Backpack", inventory.Inventory, ground, "On the ground")
             {
                 Health = health,

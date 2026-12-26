@@ -301,7 +301,7 @@ namespace Dustline.UI
             windowContainer = container;
             container.Loot.Revealed += OnRevealed;
             string name = container.Definition != null ? container.Definition.DisplayName : "Container";
-            InventoryWindow.FitRows(container.Loot.Grid, 3, ContainerLoot.Rows);
+            InventoryWindow.FitRows(container.Loot.Grid, 3, InventoryWindow.OtherRowsMost);
             window = new InventoryWindow(name, inventory.Inventory, container.Loot.Grid, name)
             {
                 Loot = container.Loot,

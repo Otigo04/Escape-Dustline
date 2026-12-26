@@ -3,21 +3,21 @@ using System.Collections.Generic;
 
 namespace Dustline.Loot
 {
-    // One size of a storage case: how wide it is (always as high as the storage) and what it costs to get there.
+    // One size of a storage case: how many rows it has (always as wide as the storage) and what it costs to get there.
     public sealed class StorageCaseLevel
     {
-        public readonly int Columns;
+        public readonly int Rows;
         public readonly int Coins;
         public readonly (string itemId, int count)[] Materials;
 
-        public StorageCaseLevel(int columns, int coins, params (string itemId, int count)[] materials)
+        public StorageCaseLevel(int rows, int coins, params (string itemId, int count)[] materials)
         {
-            Columns = columns;
+            Rows = rows;
             Coins = coins;
             Materials = materials;
         }
 
-        public int Cells => Columns * StorageCases.Rows;
+        public int Cells => Rows * StorageCases.Columns;
     }
 
     // Static data of one kind of case.
@@ -61,8 +61,8 @@ namespace Dustline.Loot
     // because it only takes one kind of goods.
     public static class StorageCases
     {
-        // As high as the storage, so the cells keep their size when the tab changes.
-        public const int Rows = BaseBuilding.BuildingLevels.StorageRows;
+        // As wide as the storage, so the cells keep their size when the tab changes.
+        public const int Columns = BaseBuilding.BuildingLevels.StorageColumns;
 
         public const string JunkId = "junk_case";
         public const string AmmoId = "ammo_case";
@@ -72,21 +72,21 @@ namespace Dustline.Loot
         {
             new StorageCaseDefinition(JunkId, "Junk Case", "Junk", "materials and barter goods", "case_junk",
                 new[] { ItemCategory.Material, ItemCategory.Barter, ItemCategory.Component },
-                new StorageCaseLevel(8, 600, ("scrap", 30), ("metal", 10)),
-                new StorageCaseLevel(14, 1800, ("metal", 30), ("electronics", 5)),
-                new StorageCaseLevel(22, 5000, ("metal", 80), ("electronics", 20))),
+                new StorageCaseLevel(4, 600, ("scrap", 30), ("metal", 10)),
+                new StorageCaseLevel(7, 1800, ("metal", 30), ("electronics", 5)),
+                new StorageCaseLevel(11, 5000, ("metal", 80), ("electronics", 20))),
 
             new StorageCaseDefinition(AmmoId, "Ammo Case", "Ammo", "ammo and grenades", "case_ammo",
                 new[] { ItemCategory.Ammo, ItemCategory.Throwable },
-                new StorageCaseLevel(4, 400, ("metal", 15)),
-                new StorageCaseLevel(8, 1200, ("metal", 30), ("electronics", 5)),
-                new StorageCaseLevel(12, 3000, ("metal", 60), ("electronics", 15))),
+                new StorageCaseLevel(2, 400, ("metal", 15)),
+                new StorageCaseLevel(4, 1200, ("metal", 30), ("electronics", 5)),
+                new StorageCaseLevel(6, 3000, ("metal", 60), ("electronics", 15))),
 
             new StorageCaseDefinition(MedicalId, "Medical Case", "Medical", "healing items and food", "case_medical",
                 new[] { ItemCategory.Consumable },
-                new StorageCaseLevel(4, 400, ("cloth", 20)),
-                new StorageCaseLevel(8, 1200, ("cloth", 40), ("electronics", 5)),
-                new StorageCaseLevel(12, 3000, ("cloth", 80), ("electronics", 15))),
+                new StorageCaseLevel(2, 400, ("cloth", 20)),
+                new StorageCaseLevel(4, 1200, ("cloth", 40), ("electronics", 5)),
+                new StorageCaseLevel(6, 3000, ("cloth", 80), ("electronics", 15))),
         };
     }
 
@@ -96,7 +96,7 @@ namespace Dustline.Loot
         public StorageCase(StorageCaseDefinition definition)
         {
             Definition = definition;
-            Grid = new GridInventory(definition.Levels[0].Columns, StorageCases.Rows) { FillColumns = true, Filter = definition.Accepts };
+            Grid = new GridInventory(StorageCases.Columns, definition.Levels[0].Rows) { Filter = definition.Accepts };
         }
 
         public StorageCaseDefinition Definition { get; }
@@ -115,7 +115,7 @@ namespace Dustline.Loot
                 return;
 
             Level = level;
-            Grid.Resize(Math.Max(Grid.Width, Definition.Levels[level - 1].Columns), StorageCases.Rows);
+            Grid.Resize(StorageCases.Columns, Math.Max(Grid.Height, Definition.Levels[level - 1].Rows));
         }
 
         public static IReadOnlyList<StorageCase> CreateAll()

@@ -33,8 +33,8 @@ namespace Dustline.Profile
         public const float UpgradeTime = 0.75f;
         // On top of the forge level (55 % of the time at level 10); both together never go below the floor.
         public const float CraftTime = 0.8f, CraftTimeFloor = 0.4f;
-        // Four columns of six cells, as much as one level of the storage.
-        public const int StorageColumns = 4;
+        // As much as one level of the storage.
+        public const int StorageRows = 2;
         public const float RepairCost = 0.75f;
         public const int DailyCoinsPercent = 50;
         // Added to the renown bonus (up to 150), together at most the limit.

@@ -14,9 +14,9 @@ namespace Dustline.Save
         // Placeholder values until balancing (docs/base-plan.md).
         public const int StartCoins = 200;
         public const int StartCrystals = 20;
-        // The storage is a grid like the backpack, as in Tarkov: it grows sideways, six cells high, so 144 cells in all.
-        public const int StorageColumns = 24;
-        public const int StorageRows = 6;
+        // The storage is a grid like the backpack, as in Tarkov: always as wide, it grows downwards. 144 cells at first.
+        public const int StorageColumns = BuildingLevels.StorageColumns;
+        public const int StorageRows = 12;
         public const int StorageCapacity = StorageColumns * StorageRows;
         public const string StartWeaponId = "scrap_pistol";
         public const int LoadoutVersion = 1;
@@ -37,7 +37,7 @@ namespace Dustline.Save
         public GameState(int coins, int crystals, BaseLayout layout = null, CosmeticCatalog cosmetics = null)
         {
             Wallet = new Wallet(coins, crystals);
-            Storage = new GridInventory(StorageColumns, StorageRows) { FillColumns = true };
+            Storage = new GridInventory(StorageColumns, StorageRows);
             Layout = layout ?? new BaseLayout(PlaceableCatalog.DefaultPlotWidth, PlaceableCatalog.DefaultPlotDepth, new EmptyCatalog());
 
             Profile = new PlayerProfile();
@@ -198,9 +198,9 @@ namespace Dustline.Save
         // A bigger storage after an upgrade. The grid only ever grows.
         void ApplyBuildingLevels()
         {
-            int columns = BuildingLevels.StorageColumns(Buildings.Level("storage")) + ExtraStorageColumns;
-            if (columns > Storage.Width)
-                Storage.Resize(columns, Storage.Height);
+            int rows = BuildingLevels.StorageRows(Buildings.Level("storage")) + ExtraStorageRows;
+            if (rows > Storage.Height)
+                Storage.Resize(Storage.Width, rows);
 
             // the container building gives the safe container its cells (T5), the skill "Hidden pocket" a few more (T9)
             ResizeSafeBox(SafeSlotsWanted);
@@ -405,6 +405,8 @@ namespace Dustline.Save
                 KeepItem(stack);
         }
 
+        const int MostBackpackRows = 200;
+
         // Puts a stack the player owns away without ever losing a piece: into the cases and the storage, else into the
         // backpack. If that is full as well it gets extra rows, they go again with the next change of gear once there is room.
         // Returns the number of pieces that found no room in the storage.
@@ -415,7 +417,8 @@ namespace Dustline.Save
 
             int notStored = StoreItem(stack);
             int left = notStored;
-            while (left > 0)
+            // only a broken file has more than that; without an end the game would hang on it
+            while (left > 0 && Backpack.Height < MostBackpackRows)
             {
                 left = Backpack.Add(new ItemStack(stack.Item, left, stack.Wear));
                 if (left > 0)
@@ -552,6 +555,7 @@ namespace Dustline.Save
             foreach (GridInventory.Entry e in Storage.Entries)
                 data.stash.Add(new SavedCell { itemId = e.Item.Id, count = e.Count, x = e.X, y = e.Y, rotated = e.Rotated, wear = e.Wear });
 
+            data.storageColumns = StorageColumns;
             data.cases = SaveCases();
 
             data.placed = Tidy.ObjectsToSave();
@@ -708,7 +712,12 @@ namespace Dustline.Save
             state.RestoreMaps(data);
 
             // the storage grid keeps the places of its items
-            foreach (SavedCell saved in data.stash)
+            bool oldShape = data.storageColumns != StorageColumns;
+            if (oldShape)
+                state.RestoreOldShape(state.Storage, data.stash, items, problems);
+            else
+                MakeRoom(state.Storage, data.stash, items);
+            foreach (SavedCell saved in oldShape ? new List<SavedCell>() : data.stash)
             {
                 if (saved == null || saved.count <= 0)
                     continue;
@@ -747,7 +756,7 @@ namespace Dustline.Save
                 }
             }
 
-            state.RestoreCases(data.cases, items, problems);
+            state.RestoreCases(data.cases, oldShape, items, problems);
             state.Keys.Restore(data.keyRing);
 
             state.Profile.Rename(data.playerName);
@@ -847,6 +856,46 @@ namespace Dustline.Save
 
         // Puts a saved stack back on its place. Returns what did not go there: all of it if the place is taken, or what is above
         // the stack size of today.
+        // Never more rows than this on top of the bought ones, whatever a file says.
+        const int MostSpareRows = 40;
+
+        // Places noted in a grid of another shape: everything is packed anew. The same number of cells may not take the same
+        // things in another shape, then there are more rows: nothing is lost. They stay as long as something lies in them.
+        void RestoreOldShape(GridInventory grid, List<SavedCell> cells, ItemCatalog items, List<string> problems)
+        {
+            var stacks = new List<ItemStack>();
+            foreach (SavedCell cell in cells)
+            {
+                if (cell == null || cell.count <= 0)
+                    continue;
+                if (items == null || !items.TryGet(cell.itemId, out ItemDefinition item))
+                    problems?.Add($"Unknown item '{cell.itemId}' x{cell.count} was skipped.");
+                else if (grid.Allows(item))
+                    stacks.Add(new ItemStack(item, cell.count, GearWear.Clamp(cell.wear)));
+                else
+                    KeepItem(new ItemStack(item, cell.count, GearWear.Clamp(cell.wear)));
+            }
+            for (int spare = 0; spare <= MostSpareRows; spare++)
+            {
+                if (grid.Pack(stacks))
+                    return;
+                grid.Resize(grid.Width, grid.Height + 1);
+            }
+            // a broken file with far too much in it: as much as there is room for
+            foreach (ItemStack stack in stacks)
+                KeepItem(new ItemStack(stack.Item, grid.Add(stack), stack.Wear));
+        }
+
+        // The spare rows of RestoreOldShape, as far as something lies in them.
+        static void MakeRoom(GridInventory grid, List<SavedCell> cells, ItemCatalog items)
+        {
+            int rows = grid.Height, most = grid.Height + MostSpareRows;
+            foreach (SavedCell cell in cells)
+                if (cell != null && cell.count > 0 && items != null && items.TryGet(cell.itemId, out ItemDefinition item))
+                    rows = Math.Max(rows, Math.Min(most, cell.y + (cell.rotated ? item.Width : item.Height)));
+            grid.Resize(grid.Width, rows);
+        }
+
         static ItemStack PlaceSaved(GridInventory grid, ItemDefinition item, SavedCell cell)
         {
             float wear = GearWear.Clamp(cell.wear);

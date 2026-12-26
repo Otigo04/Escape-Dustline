@@ -14,17 +14,17 @@ namespace Dustline.Tests
             AmmoType ammo = AmmoType.None) =>
             ItemDefinition.CreateRuntime(name, category, Rarity.Common, stack, id: name, size: new Vector2Int(w, h), ammoType: ammo);
 
+        // What does not fit whole is not begun.
         [Test]
-        public void FillColumns_FillsDownFirst_SoAStashGrowsSideways()
+        public void Pack_TakesAllOrNothing()
         {
-            var grid = new GridInventory(10, 2) { FillColumns = true };
-            ItemDefinition item = Item("Scrap");
-            grid.Add(item, 3);
-
-            Assert.IsNotNull(grid.EntryAt(0, 1));
-            Assert.IsNotNull(grid.EntryAt(1, 0));
-            Assert.IsNull(grid.EntryAt(1, 1));
-            Assert.IsTrue(grid.Clone().FillColumns);
+            var grid = new GridInventory(5, 2);
+            var stacks = new List<ItemStack> { new ItemStack(Item("Case", 2, 2), 1), new ItemStack(Item("Pole", 5, 1), 1) };
+            Assert.IsFalse(grid.Pack(new List<ItemStack>(stacks)), "nine cells, but never both");
+            Assert.AreEqual(0, grid.UsedCells, "empty again");
+            grid.Resize(5, 3);
+            Assert.IsTrue(grid.Pack(stacks));
+            Assert.AreEqual(9, grid.UsedCells);
         }
 
         [Test]

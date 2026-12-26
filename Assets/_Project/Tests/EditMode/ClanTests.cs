@@ -45,6 +45,24 @@ namespace Dustline.Tests
             Assert.AreEqual(Codes.Level, Join("c", 7).clans.Found(Form("Third", "TRD"), rich).Result);
         }
 
+        // The clan window builds itself anew on Changed and asks again: an answer like the last one must stay silent.
+        [Test]
+        public void Load_TellsOnlyAboutNews()
+        {
+            var a = Join("a");
+            var b = Join("b");
+            Assert.IsNull(a.clans.Create(Form(join: Clan.Request)).Result);
+            int told = 0;
+            a.clans.Changed += () => told++;
+            for (int i = 0; i < 5; i++)
+                Assert.IsNull(a.clans.Load().Result);
+            Assert.LessOrEqual(told, 1);
+            told = 0;
+            Assert.IsNull(b.clans.Join(a.clans.State.clan.id).Result);
+            Assert.IsNull(a.clans.Load().Result);
+            Assert.AreEqual(1, told, "somebody wants in");
+        }
+
         [Test]
         public void Request_IsAnsweredByWhoRunsTheClan()
         {

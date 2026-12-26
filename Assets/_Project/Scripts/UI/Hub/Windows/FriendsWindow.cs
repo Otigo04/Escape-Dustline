@@ -18,6 +18,7 @@ namespace Dustline.UI
         // the player whose Remove was tapped once
         string armed;
         bool busy;
+        readonly CalmRebuild calm = new CalmRebuild();
 
         static Friends Friends => OnlineService.Current != null ? OnlineService.Current.Friends : null;
 
@@ -58,8 +59,9 @@ namespace Dustline.UI
                 list.Add(WindowParts.Hint("Friends need a connection to the server."));
                 return;
             }
-            Friends.Changed -= Fill;
-            Friends.Changed += Fill;
+            calm.Stop();
+            Friends.Changed -= OnChanged;
+            Friends.Changed += OnChanged;
             Fill();
             page.schedule.Execute(() => _ = Load()).Every(RefreshMs);
         }
@@ -67,8 +69,10 @@ namespace Dustline.UI
         public override void OnClose()
         {
             if (Friends != null)
-                Friends.Changed -= Fill;
+                Friends.Changed -= OnChanged;
         }
+
+        void OnChanged() => calm.Run(list, Fill);
 
         void Head(VisualElement page)
         {
@@ -127,7 +131,10 @@ namespace Dustline.UI
         async Task<bool> Do(System.Func<Task<string>> action, string done, System.Func<string, string> words = null)
         {
             if (busy)
+            {
+                Ctx.Toast(OnlineText.StillBusy);
                 return false;
+            }
             busy = true;
             try
             {
@@ -145,7 +152,10 @@ namespace Dustline.UI
         async Task Visit(Friend f)
         {
             if (busy)
+            {
+                Ctx.Toast(OnlineText.StillBusy);
                 return;
+            }
             busy = true;
             try
             {

@@ -470,6 +470,16 @@ namespace Dustline.Raid
             return made;
         }
 
+        // A crate from the sky: worth the noise and the fight for it, so always as many of the good things as
+        // the best of the other event crates.
+        const int DropBonus = 2;
+
+        public void FillDrop(LootContainer box)
+        {
+            if (best.Active)
+                box.SetBonus(best.Table, DropBonus, DropBonus);
+        }
+
         // The closed containers nearest to a place get the best table. Returns how many.
         public int Raise(Vector3 around, float within, int count)
         {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Dustline.Economy;
 using Dustline.Profile;
+using UnityEngine;
 
 namespace Dustline.Online
 {
@@ -30,7 +31,8 @@ namespace Dustline.Online
         public Clans(OnlineSession session) => this.session = session;
 
         // Each returns the code of what went wrong, or null.
-        public Task<string> Load() => Do(Rpc.ClanGet, new Nothing());
+        // Changed only tells about a list that differs: windows build themselves anew on it.
+        public Task<string> Load() => Do(Rpc.ClanGet, new Nothing(), true);
         public Task<string> Create(ClanIn clan) => Do(Rpc.ClanCreate, clan);
 
         // The server does not know the coins yet (plan 4), so the game takes them once the clan is there.
@@ -95,14 +97,20 @@ namespace Dustline.Online
             return sorted;
         }
 
-        async Task<string> Do<T>(string rpc, T data)
+        string last;
+
+        async Task<string> Do<T>(string rpc, T data, bool onlyNews = false)
         {
             RpcResult<ClanOut> answer = await session.Send<T, ClanOut>(rpc, data);
             if (!answer.Ok)
                 return answer.Code;
+            string print = OnlineText.News(JsonUtility.ToJson(answer.Data));
+            bool same = Loaded && print == last;
+            last = print;
             State = answer.Data;
             Loaded = true;
-            Changed?.Invoke();
+            if (!same || !onlyNews)
+                Changed?.Invoke();
             return null;
         }
     }

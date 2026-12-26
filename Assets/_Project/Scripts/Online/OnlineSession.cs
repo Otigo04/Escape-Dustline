@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Dustline.Online
@@ -105,9 +106,29 @@ namespace Dustline.Online
             Set(OnlineState.Online);
         }
 
+        // What the game asks by itself. The server takes 240 calls a minute and refuses everything after that, so these may only
+        // use a part of them: whatever goes wrong here, a tap of the player always gets through.
+        public const int AsksPerMinute = 60;
+        static readonly HashSet<string> Asks = new HashSet<string> { Rpc.ClanGet, Rpc.FriendsList, Rpc.ChatList, Rpc.MailList, Rpc.Presence };
+        readonly Queue<float> asked = new Queue<float>();
+
+        bool Allowed(string rpc)
+        {
+            if (!Asks.Contains(rpc))
+                return true;
+            while (asked.Count > 0 && now - asked.Peek() >= 60f)
+                asked.Dequeue();
+            if (asked.Count >= AsksPerMinute)
+                return false;
+            asked.Enqueue(now);
+            return true;
+        }
+
         // One request. Without an answer it is sent again with the same opId, so it never counts twice.
         public async Task<RpcResult<TOut>> Send<TIn, TOut>(string rpc, TIn data, string opId = null) where TOut : class
         {
+            if (!Allowed(rpc))
+                return RpcResult<TOut>.Bad(Codes.Busy);
             if (!IsOnline && !await LineBack())
                 return RpcResult<TOut>.Bad(Codes.NoConnection);
 

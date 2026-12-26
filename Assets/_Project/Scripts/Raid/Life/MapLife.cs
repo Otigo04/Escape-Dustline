@@ -148,7 +148,7 @@ namespace Dustline.Raid
         // One at a time. False: none comes, nothing has happened.
         bool Drop(Vector3 near)
         {
-            if (Time.time < planeUntil || !places.Around(near, DropFrom, DropTo, near, DropRadius, DropTries, out Vector3 at))
+            if (!LifePlan.HasSky(map.Id) || Time.time < planeUntil || !places.Around(near, DropFrom, DropTo, near, DropRadius, DropTries, out Vector3 at))
                 return false;
             if (SupplyPlane.Create(loot, at, true) == null)
                 return false;

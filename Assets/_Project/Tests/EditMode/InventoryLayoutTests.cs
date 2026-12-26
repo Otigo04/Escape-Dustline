@@ -124,12 +124,12 @@ namespace Dustline.Tests
             Assert.That(l.Head + plan.VisibleRows * plan.Cell + 4f + (plan.SafeRight ? 0f : 42f + plan.Cell), Is.LessThanOrEqualTo(l.Height - 14f + 0.5f));
         }
 
-        // the storage at home: tabs above it, folded to the width there is (StorageFold)
+        // the storage at home: tabs above it, twelve columns on every screen, it scrolls down
         static InventoryWindow.Layout Home(float width, float height, int packColumns, int packRows) => new InventoryWindow.Layout
         {
             Width = width, Height = height, Gear = true,
             PackColumns = packColumns, PackRows = packRows, SafeRows = 1, PackMinWidth = 480f,
-            OtherRows = 6, OtherTabs = StorageCaseView.TabsHeight,
+            OtherColumns = BaseBuilding.BuildingLevels.StorageColumns, OtherRows = 12, OtherTabs = StorageCaseView.TabsHeight,
         };
 
         [TestCase(1610f, 775f, 5, 3)]    // iPhone, 19.5:9
@@ -148,32 +148,21 @@ namespace Dustline.Tests
             InventoryWindow.Plan plan = InventoryWindow.PickStorage(l);
 
             Assert.That(plan.VisibleRows, Is.EqualTo(rows), "rows hidden behind a scroll");
-            Assert.That(plan.Cell, Is.GreaterThanOrEqualTo(76f));
+            // a tablet is bigger than a phone, there the cells may take fewer points
+            Assert.That(plan.Cell, Is.GreaterThanOrEqualTo(width / height < 1.5f ? 58f : 74f));
 
             float used = 24f + UnityEngine.Mathf.Max(plan.Cell + 8f, 100f) + 14f + UnityEngine.Mathf.Max(columns * plan.Cell, 480f) + 22f
-                + plan.OtherColumns * plan.Cell + 22f;
+                + l.OtherColumns * plan.Cell + 22f;
             Assert.That(used, Is.LessThanOrEqualTo(width + 0.5f));
-            Assert.That(width - used, Is.LessThanOrEqualTo(plan.Cell), "a column of cells stays empty");
+            Assert.That(width - used, Is.LessThanOrEqualTo(80f), "room stays empty");
 
             float foot = height - 14f;
             float safe = 42f + plan.Cell;
             Assert.That(66f + rows * plan.Cell + 4f + (plan.SafeRight ? 0f : safe), Is.LessThanOrEqualTo(foot + 0.5f));
             Assert.That(l.OtherTabs + 66f + plan.OtherHeight + (plan.SafeRight ? safe : 0f)
                 + (plan.DetailBelow ? 12f + InventoryWindow.DetailMinHeight : 0f), Is.LessThanOrEqualTo(foot + 0.5f));
-            Assert.That(plan.OtherHeight, Is.GreaterThanOrEqualTo(4f * plan.Cell));
+            Assert.That(plan.OtherHeight, Is.GreaterThanOrEqualTo(5f * plan.Cell));
             Assert.That(plan.DetailOver, Is.Not.EqualTo(plan.DetailBelow), "the details need a place");
-        }
-
-        [TestCase(1610f, 775f, 10)]
-        [TestCase(1736f, 760f, 12)]
-        [TestCase(1600f, 880f, 10)]
-        [TestCase(1378f, 1024f, 8)]
-        public void Storage_ShowsManyColumns_AndAWholeBand(float width, float height, int columns)
-        {
-            InventoryWindow.Plan plan = InventoryWindow.PickStorage(Home(width, height, 5, 4));
-
-            Assert.That(plan.OtherColumns, Is.GreaterThanOrEqualTo(columns));
-            Assert.That(plan.OtherHeight, Is.GreaterThanOrEqualTo(6f * plan.Cell), "all six rows on screen");
         }
 
         [Test]

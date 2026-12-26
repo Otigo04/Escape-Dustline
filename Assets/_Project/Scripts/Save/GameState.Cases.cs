@@ -237,7 +237,7 @@ namespace Dustline.Save
         }
 
         // After the storage: what finds no place in its case goes there. Older files have no cases.
-        void RestoreCases(List<SavedCase> saved, ItemCatalog items, List<string> problems)
+        void RestoreCases(List<SavedCase> saved, bool oldShape, ItemCatalog items, List<string> problems)
         {
             if (saved == null)
                 return;
@@ -252,6 +252,15 @@ namespace Dustline.Save
                     continue;
 
                 StorageCase box = Case(data.id);
+                if (box != null && box.Owned)
+                {
+                    if (oldShape)
+                    {
+                        RestoreOldShape(box.Grid, data.cells, items, problems);
+                        continue;
+                    }
+                    MakeRoom(box.Grid, data.cells, items);
+                }
                 foreach (SavedCell cell in data.cells)
                 {
                     if (cell == null || cell.count <= 0)

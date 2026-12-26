@@ -3,6 +3,12 @@ namespace Dustline.Online
     // What the player reads about the connection and about codes of the server.
     public static class OnlineText
     {
+        // A second tap while the first one is still on its way.
+        public const string StillBusy = "One moment...";
+
+        // An answer without what moves on by itself: when somebody was last seen is no news.
+        public static string News(string json) => System.Text.RegularExpressions.Regex.Replace(json, "\"lastSeen\":\\d+", "");
+
         public static string Title(OnlineState state)
         {
             switch (state)

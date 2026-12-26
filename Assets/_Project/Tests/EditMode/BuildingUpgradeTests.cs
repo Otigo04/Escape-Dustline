@@ -197,7 +197,7 @@ namespace Dustline.Tests
             GameState state = RichState();
             BuildingService.Start(state, "storage", Then);
             state.Buildings.Complete(Then + 300);
-            Assert.AreEqual(BuildingLevels.StorageColumns(2) * BuildingLevels.StorageRows, state.Storage.Capacity);
+            Assert.AreEqual(BuildingLevels.StorageRows(2) * BuildingLevels.StorageColumns, state.Storage.Capacity);
             Assert.AreEqual(168, state.Storage.Capacity);
 
             // fill past the old size, then load: nothing may fall out

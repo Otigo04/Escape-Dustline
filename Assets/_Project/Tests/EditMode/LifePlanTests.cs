@@ -51,6 +51,15 @@ namespace Dustline.Tests
             CollectionAssert.DoesNotContain(LifePlan.Fitting("forest"), LifeThing.Pump);
         }
 
+        // under the ground nothing falls from the sky
+        [Test]
+        public void TheMine_HasNoRadio_AndNoPlane()
+        {
+            CollectionAssert.DoesNotContain(LifePlan.Fitting("mine"), LifeThing.Radio);
+            for (int seed = 0; seed < 200; seed++)
+                Assert.IsTrue(float.IsPositiveInfinity(LifePlan.Roll(seed, "mine", 1000f).DropAt));
+        }
+
         [Test]
         public void Animals_StayFew()
         {

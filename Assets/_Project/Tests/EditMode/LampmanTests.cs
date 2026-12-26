@@ -321,6 +321,32 @@ namespace Dustline.Tests
             }
         }
 
+        // The rocks of the arena carry a box for colliding that nobody may see: it showed as a grey block once they came back.
+        [Test]
+        public void TheBoxOfARock_StaysUnseen_WhenItComesBack()
+        {
+            var rock = new GameObject("Arena Rock");
+            GameObject look = GameObject.CreatePrimitive(PrimitiveType.Sphere), box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                look.transform.SetParent(rock.transform, false);
+                box.transform.SetParent(rock.transform, false);
+                box.name = "COL_Rock";
+                box.GetComponent<Renderer>().enabled = false;
+                LampmanStone great = LampmanStone.Of(rock, MinePlan.ArenaRockRadius, MinePlan.ArenaRockHeight);
+                great.Set(false);
+                Assert.IsFalse(box.GetComponent<Collider>().enabled);
+                great.Set(true);
+                Assert.IsTrue(look.GetComponent<Renderer>().enabled);
+                Assert.IsTrue(box.GetComponent<Collider>().enabled);
+                Assert.IsFalse(box.GetComponent<Renderer>().enabled);
+            }
+            finally
+            {
+                Object.DestroyImmediate(rock);
+            }
+        }
+
         // In the middle of the second aim he is gone: light, rocks and stones are as before.
         [Test]
         public void WhenItStops_EverythingIsAsBefore()

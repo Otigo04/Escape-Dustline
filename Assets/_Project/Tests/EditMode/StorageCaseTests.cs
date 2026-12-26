@@ -222,7 +222,7 @@ namespace Dustline.Tests
             Assert.AreEqual(0, state.CountOwned(scrap));
             Assert.AreEqual(0, state.CountOwned(metal));
 
-            GridInventory.Entry kept = junk.Grid.Place(battery, 1, 6, 4, false);
+            GridInventory.Entry kept = junk.Grid.Place(battery, 1, 6, 2, false);
             for (int level = 2; level <= junk.Definition.MaxLevel; level++)
             {
                 Buy(StorageCases.JunkId);
@@ -231,7 +231,7 @@ namespace Dustline.Tests
             }
 
             Assert.IsTrue(junk.Grid.Contains(kept));
-            Assert.AreEqual((6, 4), (kept.X, kept.Y));
+            Assert.AreEqual((6, 2), (kept.X, kept.Y));
             Assert.AreEqual(CaseResult.MaxLevel, state.BuyCase(StorageCases.JunkId));
         }
 
@@ -258,7 +258,7 @@ namespace Dustline.Tests
             foreach (StorageCaseDefinition definition in StorageCases.All)
                 for (int i = 1; i < definition.Levels.Length; i++)
                 {
-                    Assert.Greater(definition.Levels[i].Columns, definition.Levels[i - 1].Columns, definition.Id);
+                    Assert.Greater(definition.Levels[i].Rows, definition.Levels[i - 1].Rows, definition.Id);
                     Assert.Greater(definition.Levels[i].Coins, definition.Levels[i - 1].Coins, definition.Id);
                 }
         }
@@ -438,7 +438,7 @@ namespace Dustline.Tests
         {
             Buy(StorageCases.JunkId);
             StorageCase junk = Buy(StorageCases.JunkId);
-            junk.Grid.Place(wrench, 2, 11, 3, true);
+            junk.Grid.Place(wrench, 2, 10, 3, true);
             junk.Grid.Place(scrap, 17, 0, 5, false);
 
             string json = JsonUtility.ToJson(state.ToSaveData());
@@ -447,10 +447,10 @@ namespace Dustline.Tests
             StorageCase loaded = copy.Case(StorageCases.JunkId);
             Assert.AreEqual(2, loaded.Level);
             Assert.AreEqual(junk.Grid.Capacity, loaded.Grid.Capacity);
-            GridInventory.Entry entry = loaded.Grid.EntryAt(12, 3);
+            GridInventory.Entry entry = loaded.Grid.EntryAt(11, 3);
             Assert.IsNotNull(entry);
             Assert.AreEqual(wrench, entry.Item);
-            Assert.AreEqual((11, 3, 2, true), (entry.X, entry.Y, entry.Count, entry.Rotated));
+            Assert.AreEqual((10, 3, 2, true), (entry.X, entry.Y, entry.Count, entry.Rotated));
             Assert.AreEqual(17, copy.CountOwned(scrap));
             Assert.AreEqual(0, copy.Storage.UsedSlots);
             Assert.IsFalse(copy.Case(StorageCases.AmmoId).Owned);
@@ -459,7 +459,7 @@ namespace Dustline.Tests
         [Test]
         public void OldSave_WithoutCases_LoadsUnchanged()
         {
-            const string json = "{\"version\":1,\"coins\":70,\"stash\":[{\"itemId\":\"scrap\",\"count\":12,\"x\":4,\"y\":2}]}";
+            const string json = "{\"version\":1,\"coins\":70,\"stash\":[{\"itemId\":\"scrap\",\"count\":12,\"x\":4,\"y\":2}],\"storageColumns\":12}";
 
             GameState loaded = GameState.FromSaveData(JsonUtility.FromJson<SaveData>(json), catalog);
 
@@ -492,23 +492,6 @@ namespace Dustline.Tests
             Assert.AreEqual(1, loaded.Storage.CountOf(watch));
             Assert.AreEqual(9, loaded.CountOwned(scrap));
             Assert.AreEqual(4, loaded.CountOwned(metal));
-        }
-
-        // ----- Screen -----
-
-        [Test]
-        public void TabsAboveTheStorage_FitTheWindow()
-        {
-            var layout = new InventoryWindow.Layout
-            {
-                Width = 1748f, Height = 760f, Gear = true, PackColumns = 5, PackRows = 3, SafeRows = 1,
-                OtherColumns = 7, OtherRows = StorageCases.Rows, PackMinWidth = 560f, OtherTabs = StorageCaseView.TabsHeight,
-            };
-
-            float cell = InventoryWindow.Pick(layout).Cell;
-
-            Assert.GreaterOrEqual(cell, InventoryWindow.MinCell);
-            Assert.LessOrEqual(StorageCaseView.TabsHeight + 66f + StorageCases.Rows * cell + 4f, layout.Height);
         }
     }
 }

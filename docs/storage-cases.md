@@ -21,7 +21,7 @@ Ausrüstung, Wertsachen und Quest-Gegenstände bleiben im Lager. Jeder Gegenstan
 
 ## Größen und Preise
 
-Jede Kiste ist sechs Zellen hoch wie das Lager und wächst in die Breite.
+Jede Kiste ist zwölf Zellen breit wie das Lager und wächst nach unten.
 
 | Kiste | Stufe 1 | Stufe 2 | Stufe 3 |
 |---|---|---|---|

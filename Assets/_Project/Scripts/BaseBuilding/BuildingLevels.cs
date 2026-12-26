@@ -47,9 +47,10 @@ namespace Dustline.BaseBuilding
 
         // ----- What a level does -----
 
-        // Storage: six rows high, four columns more per level (24 x 6 = 144 cells at level 1, 60 x 6 = 360 at level 10).
-        public const int StorageRows = 6;
-        public static int StorageColumns(int level) => 24 + 4 * (Clamp(level) - 1);
+        // Storage: twelve columns, two rows more per level (12 x 12 = 144 cells at level 1, 12 x 30 = 360 at level 10). As wide
+        // as fits every screen beside the backpack, so it only ever scrolls down.
+        public const int StorageColumns = 12;
+        public static int StorageRows(int level) => 12 + 2 * (Clamp(level) - 1);
 
         // Forges: 5 % less craft time per level (level 10 = 55 % of the time) ...
         public static float CraftTimeFactor(int level) => 1f - 0.05f * (Clamp(level) - 1);
@@ -73,11 +74,11 @@ namespace Dustline.BaseBuilding
         public static string Effect(string id, int level) => Effect(id, level, CraftTimeFactor(level), 0);
 
         // The same with what the perks of a camp add (GameState.BuildingEffect).
-        public static string Effect(string id, int level, float craftTime, int extraColumns)
+        public static string Effect(string id, int level, float craftTime, int extraRows)
         {
             switch (id)
             {
-                case "storage": return $"{(StorageColumns(level) + extraColumns) * StorageRows} cells";
+                case "storage": return $"{(StorageRows(level) + extraRows) * StorageColumns} cells";
                 case "weapon_forge":
                 case "armor_forge":
                     int faster = (int)Math.Round((1f - craftTime) * 100f);

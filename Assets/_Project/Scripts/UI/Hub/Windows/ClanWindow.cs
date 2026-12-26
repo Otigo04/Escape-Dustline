@@ -14,7 +14,11 @@ namespace Dustline.UI
     {
         enum Page { Home, Look, Form, Invite, Chat }
 
-        const long RefreshMs = 20000;
+        const long RefreshMs = 20000, LookMs = 500;
+        // Not tied to the page: every answer may build it anew, and a page that asks as soon as it stands would never stop.
+        float refreshAt;
+        bool wasInClan;
+        readonly CalmRebuild calm = new CalmRebuild(), calmChat = new CalmRebuild(), calmFound = new CalmRebuild();
         static readonly int[] Levels = { 1, 5, 10, 15, 20, 30, 40, 50 };
         static readonly string[] Joins = { Clan.Open, Clan.Request, Clan.Invite }, Languages = { "en", "de", "tr" };
 
@@ -76,12 +80,15 @@ namespace Dustline.UI
             DragScroll.Enable(list);
             root.Add(list);
 
+            calm.Stop();
+            calmChat.Stop();
+            calmFound.Stop();
             Clans.Changed -= OnChanged;
             Clans.Changed += OnChanged;
             Chat.Changed -= OnChat;
             Chat.Changed += OnChat;
             Fill();
-            root.schedule.Execute(() => _ = Load()).Every(RefreshMs);
+            root.schedule.Execute(Refresh).Every(LookMs);
             if (page == Page.Chat)
                 root.schedule.Execute(() => _ = LoadChat()).Every(ChatMs);
         }
@@ -97,6 +104,15 @@ namespace Dustline.UI
         // The head shows the clan too. A form somebody types in stays as it is.
         void OnChanged()
         {
+            // joined or left: the other page needs its own list
+            if (wasInClan != Clans.InClan)
+                refreshAt = 0f;
+            wasInClan = Clans.InClan;
+            calm.Run(list, Renew);
+        }
+
+        void Renew()
+        {
             if (page == Page.Home || (page == Page.Invite || page == Page.Chat) && !Clans.InClan)
                 Ctx.Host.Rebuild();
             else if (page == Page.Invite)
@@ -106,7 +122,16 @@ namespace Dustline.UI
         void Go(Page to)
         {
             page = to;
+            refreshAt = 0f;
             Ctx.Host.Rebuild();
+        }
+
+        void Refresh()
+        {
+            if (busy || Time.realtimeSinceStartup < refreshAt)
+                return;
+            refreshAt = Time.realtimeSinceStartup + RefreshMs / 1000f;
+            _ = Load();
         }
 
         async Task Load()
@@ -134,7 +159,11 @@ namespace Dustline.UI
             searched = text;
             found = answer.Data.clans;
             if (page == Page.Home && !Clans.InClan)
-                Fill();
+                calmFound.Run(list, () =>
+                {
+                    if (page == Page.Home && !Clans.InClan)
+                        Fill();
+                });
         }
 
         static string Language() => Application.systemLanguage == SystemLanguage.German ? "de" : Application.systemLanguage == SystemLanguage.Turkish ? "tr" : "en";
@@ -142,7 +171,10 @@ namespace Dustline.UI
         async Task<bool> Do(Func<Task<string>> action, string done, Func<string, string> words = null)
         {
             if (busy)
+            {
+                Ctx.Toast(OnlineText.StillBusy);
                 return false;
+            }
             busy = true;
             try
             {
@@ -323,7 +355,10 @@ namespace Dustline.UI
         async Task Show(Clan c)
         {
             if (busy)
+            {
+                Ctx.Toast(OnlineText.StillBusy);
                 return;
+            }
             RpcResult<ClanShowOut> answer = await Clans.Show(c.id);
             if (!answer.Ok)
             {
@@ -402,7 +437,10 @@ namespace Dustline.UI
         async Task Visit(Friend f)
         {
             if (busy)
+            {
+                Ctx.Toast(OnlineText.StillBusy);
                 return;
+            }
             busy = true;
             try
             {

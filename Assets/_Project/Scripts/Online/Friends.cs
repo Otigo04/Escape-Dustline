@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Dustline.Profile;
+using UnityEngine;
 
 namespace Dustline.Online
 {
@@ -21,7 +22,8 @@ namespace Dustline.Online
         public Friends(OnlineSession session) => this.session = session;
 
         // Each returns the code of what went wrong, or null.
-        public Task<string> Load() => Do(Rpc.FriendsList, new Nothing());
+        // Changed only tells about a list that differs: windows build themselves anew on it.
+        public Task<string> Load() => Do(Rpc.FriendsList, new Nothing(), true);
 
         public Task<string> Add(string typedCode)
         {
@@ -46,14 +48,20 @@ namespace Dustline.Online
             return sorted;
         }
 
-        async Task<string> Do<T>(string rpc, T data)
+        string last;
+
+        async Task<string> Do<T>(string rpc, T data, bool onlyNews = false)
         {
             RpcResult<FriendsOut> answer = await session.Send<T, FriendsOut>(rpc, data);
             if (!answer.Ok)
                 return answer.Code;
+            string print = OnlineText.News(JsonUtility.ToJson(answer.Data));
+            bool same = Loaded && print == last;
+            last = print;
             List = answer.Data;
             Loaded = true;
-            Changed?.Invoke();
+            if (!same || !onlyNews)
+                Changed?.Invoke();
             return null;
         }
     }

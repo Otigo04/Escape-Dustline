@@ -38,7 +38,8 @@ namespace Dustline.Enemies
             this.own = own;
             stands = root.position;
             colliders = root.GetComponentsInChildren<Collider>(true);
-            renderers = root.GetComponentsInChildren<Renderer>(true);
+            // not the boxes of the kit: they are for colliding only and stay unseen (grey blocks otherwise)
+            renderers = System.Array.FindAll(root.GetComponentsInChildren<Renderer>(true), r => !IsBox(r));
             obstacles = root.GetComponentsInChildren<NavMeshObstacle>(true);
             this.up = goal = up ? 1f : 0f;
             Stands = up;
@@ -65,7 +66,7 @@ namespace Dustline.Enemies
             }
             // the boxes of the kit are for colliding only
             foreach (Renderer r in look.GetComponentsInChildren<Renderer>(true))
-                if (r.name.StartsWith("COL_"))
+                if (IsBox(r))
                 {
                     r.enabled = false;
                     Remove(r);
@@ -147,6 +148,8 @@ namespace Dustline.Enemies
             if (own && root != null)
                 Remove(root.gameObject);
         }
+
+        static bool IsBox(Renderer r) => r.name.StartsWith("COL_", System.StringComparison.Ordinal);
 
         // also in the tests
         static void Remove(Object thing)

@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Combat.WeaponDefinition
   displayName: Breacher
   weaponClass: 2
-  damage: 7
-  fireInterval: 0.42
+  damage: 6
+  fireInterval: 0.5
   range: 8
   projectileSpeed: 25
   spreadDegrees: 24
   projectilePrefab: {fileID: 4824888066978380824, guid: 97bf15c01e40d494ea29b43c9c0de31e, type: 3}
   ammoType: 1
-  magazineSize: 12
+  magazineSize: 10
   reloadSeconds: 3.2
   pellets: 7
   beamColor: {r: 0, g: 0, b: 0, a: 0}

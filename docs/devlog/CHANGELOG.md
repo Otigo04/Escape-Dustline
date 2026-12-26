@@ -5,6 +5,13 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Alpha 0.7.2 – 26.12.2026 (Windows)
+
+- **„Too much at once“ behoben.** Das offene Clan-Fenster fragte den Server rund 30-mal pro Sekunde. Nach ein paar Sekunden lehnte er dann alles ab, auch neue Freunde. Das Spiel fragt jetzt seltener von allein und nie so viel, dass für einen Klick kein Platz bleibt.
+- **Knöpfe bei Friends und Clan reagieren immer.** Die Listen bauten sich mitten im Klick neu auf.
+
+---
+
 ## Alpha 0.7.1 – 26.12.2026 (Windows)
 
 **Thema: Der erste Abend mit Freunden, und was dabei kaputt ging**
@@ -17,6 +24,11 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 - **Weniger „No connection“.** Ein einzelner Fehler am Server trennt nicht mehr die Verbindung, und eine Anfrage ohne Leitung holt sie erst zurück.
 - **Freunde, Clan und Post melden sich schneller**, alle 20 Sekunden statt jede Minute.
 - **„Take all“ bleibt stehen**, wenn eine Kiste fertig durchsucht ist.
+- **Das Lager scrollt.** Ein durchgehendes Raster, das nach unten wächst, statt zerschnittener Blöcke. Die Kisten-Fächer genauso. Alte Lager werden beim ersten Start neu gepackt, es geht nichts verloren.
+- **Viel Beute am Boden oder in einer Kiste** lässt sich im Raid scrollen, statt mit „No room“ abzubrechen.
+- **Supply Drops** haben immer zwei gute Teile extra. In Hollow Mine kann man keine mehr rufen.
+- **Der Lampman** wirft wieder Steine und keine grauen Quadrate.
+- **Breacher schwächer:** Schaden 6 statt 7, langsamer, 10 statt 12 Schuss.
 
 ---
 

@@ -20,13 +20,17 @@ namespace Dustline.UI
             return n;
         }
 
-        // Moves the nearby pickups into a grid. What does not fit stays where it is.
+        // Moves the nearby pickups into a grid that gets as many rows as it needs. Past the most the rest stays where it is.
         public static GridInventory Gather(Vector3 position)
         {
             var grid = new GridInventory(ContainerLoot.Columns, ContainerLoot.Rows);
             foreach (LootPickup pickup in Object.FindObjectsByType<LootPickup>())
             {
-                if (!InRange(pickup, position) || !grid.CanFit(pickup.Item, pickup.Count))
+                if (!InRange(pickup, position))
+                    continue;
+                while (!grid.CanFit(pickup.Item, pickup.Count) && grid.Height < InventoryWindow.OtherRowsMost)
+                    grid.Resize(grid.Width, grid.Height + 1);
+                if (!grid.CanFit(pickup.Item, pickup.Count))
                     continue;
 
                 grid.Add(new ItemStack(pickup.Item, pickup.Count, pickup.Wear));

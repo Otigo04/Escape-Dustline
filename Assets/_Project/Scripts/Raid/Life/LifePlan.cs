@@ -13,8 +13,9 @@ namespace Dustline.Raid
         public const float DropFrom = 0.35f, DropTo = 0.6f;
         public const float BirdsFrom = 45f, BirdsTo = 100f;
 
-        // no birds under the ground
-        public static bool HasBirds(string map) => map != "mine";
+        // under the ground: no birds, and no plane can drop anything
+        public static bool HasSky(string map) => map != "mine";
+        public static bool HasBirds(string map) => HasSky(map);
         // never more legs than this on a map
         public const int MostWalkers = 8;
         // hens come in fours
@@ -49,13 +50,15 @@ namespace Dustline.Raid
             return new LifePlan { Things = things.ToArray(), DropAt = drop };
         }
 
-        // What makes sense there: Harvest Fields has its own supply plane, in the winter forest every pump is frozen.
+        // What makes sense there: Harvest Fields has its own supply plane, in the winter forest every pump is frozen,
+        // and no plane reaches the mine.
         public static LifeThing[] Fitting(string mapId)
         {
             switch (mapId)
             {
                 case "fields": return new[] { LifeThing.Pump, LifeThing.Music, LifeThing.Fire };
                 case "forest": return new[] { LifeThing.Radio, LifeThing.Music, LifeThing.Fire };
+                case "mine": return new[] { LifeThing.Pump, LifeThing.Music, LifeThing.Fire };
                 default: return new[] { LifeThing.Radio, LifeThing.Pump, LifeThing.Music, LifeThing.Fire };
             }
         }

@@ -567,6 +567,43 @@ namespace Dustline.Tests
             Assert.AreEqual("mine", a.Friends.List.friends[0].presence.map);
         }
 
+        // The server refuses everything after 240 calls a minute: what the game asks by itself must leave room for the player.
+        [Test]
+        public void ALoopOfTheGame_NeverBlocksThePlayer()
+        {
+            Phone a = Connect("a"), b = Connect("b");
+            a.Session.Tick(100f);
+            for (int i = 0; i < OnlineSession.AsksPerMinute; i++)
+                Assert.IsNull(a.Friends.Load().Result);
+            Assert.AreEqual(Codes.Busy, a.Friends.Load().Result);
+            Assert.IsNull(a.Friends.Add(b.Session.Hello.playerCode).Result, "a tap gets through");
+            a.Session.Tick(161f);
+            Assert.IsNull(a.Friends.Load().Result, "a minute later it goes on");
+        }
+
+        [Test]
+        public void AList_WaitsUntilThePressIsOver()
+        {
+            bool down = true;
+            var calm = new UI.CalmRebuild(() => down);
+            Assert.IsFalse(calm.Look());
+            Assert.IsFalse(calm.Look());
+            down = false;
+            Assert.IsFalse(calm.Look(), "the release is still on its way to the button");
+            Assert.IsTrue(calm.Look());
+
+            int built = 0;
+            new UI.CalmRebuild(() => false).Run(null, () => built++);
+            Assert.AreEqual(1, built, "at once when nothing is pressed");
+        }
+
+        [Test]
+        public void LastSeen_IsNoNews()
+        {
+            Assert.AreEqual(OnlineText.News("{\"online\":true,\"lastSeen\":17}"), OnlineText.News("{\"online\":true,\"lastSeen\":99}"));
+            Assert.AreNotEqual(OnlineText.News("{\"online\":true,\"lastSeen\":17}"), OnlineText.News("{\"online\":false,\"lastSeen\":17}"));
+        }
+
         [Test]
         public void TooManyRequests_AreStopped()
         {

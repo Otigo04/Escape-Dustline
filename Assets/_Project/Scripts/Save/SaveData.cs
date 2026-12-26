@@ -21,6 +21,9 @@ namespace Dustline.Save
         public List<SavedStack> storage = new List<SavedStack>();
         // the storage grid with the place of every item
         public List<SavedCell> stash = new List<SavedCell>();
+        // how wide the storage and its cases were when the places were noted. 0: up to version 0.7.0 they were six cells
+        // high and grew sideways, those places mean nothing any more.
+        public int storageColumns;
 
         // Base layout. Added after version 1 shipped to testers; a file without them just gets the start layout.
         public List<BaseBuilding.PlacedObject> placed = new List<BaseBuilding.PlacedObject>();

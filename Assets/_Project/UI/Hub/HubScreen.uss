@@ -1100,7 +1100,7 @@
 .case-tab-line { flex-direction: row; align-items: center; justify-content: center; height: 24px; }
 .case-tab-fill { font-size: 23px; color: rgb(224, 213, 198); -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 1px; white-space: nowrap; margin: 0; padding: 0; }
 .case-tab.selected .case-tab-fill { color: rgb(255, 246, 224); }
-.case-tab-fill.full, .case-tab.selected .case-tab-fill.full { color: rgb(255, 120, 100); }
+.case-tab-fill.full { color: rgb(255, 120, 100); }
 .case-tab-lock { width: 22px; height: 22px; margin-right: 5px; }
 .case-tab.locked .case-tab-name { color: rgb(188, 178, 162); }
 .case-tab.locked .case-tab-fill { color: rgb(255, 214, 120); }
@@ -1113,6 +1113,8 @@
 .case-offer-buttons .btn { min-width: 190px; margin: 0 8px; }
 .case-offer .case-offer-warn { height: 34px; -unity-text-align: middle-center; }
 .case-tab.selected .case-tab-name, .case-tab.selected .case-tab-line Label { color: rgb(48, 28, 8); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+/* dark red: the tab is orange */
+.case-tab.selected .case-tab-line .case-tab-fill.full { color: rgb(134, 14, 6); }
 
 /* --- Raid result show (RaidResultShow) --- */
 .result-item { transition-property: opacity, scale; transition-duration: 0.18s; }
@@ -1277,10 +1279,8 @@
 .gv-head .btn { flex-shrink: 0; }
 .btn.take-all { height: 78px; min-width: 250px; margin-left: 12px; padding: 8px 28px 14px 28px; }
 .btn.take-all, .btn.take-all .btn-label { font-size: 46px; }
-/* the storage: bands of cells under each other (StorageFold), the hint in its title line, and the strip with the chosen
-   item, which lies over the tabs and that line only while something is chosen */
-.gv-grid.folded { background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); }
-.gv-band { position: absolute; left: 0; overflow: hidden; border-radius: 8px; background-color: rgba(11, 10, 8, 0.6); }
+/* the storage: the hint in its title line, and the strip with the chosen item, which lies over the tabs and that line only
+   while something is chosen */
 .gv-storage-hint { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-height: 56px; margin: 0 0 0 16px; padding: 0; font-size: 21px; color: rgb(189, 178, 161); white-space: normal; overflow: hidden; -unity-text-align: middle-left; }
 .gv-detail.over { position: absolute; left: 0; top: 0; margin: 0; padding: 4px 8px; flex-direction: row; align-items: center; border-color: rgba(255, 204, 90, 0.55); background-color: rgb(38, 32, 27); }
 .gv-detail.over .gv-detail-icon { width: 88px; height: 88px; margin-right: 10px; }

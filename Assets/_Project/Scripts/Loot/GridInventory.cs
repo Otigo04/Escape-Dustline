@@ -39,10 +39,6 @@ namespace Dustline.Loot
 
         public int Width { get; private set; }
         public int Height { get; private set; }
-
-        // Looks for room column by column instead of row by row: for grids that are swiped sideways.
-        public bool FillColumns { get; set; }
-
         // Which items may lie in here, null = everything (storage cases only take their kind of goods).
         public Predicate<ItemDefinition> Filter { get; set; }
         public bool Allows(ItemDefinition item) => item != null && (Filter == null || Filter(item));
@@ -113,17 +109,10 @@ namespace Dustline.Loot
                 if (rotated && item.Width == item.Height)
                     break;
 
-                int lines = FillColumns ? Width : Height, cells = FillColumns ? Height : Width;
-                for (int line = 0; line < lines; line++)
-                {
-                    for (int cell = 0; cell < cells; cell++)
-                    {
-                        x = FillColumns ? line : cell;
-                        y = FillColumns ? cell : line;
+                for (y = 0; y < Height; y++)
+                    for (x = 0; x < Width; x++)
                         if (Fits(item, x, y, rotated))
                             return true;
-                    }
-                }
             }
 
             x = y = 0;
@@ -484,7 +473,7 @@ namespace Dustline.Loot
 
         public GridInventory Clone()
         {
-            var copy = new GridInventory(Width, Height) { FillColumns = FillColumns, Filter = Filter };
+            var copy = new GridInventory(Width, Height) { Filter = Filter };
             foreach (Entry e in entries)
                 copy.entries.Add(new Entry { Item = e.Item, Count = e.Count, X = e.X, Y = e.Y, Rotated = e.Rotated, Hidden = e.Hidden, Wear = e.Wear });
             return copy;
@@ -530,28 +519,49 @@ namespace Dustline.Loot
                     return false;
 
             GridInventory sorted = Clone();
-            List<ItemStack> stacks = sorted.TakeAll();
-            stacks.Sort((a, b) =>
-            {
-                int byArea = (b.Item.Width * b.Item.Height).CompareTo(a.Item.Width * a.Item.Height);
-                if (byArea != 0)
-                    return byArea;
-                int byKind = a.Item.Category.CompareTo(b.Item.Category);
-                if (byKind != 0)
-                    return byKind;
-                int byRarity = b.Item.Rarity.CompareTo(a.Item.Rarity);
-                if (byRarity != 0)
-                    return byRarity;
-                int byName = string.Compare(a.Item.DisplayName, b.Item.DisplayName, StringComparison.Ordinal);
-                return byName != 0 ? byName : a.Wear.CompareTo(b.Wear);
-            });
-
-            foreach (ItemStack stack in stacks)
-                if (sorted.Add(stack) > 0)
-                    return false;
-
+            if (!sorted.Pack(sorted.TakeAll()))
+                return false;
             CopyFrom(sorted);
             return true;
+        }
+
+        // Fills an empty grid with these stacks. A tight one may only work in another order, so there are three tries.
+        // False if none did; the grid is empty again then.
+        public bool Pack(List<ItemStack> stacks)
+        {
+            for (int order = 0; order < 3; order++)
+            {
+                stacks.Sort((a, b) => InOrder(a, b, order));
+                bool all = true;
+                foreach (ItemStack stack in stacks)
+                    if (Add(stack) > 0)
+                    {
+                        all = false;
+                        break;
+                    }
+                if (all)
+                    return true;
+                TakeAll();
+            }
+            return false;
+        }
+
+        // 0: big ones first, 1: long ones first, 2: high ones first. Then by kind, rarity and name.
+        static int InOrder(ItemStack a, ItemStack b, int order)
+        {
+            int Size(ItemDefinition i) => order == 0 ? i.Width * i.Height
+                : order == 1 ? Mathf.Max(i.Width, i.Height) * 100 + i.Width * i.Height : i.Height * 100 + i.Width;
+            int bySize = Size(b.Item).CompareTo(Size(a.Item));
+            if (bySize != 0)
+                return bySize;
+            int byKind = a.Item.Category.CompareTo(b.Item.Category);
+            if (byKind != 0)
+                return byKind;
+            int byRarity = b.Item.Rarity.CompareTo(a.Item.Rarity);
+            if (byRarity != 0)
+                return byRarity;
+            int byName = string.Compare(a.Item.DisplayName, b.Item.DisplayName, StringComparison.Ordinal);
+            return byName != 0 ? byName : a.Wear.CompareTo(b.Wear);
         }
 
         // Changes the size (another backpack). Items that stay inside keep their place, the rest moves to free space.

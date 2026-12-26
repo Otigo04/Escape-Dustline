@@ -35,7 +35,7 @@ namespace Dustline.Save
                     perks.Add(id);
         }
 
-        int ExtraStorageColumns => HasPerk(Perks.Shelves) ? Perks.StorageColumns : 0;
+        int ExtraStorageRows => HasPerk(Perks.Shelves) ? Perks.StorageRows : 0;
 
         // What an XP reward really gives this player.
         // The perk and the general extra of the control panel (Economy.LootControl) add up.
@@ -59,7 +59,7 @@ namespace Dustline.Save
             return HasPerk(Perks.Forge) ? Math.Max(Perks.CraftTimeFloor, factor * Perks.CraftTime) : factor;
         }
 
-        public string BuildingEffect(string id, int level) => BuildingLevels.Effect(id, level, CraftTimeFactor(level), ExtraStorageColumns);
+        public string BuildingEffect(string id, int level) => BuildingLevels.Effect(id, level, CraftTimeFactor(level), ExtraStorageRows);
 
         public int RepairCost(ItemDefinition item, float wear)
         {

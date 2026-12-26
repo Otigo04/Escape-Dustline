@@ -152,15 +152,15 @@ namespace Dustline.Online
         }
 
         // requests of others show up in the camp without opening the window
-        const float FriendsEvery = 10f, MailEvery = 20f;
+        const float FriendsEvery = 20f, MailEvery = 30f;
         // the red dot for new messages; an open chat asks far more often
-        const float ChatEvery = 10f;
+        const float ChatEvery = 20f;
         const string ChatSeen = "Dustline.ChatSeen";
         float nextChat;
         // a player can switch the chat off for good
         public static bool ChatOn => GameSession.IsLoaded && GameSession.Current.Settings.clanChat;
         // the server takes a player for gone after 150 s of silence
-        const float PlaceEvery = 60f;
+        const float PlaceEvery = 60f, TellPause = 10f;
         // in the camp more often: the answer also tells whether somebody changed the save
         const float CampEvery = 20f;
         float nextTell, nextFriends, nextMail, placeAgain, nameAgain;
@@ -197,6 +197,9 @@ namespace Dustline.Online
                 if (place.state.Length == 0 || key == toldPlace && time < placeAgain)
                     return;
                 RpcResult<PresenceOut> answer = await Session.Send<Presence, PresenceOut>(Rpc.Presence, place);
+                // refused: not again every second
+                if (!answer.Ok)
+                    nextTell = time + TellPause;
                 if (answer.Ok)
                 {
                     banners.Take(answer.Data.banner);
