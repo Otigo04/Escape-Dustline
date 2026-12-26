@@ -18,6 +18,7 @@ namespace Dustline.UI
                 return;
             chip.AddToClassList("info-chip");
             HitArea.Pad(chip, 6f);
+            Audio.UiSounds.Taps(chip);
             chip.RegisterCallback<ClickEvent>(e =>
             {
                 Show(ctx, item, need);

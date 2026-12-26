@@ -120,7 +120,10 @@ Die alten, selbst erzeugten Sounds sind gelöscht. Das Spiel ist jetzt **stumm**
 
 | Datei | Varianten | Prio | Beschreibung |
 |---|---|---|---|
-| `ui_tap` | 3 | P1 | jeder Knopf, sehr leiser kurzer Tick |
+| `ui_tap` | 3 | P1 | jeder Tipp auf Knopf, Karte oder Gegenstand: kleiner runder Plopp (0,1 s), beim Schließen tiefer |
+| `loot_rare` | 2 | P1 | blauer Fund beim Durchsuchen: eine weiche Glocke, leise |
+| `loot_epic` | 2 | P1 | lila Fund: zwei Glocken aufwärts, leise |
+| `loot_legendary` | 2 | P1 | goldener oder einzigartiger Fund: drei Glocken aufwärts |
 
 ## Industrial-Map (`Assets/_Project/Audio/Sfx/Foley/`)
 

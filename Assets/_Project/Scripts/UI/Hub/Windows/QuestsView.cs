@@ -262,6 +262,7 @@ namespace Dustline.UI
             fold.name = name;
             fold.Add(UiKit.Text(open ? "-" : "+", "quest-fold-sign"));
             fold.Add(UiKit.Text(text, "quest-fold-text"));
+            Audio.UiSounds.Taps(fold);
             fold.RegisterCallback<ClickEvent>(e =>
             {
                 toggle();
@@ -368,6 +369,7 @@ namespace Dustline.UI
             if (badge != null)
                 card.Add(UiKit.Text(badge, "quest-badge", "badge-" + badge.ToLowerInvariant()));
 
+            Audio.UiSounds.Taps(card);
             card.RegisterCallback<ClickEvent>(e =>
             {
                 selected = q.id;

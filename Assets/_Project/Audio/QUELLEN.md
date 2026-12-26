@@ -11,11 +11,10 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [41 snow shoe steps](https://opengameart.org/content/41-snow-shoe-steps) | CC0 | `sled_hit`, `sled_ride`, `step_snow_run`, `step_snow_walk` |
 | [42 Snow and Gravel Footsteps](https://opengameart.org/content/42-snow-and-gravel-footsteps) | CC0 | `step_gravel_run`, `step_gravel_walk` |
 | [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | CC0 | `body_fall`, `crate_open`, `crate_reveal`, `dodge_roll`, `dry_fire`, `flap_board`, `kestrel_rise`, `loot_reveal`, `loot_rummage`, `mail_drop`, `pivot_start`, `reload_cell_out`, `step_dirt_run`, `step_dirt_walk`, `trap_net`, `weapon_swap` |
-| [51 UI sound effects (buttons, switches and clicks)](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks) | CC0 | `ui_tap` |
 | [68 Workshop Sounds](https://opengameart.org/content/68-workshop-sounds) | CC0 | `blast_plunger`, `casing_concrete`, `casing_dirt`, `casing_grass`, `combine_engine`, `crate_drop`, `crusher_run`, `derail_crash`, `grenade_pin`, `metal_drip`, `press_slam`, `train_brake`, `trap_log` |
 | [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | CC0 | `body_fall`, `crate_drop`, `crusher_bite`, `express_pass`, `ice_break`, `impact_concrete`, `impact_dirt`, `impact_glass`, `impact_metal`, `impact_wood`, `press_slam`, `quarry_blast`, `rock_crack`, `rubble_fall`, `sled_hit` |
 | [Battle at sea](https://opengameart.org/content/battle-at-sea) | CC0 | `derail_crash`, `explosion`, `quarry_blast`, `truck_crash` |
-| [Bell dings/chimes](https://opengameart.org/content/bell-dingschimes) | CC0 | `crossing_bell`, `gondola_bell`, `kill_streak` |
+| [Bell dings/chimes](https://opengameart.org/content/bell-dingschimes) | CC0 | `crossing_bell`, `gondola_bell`, `kill_streak`, `loot_epic`, `loot_legendary`, `loot_rare` |
 | [Bowling Ball Rolling](https://opengameart.org/content/bowling-ball-rolling) | CC0 | `gate_roll`, `rock_roll`, `ropeway_run`, `wagon_roll` |
 | [Cannon fire](https://opengameart.org/content/cannon-fire) | CC0 | `turret_shot` |
 | [Car Sound Effects Pack (Low Quality)](https://opengameart.org/content/car-sound-effects-pack-low-quality) | CC0 | `combine_start`, `combine_stop`, `crusher_start` |
@@ -38,6 +37,7 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [Explosions](https://opengameart.org/content/explosions-4) | CC0 | `explosion`, `quarry_blast` |
 | [Factory ambiance](https://opengameart.org/content/factory-ambiance) | CC0 | `amb_industrial` |
 | [Fireplace Sound loop](https://opengameart.org/content/fireplace-sound-loop) | CC0 | `amb_camp`, `field_fire` |
+| [Interface Sounds](https://opengameart.org/content/interface-sounds) (Kenney) | CC0 | `ui_tap` |
 | [Flare ignition](https://opengameart.org/content/flare-ignition) | CC0 | `season_flare` |
 | [Forest bird sounds](https://opengameart.org/content/forest-bird-sounds) | CC0 | `amb_day` |
 | [Generator (loop)](https://opengameart.org/content/generator-loop) | CC0 | `crusher_run`, `crusher_start`, `gondola_run`, `market_lights`, `power_up`, `turntable_turn` |

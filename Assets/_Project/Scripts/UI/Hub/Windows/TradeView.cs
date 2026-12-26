@@ -74,6 +74,7 @@ namespace Dustline.UI
                     tile.EnableInClassList("sold-out", left == 0);
                     tile.Q(className: "trade-look").Add(UiKit.Text(left == 0 ? "Sold out" : $"{left} left", "trade-stock"));
                 }
+                Audio.UiSounds.Taps(tile);
                 tile.RegisterCallback<ClickEvent>(e =>
                 {
                     // a second tap on the chosen one lets go of it
@@ -201,6 +202,7 @@ namespace Dustline.UI
                 info.Add(WindowParts.Price(single > 0 ? single : ctx.State.SalePrice(picked.Item, picked.Count, picked.Place)));
                 if (picked.Place != GoodsPlace.Storage)
                     info.Add(UiKit.Text(PlaceName(picked.Place), "trade-place"));
+                Audio.UiSounds.Taps(tile);
                 tile.RegisterCallback<ClickEvent>(e =>
                 {
                     selectedSale = picked.Item;

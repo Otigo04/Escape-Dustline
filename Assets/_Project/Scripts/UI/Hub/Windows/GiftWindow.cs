@@ -256,6 +256,7 @@ namespace Dustline.UI
             else
             {
                 VisualElement on = Chip("ui_check", "PREMIUM", "pass-premium-on");
+                Audio.UiSounds.Taps(on);
                 on.RegisterCallback<ClickEvent>(_ => ShowPremium(pass));
                 buttons.Add(on);
             }
@@ -377,7 +378,10 @@ namespace Dustline.UI
 
             // a perk says what it does; not while the claim button is there, its tap would open the card as well
             if (locked || rewards.Exists(r => r.kind == "PERK") && !pass.Claimable(t, premium))
+            {
+                Audio.UiSounds.Taps(cell);
                 cell.RegisterCallback<ClickEvent>(_ => ShowPremium(pass));
+            }
             return cell;
         }
 

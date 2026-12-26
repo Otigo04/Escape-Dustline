@@ -353,6 +353,7 @@ namespace Dustline.UI
             info.Add(nameLine);
             // name and level only, as in Clash of Clans: the experience bar is on the Character screen
             profile.Add(info);
+            Audio.UiSounds.Taps(profile);
             profile.RegisterCallback<ClickEvent>(e => OpenWindow(ProfileWindow.Open(ctx.State)));
             profileDot = UiKit.Div("dot-badge", "profile-dot");
             profileDot.pickingMode = PickingMode.Ignore;

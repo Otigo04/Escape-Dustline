@@ -57,6 +57,19 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void GoodFinds_AreHeard_FromBlueOn()
+        {
+            var library = Resources.Load<SoundLibrary>(SoundLibrary.ResourcePath);
+            foreach (Loot.Rarity rarity in System.Enum.GetValues(typeof(Loot.Rarity)))
+            {
+                string id = Sfx.FindId(rarity);
+                Assert.AreEqual(rarity >= Loot.Rarity.Rare, id != null, rarity.ToString());
+                if (id != null)
+                    Assert.IsNotEmpty(library.Find(id)?.clips, id);
+            }
+        }
+
+        [Test]
         public void MissingSounds_AreSilent_NotAnError()
         {
             var library = Resources.Load<SoundLibrary>(SoundLibrary.ResourcePath);

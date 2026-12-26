@@ -621,6 +621,9 @@ namespace Dustline.UI
 
             selectedSlot = EquipSlot.None;
             GridInventory source = selected != null ? GridOf(selected) : null;
+            // an empty place with nothing in hand stays quiet
+            if (source != null || clicked != null)
+                Audio.UiSounds.Tap();
             if (source == null)
             {
                 selected = clicked;
@@ -1223,6 +1226,7 @@ namespace Dustline.UI
                     slot.Add(GearIcon(UiKit.ItemIcon(item, "inv-icon"), size));
                     AddWear(slot, item, Gear.WearOf(slotKind));
                     EquipSlot kind = slotKind;
+                    Audio.UiSounds.Taps(slot);
                     slot.RegisterCallback<ClickEvent>(e =>
                     {
                         selected = null;

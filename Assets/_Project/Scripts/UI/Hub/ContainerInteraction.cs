@@ -384,6 +384,7 @@ namespace Dustline.UI
             Codex.CodexTracker.Found(entry.Item);
             skills.AddSearchingXp(PlayerSkills.XpForFind(rarity));
             CombatFx.LootRevealed(windowContainer.transform.position + Vector3.up * 0.6f, RarityColors.Get(rarity), (int)rarity);
+            Audio.Sfx.Found(rarity);
         }
 
         void OnNewEntry(string name) => screen.Toast($"New in the codex: {name}");

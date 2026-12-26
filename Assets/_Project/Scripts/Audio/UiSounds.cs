@@ -4,12 +4,16 @@ using UnityEngine.UIElements;
 
 namespace Dustline.Audio
 {
-    // A very soft tick for every button press in the UI Toolkit panels, without touching the windows: one click listener
-    // on each panel's root catches all buttons. Panels are looked up on scene load and again when a click arrives on a new
+    // A small pop for every tap in the UI Toolkit panels, without touching the windows: one click listener on each panel's
+    // root catches all buttons. Cards and rows that can be tapped but are no buttons say so with Taps. Panels are looked up on scene load and again when a click arrives on a new
     // one (windows are built at runtime), so new panels are hooked the first time the service sees them.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class UiSounds
     {
+        const string TapClass = "taps";
+        // closing something sounds lower than opening it
+        const float ClosePitch = 0.8f;
+
         static readonly HashSet<IPanel> hooked = new HashSet<IPanel>();
         static float nextScan;
 
@@ -42,16 +46,25 @@ namespace Dustline.Audio
             Hook();
         }
 
+        // Lets a card, a row or a slot that is no button sound like one.
+        public static void Taps(VisualElement element) => element.AddToClassList(TapClass);
+
+        public static void Tap(float pitch = 1f)
+        {
+            if (AudioService.Exists)
+                AudioService.Instance.PlayFlat("ui_tap", 1f, pitch, 0.05f);
+        }
+
         static void OnClick(ClickEvent evt)
         {
             if (!(evt.target is VisualElement element))
                 return;
             for (int i = 0; i < 4 && element != null; i++, element = element.parent)
             {
-                if (element is Button || element is Toggle)
+                if (element is Button || element is Toggle || element.ClassListContains(TapClass))
                 {
-                    if (element.enabledInHierarchy && AudioService.Exists)
-                        AudioService.Instance.PlayFlat("ui_tap", 1f, 1f, 0.05f);
+                    if (element.enabledInHierarchy)
+                        Tap(element.ClassListContains("btn-close") ? ClosePitch : 1f);
                     return;
                 }
             }

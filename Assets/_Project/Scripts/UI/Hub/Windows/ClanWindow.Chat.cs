@@ -182,7 +182,10 @@ namespace Dustline.UI
             bool there = !m.gone && !m.hidden;
             row.Add(Plain(m.gone ? "This message was removed." : m.hidden ? "This message was reported and is being checked." : m.text, "chat-text", there ? "" : "away"));
             if (!mine && there)
+            {
+                Audio.UiSounds.Taps(row);
                 row.RegisterCallback<ClickEvent>(_ => MessageChoices(m, name));
+            }
             return row;
         }
 

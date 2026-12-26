@@ -46,6 +46,17 @@ namespace Dustline.Audio
                 s.PlayFlat(id, volume, pitch);
         }
 
+        // The bell for a good find, from blue on. Null: nothing special.
+        public static string FindId(Loot.Rarity rarity) =>
+            rarity >= Loot.Rarity.Legendary ? "loot_legendary" : rarity == Loot.Rarity.Epic ? "loot_epic" : rarity == Loot.Rarity.Rare ? "loot_rare" : null;
+
+        public static void Found(Loot.Rarity rarity)
+        {
+            string id = FindId(rarity);
+            if (id != null)
+                PlayFlat(id);
+        }
+
         static WeaponIds Ids(WeaponDefinition weapon)
         {
             if (weapon == null)

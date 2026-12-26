@@ -17,7 +17,7 @@ WAV (44,1 kHz, mono, 16 bit) in `Assets/_Project/Audio/Sfx/<Kategorie>/<id>_<NN>
 | Impacts | `impact_concrete/metal/wood/dirt/grass/glass` (5), `impact_flesh` (Treffer-Feedback, dumpf, nicht eklig), `bullet_whiz` (Kugel fliegt knapp vorbei) |
 | Footsteps | `step_<boden>_walk/run` (je 8) für grass, dirt, gravel, concrete, wood, metal, sand |
 | Foley | `dodge_roll`, `cloth`, `jump`, `land`, `player_hurt` (Körper-Thud + Atemstoß, keine Stimme), `body_fall` (Gegner fällt), `loot_rummage`, `loot_pickup`, `crate_open`, `door_creak`, `heartbeat` |
-| UI | `ui_tap` (sehr leiser Tick bei jedem Button), `ui_confirm`, `loot_reveal`, `kill_streak` (weiche Holz-/Kalimba-Glocken statt Piepsen), `extract_beep` |
+| UI | `ui_tap` (kleiner runder Plopp bei jedem Tipp), `ui_confirm`, `loot_reveal`, `kill_streak` (weiche Holz-/Kalimba-Glocken statt Piepsen), `extract_beep` |
 
 Aufbau eines Schusses: 1–3 ms Knall-Transient + Rausch-„Body“ mit schnell zulaufendem Tiefpass und Lauf-/Kammer-Resonanzen +
 kurzer tiefer Druckstoß (Sinus-Sweep + tiefpassgefiltertes Rauschen, gesättigt, damit Handylautsprecher ihn hören) +

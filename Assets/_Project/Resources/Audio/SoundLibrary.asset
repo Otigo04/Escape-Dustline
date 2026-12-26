@@ -576,6 +576,21 @@ MonoBehaviour:
     category: 3
     clips:
     - {fileID: 8300000, guid: 239776a7ff978e745a6709e8e3fb7ef4, type: 3}
+  - id: loot_epic
+    category: 4
+    clips:
+    - {fileID: 8300000, guid: 59c0f0cc9db27470e9b121cd29868979, type: 3}
+    - {fileID: 8300000, guid: fa433e02d105841ea8e853f483efa8a7, type: 3}
+  - id: loot_legendary
+    category: 4
+    clips:
+    - {fileID: 8300000, guid: cfe5c9df743a54baf9c6604b4e026bb9, type: 3}
+    - {fileID: 8300000, guid: 1399ff1dc0fb3483b9d7809fd394917f, type: 3}
+  - id: loot_rare
+    category: 4
+    clips:
+    - {fileID: 8300000, guid: 1619963d8d84f4d8aad6db632ea5f233, type: 3}
+    - {fileID: 8300000, guid: 89582fcf31894472ab028996aba66647, type: 3}
   - id: loot_reveal
     category: 3
     clips:

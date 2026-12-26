@@ -114,6 +114,7 @@ namespace Dustline.UI
             else if (!m.read)
                 row.Add(UiKit.Text("NEW", "mail-badge", "badge-new"));
 
+            Audio.UiSounds.Taps(row);
             row.RegisterCallback<ClickEvent>(e =>
             {
                 selected = m.id;

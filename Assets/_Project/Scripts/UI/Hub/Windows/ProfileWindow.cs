@@ -139,6 +139,7 @@ namespace Dustline.UI
                 // a tap copies it, to send it to a friend
                 Label codeLabel = UiKit.Text(code, "profile-code");
                 codeLabel.pickingMode = PickingMode.Position;
+                Audio.UiSounds.Taps(codeLabel);
                 codeLabel.RegisterCallback<ClickEvent>(_ =>
                 {
                     GUIUtility.systemCopyBuffer = code;

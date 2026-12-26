@@ -71,7 +71,12 @@ SOUNDS = {
     # heard once for every item that turns up: a short light handful of stuff, nothing that rings
     "loot_reveal": dict(to=L, n=4, max=0.24, gain=-17, air=0.05, shrill=-10, lp=3200, **{"from": [[dict(f="handleSmallLeather2", cut=[0, 0.2], out=0.1), dict(f="metal_02", at=0.05, db=-13, cut=[0, 0.14], out=0.09)], [dict(f="cloth1", cut=[0, 0.2], out=0.1), dict(f="beltHandle2", at=0.04, db=-9, cut=[0, 0.16], out=0.1)], [dict(f="handleSmallLeather.ogg", cut=[0, 0.2], out=0.1), dict(f="item_wood_01", at=0.05, db=-12, cut=[0, 0.14], out=0.09)], [dict(f="cloth3", cut=[0, 0.2], out=0.1), dict(f="handleCoins.ogg", at=0.04, db=-15, cut=[0, 0.16], out=0.1)]]}),
     "kill_streak": dict(to=L, n=2, max=1.5, gain=-7, **{"from": [[dict(f="bell_ding4", pitch=-3), dict(f="bell_ding4", at=0.12, pitch=2, db=-2)], [dict(f="bell_ding3", pitch=-5), dict(f="bell_ding3", at=0.12, db=-2)]]}),
-    "ui_tap": dict(to=U, n=3, max=0.12, **{"from": ["UI_SFX_Set/rollover2", "UI_SFX_Set/click2", "UI_SFX_Set/switch7", "UI_SFX_Set/switch3.wav"]}, lp=4500),
+    # every tap: a small round pop with a crisp edge
+    "ui_tap": dict(to=U, n=3, max=0.12, gain=2, **{"from": [[dict(f="kenney_interfaceSounds/drop_00%d" % k), dict(f="kenney_interfaceSounds/click_003", db=-14)] for k in (2, 3, 4)]}, lp=5000),
+    # something good turns up while searching: one soft bell for blue, two for purple, three for gold. Quiet on purpose
+    "loot_rare": dict(to=U, n=2, max=0.7, gain=-3, slow=True, airy=True, air=0.08, lp=4500, **{"from": [[dict(f="bell_ding4", pitch=p, cut=[0.02, 1.2], out=0.4)] for p in (12, 12.4)]}),
+    "loot_epic": dict(to=U, n=2, max=0.95, gain=-1, slow=True, airy=True, air=0.08, lp=4500, **{"from": [[dict(f="bell_ding4", pitch=p, cut=[0.02, 1.2], out=0.4, db=-2), dict(f="bell_ding4", pitch=p + 4, at=0.09, cut=[0.02, 1.2], out=0.4)] for p in (12, 12.4)]}),
+    "loot_legendary": dict(to=U, n=2, max=1.3, gain=1, slow=True, airy=True, air=0.1, lp=5000, **{"from": [[dict(f="bell_ding4", pitch=p, cut=[0.02, 1.2], out=0.4, db=-3), dict(f="bell_ding4", pitch=p + 4, at=0.09, cut=[0.02, 1.2], out=0.4, db=-1.5), dict(f="bell_ding4", pitch=p + 7, at=0.18, cut=[0.02, 1.2], out=0.4)] for p in (12, 12.4)]}),
 
     # ---- Industrial Zone and Harvest Fields
     "shift_siren": dict(to=L, n=1, max=6.4, slow=True, gain=-4, **{"from": [[dict(f="siren_0", cut=[26.1, 32.0], pitch=-2, **{"in": 0.7, "out": 1.5})]]}, lp=2600, airy=True),
