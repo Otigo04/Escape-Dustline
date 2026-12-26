@@ -20,9 +20,33 @@
 
 ## Technik
 
+Überholt, siehe „Leitung über Nakama“:
+
 - **Netcode for GameObjects.** 3.x bringt das Entities-Paket mit (größerer Build, längere Bauzeit). Zuerst 2.13.x mit der dann aktuellen Unity-Version testen. Läuft es und wird noch gepflegt, das nehmen.
 - **Unity Relay** mit DTLS verbindet die Handys. Anmeldung bei Unity anonym, echte Identität bleibt Nakama.
 - **Lobby läuft über Nakama** (Party: einladen, bereit). Erst wenn alle bereit sind, legt der Host die Relay-Verbindung an und schickt den Code über die Party. So greift die 60-s-Grenze für wartende Hosts nicht.
+
+### Leitung über Nakama (Stand 26.12.2026, ersetzt Netcode und Unity Relay)
+
+Kein Unity-Konto, keine laufenden Kosten. Der Server (`server/src/coop.ts`) kennt nur Plätze und leitet weiter, der Host entscheidet das Spiel.
+
+| RPC | rein | raus | Fehler |
+|---|---|---|---|
+| `coop_create` | `map, version` | `id`. Ein alter Raid des Hosts wird geschlossen | `BAD_INPUT` |
+| `coop_invite` | `id, userId` | – | `NOT_FOUND`, `SELF`, `NOT_ALLOWED`, `FULL`, `ALREADY` (sitzt schon), `STARTED` |
+| `coop_list` | – | `invites: [{ id, map, version, host, players, until }]`, `host` wie in `friends_list` | – |
+| `coop_decline` | `id` | – | – |
+
+**Socket:** `wss://<Host>/ws?format=json&status=false&token=<Token aus der Anmeldung>`. Offen sind nur `match_join`, `match_leave`, `match_data_send`, `ping`.
+
+- Beitreten: `{"cid":"1","match_join":{"match_id":"<id>","metadata":{"version":"0.8.0"}}}`. Ablehnung im Fehlertext: `VERSION, NOT_ALLOWED, FULL, STARTED, CLOSED, BANNED, OTHER_DEVICE, MAINTENANCE`. Auch der Host tritt bei, spätestens 30 s nach `coop_create`.
+- Senden: `{"match_data_send":{"match_id":"<id>","op_code":"7","data":"<Base64>","reliable":true}}`. Es kommt als `match_data` mit denselben Feldern an, `op_code` ist ein Text.
+- Op 1 bis 99: erstes Byte beim Senden das Ziel (255 alle anderen, sonst Platz 0 bis 2), beim Empfang der Platz des Absenders. Reihenfolge je Absender bleibt.
+- Op 100 (Server): `{ map, started, you, players: [{ slot, userId, name, code, level, here }] }` bei jeder Änderung. Op 101 (Host): Raid beginnt. Op 102 (Server): `{ reason: "HOST_LEFT" | "CLOSED" }`.
+- Leitung gerissen: Platz bleibt 60 s, beim Host 15 s. Mit `match_leave` gegangen: Platz sofort frei, beim Host endet der Raid sofort.
+- Grenzen: 8 KB Daten je Nachricht und 60 je Sekunde und Spieler, mehr wird verworfen. Über 16 KB JSON trennt Nakama die Leitung.
+- Ein Neustart von Nakama beendet alle Raids (Op 102 `CLOSED`, wenn er geordnet ist).
+- Gemessen auf dem Server: 25 ms im Mittel, 34 ms bei 95 % (Takt 30 je Sekunde). Dazu kommt der Weg von und zu beiden Handys.
 
 ### Wer entscheidet was
 

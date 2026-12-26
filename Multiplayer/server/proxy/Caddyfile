@@ -1,7 +1,30 @@
 # The only public door. Knows exactly what the game needs, everything else ends here.
+# What never gets into a log: addresses and tokens. The live line carries its token in the address.
+(quiet) {
+	request>uri query {
+		replace token HIDDEN
+		replace http_key HIDDEN
+	}
+	request>remote_ip delete
+	request>remote_port delete
+	request>client_ip delete
+	request>headers delete
+	request>tls delete
+	resp_headers delete
+}
+
 {
 	servers {
 		protocols h1 h2
+	}
+	# when Nakama does not answer, Caddy writes the whole request a second time, here
+	log {
+		format filter {
+			wrap json
+			fields {
+				import quiet
+			}
+		}
 	}
 }
 
@@ -12,12 +35,7 @@
 		format filter {
 			wrap json
 			fields {
-				request>remote_ip delete
-				request>remote_port delete
-				request>client_ip delete
-				request>headers delete
-				request>tls delete
-				resp_headers delete
+				import quiet
 			}
 		}
 	}

@@ -477,6 +477,7 @@ test("closed: chat, matches, parties and status over the socket", async () => {
         for (const [cid, message] of Object.entries({
             chat: { channel_join: { type: 1, target: "global", persistence: true } },
             match: { match_create: {} },
+            joining: { match_join: { match_id: crypto.randomUUID() + "." } },
             matchmaker: { matchmaker_add: { min_count: 2, max_count: 2, query: "*" } },
             party: { party_create: { open: true, max_size: 3 } },
             status: { status_update: { status: "hi" } } }))

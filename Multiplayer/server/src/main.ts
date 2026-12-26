@@ -16,6 +16,14 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     initializer.registerRpc("base_get", rpcBaseGet);
     initializer.registerRpc("account_delete", rpcAccountDelete);
     initializer.registerRpc("account_keep", rpcAccountKeep);
+    initializer.registerRpc("coop_create", rpcCoopCreate);
+    initializer.registerRpc("coop_invite", rpcCoopInvite);
+    initializer.registerRpc("coop_list", rpcCoopList);
+    initializer.registerRpc("coop_decline", rpcCoopDecline);
+    initializer.registerMatch("coop", {
+        matchInit: coopInit, matchJoinAttempt: coopJoinAttempt, matchJoin: coopJoin, matchLeave: coopLeave,
+        matchLoop: coopLoop, matchTerminate: coopTerminate, matchSignal: coopSignal
+    });
     initializer.registerRpc("clan_get", rpcClanGet);
     initializer.registerRpc("clan_find", rpcClanFind);
     initializer.registerRpc("clan_show", rpcClanShow);
@@ -164,9 +172,7 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     initializer.registerRtBefore("ChannelMessageUpdate", closedRealtime);
     initializer.registerRtBefore("ChannelMessageRemove", closedRealtime);
     initializer.registerRtBefore("MatchCreate", closedRealtime);
-    initializer.registerRtBefore("MatchJoin", closedRealtime);
-    initializer.registerRtBefore("MatchLeave", closedRealtime);
-    initializer.registerRtBefore("MatchDataSend", closedRealtime);
+    // MatchJoin, MatchLeave and MatchDataSend are open for co-op: with MatchCreate closed there are only the matches of coop_create
     initializer.registerRtBefore("MatchmakerAdd", closedRealtime);
     initializer.registerRtBefore("MatchmakerRemove", closedRealtime);
     initializer.registerRtBefore("PartyCreate", closedRealtime);

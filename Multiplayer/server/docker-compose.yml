@@ -90,6 +90,9 @@ configs:
         server_key: "${SERVER_KEY:?}"
         # a save of 512 KB grows a lot when it is packed as JSON inside JSON
         max_request_size_bytes: 4194304
+        # co-op: 8 KB of data are 11 KB as base64 in JSON. The queue holds two seconds of a full raid for a phone whose line hangs
+        max_message_size_bytes: 16384
+        outgoing_queue_size: 256
       runtime:
         http_key: "${HTTP_KEY:?}"
         js_entrypoint: index.js

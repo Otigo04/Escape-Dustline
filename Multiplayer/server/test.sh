@@ -31,14 +31,16 @@ run "delete from storage where collection = 'clan' and user_id in (select user_i
 curl -fsS -o /dev/null -u "$SERVER_KEY:" "http://127.0.0.1:$API_PORT/v2/account/authenticate/device?create=true" -d "{\"id\":\"$a1\"}"
 run "$link"
 suite() { docker run --rm --network host --env-file .env -v "$PWD/test:/test:ro" -v "$PWD/admin:/admin:ro" node:24-alpine node --test "/test/$1.test.mjs"; }
-# Clans and the portal's door have nothing to do with each other, so they run at the same time. The integration tests switch
+# Clans, co-op and the portal's door have nothing to do with each other, so they run at the same time. The integration tests switch
 # maintenance on and off and need the server for themselves.
 suite clans & clans=$!
+suite coop & coop=$!
 # forgets earlier refused sign-ins, the tests cause some on purpose
 docker compose restart -t 2 admin >/dev/null 2>&1 && docker compose up -d --wait admin >/dev/null 2>&1
 failed=0
 suite portal || failed=1
 wait $clans || failed=1
+wait $coop || failed=1
 [ $failed = 0 ]
 suite integration
 

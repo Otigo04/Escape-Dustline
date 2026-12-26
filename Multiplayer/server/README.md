@@ -17,6 +17,7 @@ Nakama 3.43.1 und PostgreSQL 17.12 in Docker, dazu eigene Module in TypeScript. 
 | `src/admin.ts`, `src/service.ts` | RPCs des Admin-Portals mit Rechten und Protokoll; Wartung, Mindestversion, Schalter |
 | `src/clans.ts`, `src/chat.ts`, `src/words.ts` | Clans, Chat, Meldungen und Wortfilter (Vertrag in Plan 6) |
 | `src/bugs.ts` | Bug-Reports aus dem Spiel mit Bild; Bilder gehen 30 Tage nach dem Schließen, spätestens nach 90 Tagen |
+| `src/coop.ts` | Koop-Raids: Einladung, Plätze, Weiterleiten der Nachrichten (Vertrag in Plan 7) |
 | `src/suspects.ts` | Markiert Spielstände, die auf einmal viel zu viel enthalten. Sperrt nie selbst |
 | `src/moderation.ts` | Meldungen, Stummschalten, Clans im Portal |
 | `src/account.ts` | Konto löschen: 14 Tage Bedenkzeit, dann räumt der nächtliche Lauf (`backup.sh`) alles weg |
