@@ -115,11 +115,15 @@ namespace Dustline.Coop
                 w.Data[2 + i] = (byte)(number >> (8 * i));
         }
 
+        // The next Flush sends.
+        public bool Due(ICoopLine line, float now) => now >= next && line.Up;
+
         public void Flush(ICoopLine line, float now)
         {
-            if (now < next || !line.Up)
+            if (!Due(line, now))
                 return;
-            next = now + Every;
+            // on average exactly so often, whatever the frames are like
+            next = Math.Max(next + Every, now + Every * 0.5f);
             while (sent.Count > 0 && now - sent.Peek() >= 1f)
                 sent.Dequeue();
             Again(line, now);

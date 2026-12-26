@@ -42,6 +42,8 @@ namespace Dustline.Coop
         public static event Action<string> Over;
         // seat, kind, content
         public static event Action<int, CoopKind, CoopReader> Heard;
+        // what goes out next leaves right after this: the moment for everything that must not be old
+        public static event Action Sending;
 
         static int lastSeat;
         static readonly CoopWriter writer = new CoopWriter();
@@ -58,6 +60,7 @@ namespace Dustline.Coop
             Changed = null;
             Over = null;
             Heard = null;
+            Sending = null;
         }
 
         // Maps are opened for co-op one by one, this is where the invitations go to.
@@ -116,6 +119,8 @@ namespace Dustline.Coop
                 return;
             clock = now;
             inbox.Tick(Outbox, now);
+            if (Outbox.Due(Line, now))
+                Sending?.Invoke();
             Outbox.Flush(Line, now);
         }
 

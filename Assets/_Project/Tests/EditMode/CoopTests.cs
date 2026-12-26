@@ -34,6 +34,14 @@ namespace Dustline.Tests
 
         readonly List<Object> created = new List<Object>();
 
+        // the editor may have been stopped in the middle of a raid
+        [SetUp]
+        public void SetUp()
+        {
+            CoopSession.Leave();
+            CoopSession.EndRaid();
+        }
+
         [TearDown]
         public void TearDown()
         {
@@ -240,30 +248,97 @@ namespace Dustline.Tests
             CollectionAssert.AreEqual(once, Dustline.Raid.Houses.InOrder(found).Select(h => h.Centre).ToArray());
         }
 
-        [Test]
-        public void Path_WalksSmoothly_AndDoesNotRunAway()
+        // Somebody walks 5 m a second and stops after `stops` seconds, seen over a line that holds every message back for another
+        // time. Returns the slowest and the fastest moment on the way and where the body stands in the end.
+        static (float least, float most, Vector3 end) Walk(float every, float jitter, float stops, float senderClock = 1000f, float drift = 0f)
         {
-            var path = new CoopPath();
-            // 5 m a second, ten messages a second
-            float now = 0f, nextPut = 0f, most = 0f;
+            var random = new System.Random(5);
+            var timing = new CoopTiming();
+            var path = new CoopPath(every * 1.4f);
+            var line = new Queue<(float arrives, int stamp, Vector3 place)>();
+            float nextSend = 0f, lastArrival = 0f, least = 99f, most = 0f;
+            const float step = 1f / 60f;
             Vector3 before = Vector3.zero;
-            for (; now < 2f; now += 1f / 60f)
+            for (int frame = 0; frame * step < stops + 2f; frame++)
             {
-                if (now >= nextPut)
+                float now = frame * step;
+                if (now >= nextSend)
                 {
-                    path.Put(now, new Vector3(now * 5f, 0f, 0f), 90f);
-                    nextPut += 0.1f;
+                    nextSend += every;
+                    // never out of order
+                    lastArrival = Mathf.Max(lastArrival, now + 0.05f + jitter * (float)random.NextDouble());
+                    line.Enqueue((lastArrival, CoopTiming.Stamp(senderClock + now * (1f + drift)), new Vector3(Mathf.Min(now, stops) * 5f, 0f, 0f)));
                 }
-                path.Tick(now, 1f / 60f);
-                most = Mathf.Max(most, (path.Place - before).magnitude);
+                while (line.Count > 0 && line.Peek().arrives <= now)
+                {
+                    (float _, int stamp, Vector3 place) = line.Dequeue();
+                    path.Put(timing.Take(stamp, now + 300f), place, 90f);
+                }
+                timing.Tick(now + 300f, step);
+                path.Tick(timing.Shown, step);
+                float speed = (path.Place - before).magnitude / step;
                 before = path.Place;
+                if (now > 2f && now < stops)
+                {
+                    least = Mathf.Min(least, speed);
+                    most = Mathf.Max(most, speed);
+                }
             }
-            Assert.Less(most, 0.2f, "it jumps");
-            Assert.AreEqual((now - CoopPath.Delay) * 5f, path.Place.x, 0.3f);
-            Vector3 last = path.Newest;
-            for (; now < 5f; now += 1f / 60f)
+            return (least, most, path.Place);
+        }
+
+        [TestCase(0.05f, 0f, 1000f, 0f)]
+        [TestCase(0.05f, 0.04f, 1000f, 0f)]
+        [TestCase(0.05f, 0.08f, 1000f, 0f)]
+        [TestCase(0.1f, 0.05f, 1000f, 0f)]
+        // the stamp starts again on the way, and a clock that runs differently
+        [TestCase(0.05f, 0.04f, 65.536f * 20f - 4f, 0f)]
+        [TestCase(0.05f, 0.04f, 1000f, 0.001f)]
+        public void Path_WalksEvenly_OnAnUnevenLine(float every, float jitter, float clock, float drift)
+        {
+            (float least, float most, Vector3 end) = Walk(every, jitter, 10f, clock, drift);
+            Assert.Greater(least, 3.8f, "it halts");
+            Assert.Less(most, 6.2f, "it jumps");
+            Assert.AreEqual(50f, end.x, 0.02f, "it does not end where it stopped");
+        }
+
+        [Test]
+        public void Path_GoesOnForAMoment_WhenTheMessagesStop_AndComesBackSoftly()
+        {
+            var path = new CoopPath(0.07f);
+            for (int i = 0; i <= 20; i++)
+                path.Put(i * 0.05f, new Vector3(i * 0.25f, 0f, 0f), 0f);
+            Vector3 before = Vector3.zero;
+            float most = 0f, farthest = 0f;
+            for (float now = 0.9f; now < 3f; now += 1f / 60f)
+            {
                 path.Tick(now, 1f / 60f);
-            Assert.Less((path.Place - last).magnitude, 0.01f);
+                if (now > 0.95f)
+                    most = Mathf.Max(most, (path.Place - before).magnitude * 60f);
+                before = path.Place;
+                farthest = Mathf.Max(farthest, path.Place.x);
+            }
+            Assert.Less(most, 7f, "it jumps back");
+            Assert.Less(farthest, 5.8f, "it runs away");
+            Assert.AreEqual(5f, path.Place.x, 0.01f);
+        }
+
+        [Test]
+        public void Timing_HoldsBackOnlyWhatTheLineNeeds()
+        {
+            CoopTiming Heard(float jitter)
+            {
+                var random = new System.Random(2);
+                var timing = new CoopTiming();
+                float arrived = 0f;
+                for (float sent = 0f; sent < 20f; sent += 0.05f)
+                    timing.Take(CoopTiming.Stamp(sent), arrived = Mathf.Max(arrived, sent + 0.05f + jitter * (float)random.NextDouble()));
+                return timing;
+            }
+            Assert.Less(Heard(0f).Late, 0.05f);
+            Assert.Greater(Heard(0.1f).Late, 0.07f);
+            Assert.Less(Heard(0.1f).Late, 0.13f);
+            Assert.LessOrEqual(Heard(2f).Late, 0.35f);
         }
 
         [Test]

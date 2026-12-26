@@ -15,7 +15,6 @@ namespace Dustline.Coop
     // Who is there, where they walk, what they shoot, and what happens when somebody goes down.
     public sealed partial class CoopRaid
     {
-        const float PlayerEvery = 1f / 12f;
         // on the ground: this long, this near, this long to help, back with this much
         public const float DownSeconds = 30f, HelpWithin = 1.9f, HelpSeconds = 4f, HelpShare = 0.3f;
         const float SafeAfterHelp = 2f;
@@ -35,7 +34,7 @@ namespace Dustline.Coop
         PlayerWeapon weapon;
         PlayerController walker;
         DodgeAbility dodge;
-        float nextPlayer, downUntil, helped;
+        float downUntil, helped;
         bool lookChanged;
 
         public IReadOnlyDictionary<int, CoopFriend> Friends => friends;
@@ -86,7 +85,7 @@ namespace Dustline.Coop
                 return null;
             try
             {
-                friend = CoopFriend.Create(slot, manager.Player, manager.Player.transform.position);
+                friend = CoopFriend.Create(slot, manager.Player, manager.Player.transform.position, TimingOf(slot));
             }
             catch (Exception e)
             {
@@ -127,25 +126,30 @@ namespace Dustline.Coop
                 lookChanged = false;
                 SendLook(CoopOp.Others);
             }
-            if (Time.time >= nextPlayer)
-            {
-                nextPlayer = Time.time + PlayerEvery;
-                CoopFriend.Doing now = 0;
-                if (weapon.IsAiming)
-                    now |= CoopFriend.Doing.Aims;
-                if (dodge.IsDodging)
-                    now |= CoopFriend.Doing.Dodges;
-                if (weapon.IsReloading)
-                    now |= CoopFriend.Doing.Reloads;
-                if (IsDown)
-                    now |= CoopFriend.Doing.Down;
-                if (me.TryGetComponent(out Characters.PlayerAvatar avatar) && avatar.Visual != null && avatar.Visual.IsSearching)
-                    now |= CoopFriend.Doing.Searches;
-                All(CoopKind.Player, w.Clear().Place(me.transform.position).Angle(me.transform.eulerAngles.y).Byte((int)now).Share(me.Fraction));
-            }
             Help(me);
             if (IsDown && (Time.time >= downUntil || !AnybodyUp()))
                 BleedOut();
+        }
+
+        // Right before the line sends, so the place is not old already when it leaves.
+        void TellPlace()
+        {
+            Health me = manager.Player;
+            if (!settled || me == null || manager.State != RaidState.Running)
+                return;
+            CoopFriend.Doing now = 0;
+            if (weapon.IsAiming)
+                now |= CoopFriend.Doing.Aims;
+            if (dodge.IsDodging)
+                now |= CoopFriend.Doing.Dodges;
+            if (weapon.IsReloading)
+                now |= CoopFriend.Doing.Reloads;
+            if (IsDown)
+                now |= CoopFriend.Doing.Down;
+            if (me.TryGetComponent(out Characters.PlayerAvatar avatar) && avatar.Visual != null && avatar.Visual.IsSearching)
+                now |= CoopFriend.Doing.Searches;
+            All(CoopKind.Player, w.Clear().Place(me.transform.position).Angle(me.transform.eulerAngles.y).Byte((int)now).Share(me.Fraction)
+                .Short(CoopTiming.Stamp(Time.unscaledTime)));
         }
 
         bool HearPlayers(int from, CoopKind kind, CoopReader r)
@@ -172,8 +176,12 @@ namespace Dustline.Coop
                     CoopFriend walks = FriendOf(from);
                     if (walks == null)
                         return true;
-                    walks.Path.Put(Time.time, r.Place(), r.Angle());
-                    walks.Told((CoopFriend.Doing)r.Byte(), r.Share());
+                    Vector3 place = r.Place();
+                    float yaw = r.Angle();
+                    var doing = (CoopFriend.Doing)r.Byte();
+                    float health = r.Share();
+                    walks.Path.Put(Moment(from, r), place, yaw);
+                    walks.Told(doing, health);
                     return true;
 
                 case CoopKind.Shot:

@@ -93,6 +93,7 @@ namespace Dustline.Coop
         {
             catalog = new CoopCatalog(Resources.Load<ItemCatalog>("ItemCatalog"), EnemyContent.Load());
             CoopSession.Heard += OnHeard;
+            CoopSession.Sending += TellPlace;
             CoopSession.Changed += OnSeats;
             CoopSession.Over += OnOver;
             manager.Ended += OnEnded;
@@ -105,6 +106,7 @@ namespace Dustline.Coop
         void OnDestroy()
         {
             CoopSession.Heard -= OnHeard;
+            CoopSession.Sending -= TellPlace;
             CoopSession.Changed -= OnSeats;
             CoopSession.Over -= OnOver;
             if (manager != null)
@@ -127,6 +129,20 @@ namespace Dustline.Coop
         }
 
         void All(CoopKind kind, CoopWriter message = null) => Send(CoopOp.Others, kind, message);
+
+        // seat -> its clock
+        readonly Dictionary<int, CoopTiming> timings = new Dictionary<int, CoopTiming>();
+
+        CoopTiming TimingOf(int seat)
+        {
+            if (!timings.TryGetValue(seat, out CoopTiming timing))
+                timings[seat] = timing = new CoopTiming();
+            return timing;
+        }
+
+        // The stamp stands at the end of a message. Version 0.7.2 (build 15) sends none: then the arrival has to do.
+        float Moment(int from, CoopReader r) =>
+            TimingOf(from).Take(r.Left >= 2 ? r.UShort() : CoopTiming.Stamp(Time.unscaledTime), Time.unscaledTime);
 
         void Update()
         {

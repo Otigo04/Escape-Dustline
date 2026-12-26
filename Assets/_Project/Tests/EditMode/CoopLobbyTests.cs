@@ -51,6 +51,8 @@ namespace Dustline.Tests
         public void SetUp()
         {
             CoopSession.Leave();
+            // the editor may have been stopped in the middle of a raid
+            CoopSession.EndRaid();
             server = new FakeServer();
             refuse = null;
             said = new List<string>();

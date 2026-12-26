@@ -12,7 +12,8 @@ namespace Dustline.Coop
     public sealed partial class CoopRaid
     {
         const float EnemyEvery = 0.1f;
-        const int MostInOne = 300;
+        // what one enemy takes in EnemyMove: number, place, yaw, flags
+        const int MostInOne = 300, MoveBytes = 11;
         const float MusicWithin = 25f;
 
         sealed class Tracked
@@ -23,7 +24,7 @@ namespace Dustline.Coop
             public Vector3 Place;
             public float Yaw, Life = 1f;
             public int Flags = -1;
-            public bool Down;
+            public bool Down, Walks;
             // the others
             public CoopPath Path;
             public EnemyAvatar Avatar;
@@ -149,8 +150,11 @@ namespace Dustline.Coop
                     continue;
                 Transform body = t.Enemy.transform;
                 int flags = FlagsOf(t.Enemy);
-                if ((body.position - t.Place).sqrMagnitude > 0.0009f || Mathf.Abs(Mathf.DeltaAngle(body.eulerAngles.y, t.Yaw)) > 2f || flags != t.Flags)
+                bool walks = (body.position - t.Place).sqrMagnitude > 0.0009f;
+                // whoever stops says so once more, otherwise the others see them go on for a moment
+                if (walks || t.Walks || Mathf.Abs(Mathf.DeltaAngle(body.eulerAngles.y, t.Yaw)) > 2f || flags != t.Flags)
                 {
+                    t.Walks = walks;
                     t.Place = body.position;
                     t.Yaw = body.eulerAngles.y;
                     t.Flags = flags;
@@ -169,6 +173,7 @@ namespace Dustline.Coop
                 w.Clear().Short(count);
                 for (int i = from; i < from + count; i++)
                     w.Short(moved[i].Id).Place(moved[i].Place).Angle(moved[i].Yaw).Byte(moved[i].Flags);
+                w.Short(CoopTiming.Stamp(Time.unscaledTime));
                 All(CoopKind.EnemyMove, w);
             }
         }
@@ -227,11 +232,13 @@ namespace Dustline.Coop
 
         void WalkEnemies()
         {
+            CoopTiming host = TimingOf(0);
+            host.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
             foreach (Tracked t in enemies.Values)
             {
                 if (t.Down || t.Enemy == null || t.Path == null)
                     continue;
-                t.Path.Tick(Time.time, Time.deltaTime);
+                t.Path.Tick(host.Shown, Time.unscaledDeltaTime);
                 if (!t.Path.Known)
                     continue;
                 t.Enemy.transform.SetPositionAndRotation(t.Path.Place, Quaternion.Euler(0f, t.Path.Yaw, 0f));
@@ -258,7 +265,9 @@ namespace Dustline.Coop
                     break;
 
                 case CoopKind.EnemyMove:
-                    for (int n = r.UShort(); n > 0; n--)
+                    int count = r.UShort();
+                    float at = Moment(0, r.After(count * MoveBytes));
+                    for (int n = count; n > 0; n--)
                     {
                         int id = r.UShort();
                         Vector3 place = r.Place();
@@ -266,7 +275,7 @@ namespace Dustline.Coop
                         int flags = r.Byte();
                         if (enemies.TryGetValue(id, out Tracked t) && !t.Down)
                         {
-                            t.Path.Put(Time.time, place, yaw);
+                            t.Path.Put(at, place, yaw);
                             Told(t, flags);
                         }
                     }
@@ -320,7 +329,7 @@ namespace Dustline.Coop
                         return;
                     }
                 }
-                t = new Tracked { Id = id, Enemy = enemy, Path = new CoopPath(), Avatar = enemy.GetComponent<EnemyAvatar>() };
+                t = new Tracked { Id = id, Enemy = enemy, Path = new CoopPath(EnemyEvery * 1.2f), Avatar = enemy.GetComponent<EnemyAvatar>() };
                 enemies[id] = t;
                 numbers[enemy] = t;
                 enemy.Health.Elsewhere = info => OnPuppetHit(t, info);
@@ -332,7 +341,7 @@ namespace Dustline.Coop
             if (!Mathf.Approximately(t.Enemy.Health.Max, most) && most > 0f)
                 t.Enemy.Health.Configure(Team.Enemy, most);
             t.Enemy.Health.Show(share);
-            t.Path.Put(Time.time, place, yaw);
+            t.Path.Put(TimingOf(0).Newest, place, yaw);
             Told(t, flags);
         }
 

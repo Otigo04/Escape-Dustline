@@ -26,7 +26,8 @@ namespace Dustline.Coop
         public string Name { get; set; } = "";
         public Health Body { get; private set; }
         public RaidPlayer Player { get; private set; }
-        public CoopPath Path { get; } = new CoopPath();
+        // a message every 50 ms, a bit more when the frames are long
+        public CoopPath Path { get; } = new CoopPath(0.07f);
         public CharacterVisual Visual { get; private set; }
         public Equipment Gear { get; } = new Equipment();
         public Doing Now { get; private set; }
@@ -34,9 +35,10 @@ namespace Dustline.Coop
         // seconds until nobody can help any more, only known to them; here it runs along
         public float DownSince { get; private set; }
 
+        CoopTiming timing;
         float dodged = float.NegativeInfinity, reloads = float.NegativeInfinity;
 
-        public static CoopFriend Create(int slot, Health like, Vector3 at)
+        public static CoopFriend Create(int slot, Health like, Vector3 at, CoopTiming timing)
         {
             GameObject model = like.GetComponent<PlayerAvatar>().Model;
             if (model == null)
@@ -57,6 +59,7 @@ namespace Dustline.Coop
 
             var friend = go.AddComponent<CoopFriend>();
             friend.Slot = slot;
+            friend.timing = timing;
             friend.Body = go.AddComponent<Health>();
             friend.Body.Configure(Team.Player, like.Max);
             friend.Player = new RaidPlayer(friend.Body, null, () => friend.Gear, () => new GridInventory(1, 1));
@@ -101,7 +104,8 @@ namespace Dustline.Coop
 
         void Update()
         {
-            Path.Tick(Time.time, Time.deltaTime);
+            timing.Tick(Time.unscaledTime, Time.unscaledDeltaTime);
+            Path.Tick(timing.Shown, Time.unscaledDeltaTime);
             if (Path.Known)
                 transform.SetPositionAndRotation(Path.Place, Quaternion.Euler(0f, Path.Yaw, 0f));
 

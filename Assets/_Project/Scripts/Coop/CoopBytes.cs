@@ -90,6 +90,9 @@ namespace Dustline.Coop
 
         public int Left => end - at;
 
+        // Another reader, so many bytes further on. This one stays where it is.
+        public CoopReader After(int bytes) => new CoopReader(data, Math.Min(at + Math.Max(bytes, 0), end), Math.Max(end - at - Math.Max(bytes, 0), 0));
+
         public int Byte() => at < end ? data[at++] : throw new FormatException("message too short");
         public bool Bool() => Byte() != 0;
         public int UShort() => Byte() | Byte() << 8;
