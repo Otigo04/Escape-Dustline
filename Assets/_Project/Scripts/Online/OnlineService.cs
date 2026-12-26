@@ -21,6 +21,7 @@ namespace Dustline.Online
         public Friends Friends { get; private set; }
         public Clans Clans { get; private set; }
         public Chat Chat { get; private set; }
+        public CoopLobby Coop { get; private set; }
         public SocialNews News { get; private set; }
         public BugUpload Bugs { get; private set; }
         public AccountDeletion Deletion { get; private set; }
@@ -70,7 +71,8 @@ namespace Dustline.Online
             Clans = new Clans(Session);
             Chat = new Chat(Session, () => PlayerPrefs.GetString(ChatSeen, ""), seen => PlayerPrefs.SetString(ChatSeen, seen));
             Clans.Changed += () => Chat.Enter(Clans.State.clan.id);
-            News = new SocialNews(Friends, Clans, Chat);
+            Coop = new CoopLobby(Session, id => new Dustline.Coop.NakamaLine(Session.SocketAddress, id, Application.version), () => Now, Application.version);
+            News = new SocialNews(Friends, Clans, Chat, Coop);
             Bugs = new BugUpload(Session, UI.BugReporter.Root);
             Deletion = new AccountDeletion(Session);
             banners = new BannerBox(PlayerPrefs.GetString(BannerClosed, ""), id => PlayerPrefs.SetString(BannerClosed, id));
@@ -84,6 +86,7 @@ namespace Dustline.Online
         void OnDestroy()
         {
             GameSession.Written -= OnWritten;
+            Coop?.Close();
             if (Current == this)
                 Current = null;
         }
@@ -123,6 +126,11 @@ namespace Dustline.Online
                     _ = Friends.Load();
                     _ = Clans.Load();
                 }
+                if (InCamp && time >= nextCoop && !Dustline.Coop.CoopSession.InGroup && (Friends.List.friends.Count > 0 || Clans.InClan))
+                {
+                    nextCoop = time + CoopEvery;
+                    _ = AskCoop();
+                }
                 if (InCamp && time >= nextMail)
                 {
                     nextMail = time + MailEvery;
@@ -156,6 +164,16 @@ namespace Dustline.Online
         const float FriendsEvery = 20f, MailEvery = 30f;
         // the red dot for new messages; an open chat asks far more often
         const float ChatEvery = 20f;
+        // somebody waits for the answer to an invitation; an old server does not know the question
+        const float CoopEvery = 6f, CoopPause = 300f;
+        float nextCoop;
+
+        async Task AskCoop()
+        {
+            if (await Coop.Load() == Codes.Unknown)
+                nextCoop = Time.realtimeSinceStartup + CoopPause;
+        }
+
         const string ChatSeen = "Dustline.ChatSeen";
         float nextChat;
         // a player can switch the chat off for good

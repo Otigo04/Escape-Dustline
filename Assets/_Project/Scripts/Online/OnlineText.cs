@@ -56,6 +56,8 @@ namespace Dustline.Online
             }
         }
 
+        public static string Place(string map) => System.Array.Find(Raid.RaidMaps.All, m => m.Id == map)?.Name ?? "a raid";
+
         public static string Ago(long then, long now)
         {
             long away = System.Math.Max(0, now - then);
@@ -133,6 +135,24 @@ namespace Dustline.Online
         }
 
         // About a player in the list, not about a typed code.
+        // Around a co-op raid: why somebody does not get in, or why it is over.
+        public static string OfCoop(string code)
+        {
+            switch (code)
+            {
+                case Codes.OneMoment: return StillBusy;
+                case Codes.Version: return "You need the same version of the game to raid together";
+                case Codes.NotAllowed: return "This only works with friends and clan members who are invited";
+                case Codes.Full: return "The group is full";
+                case Codes.Started: return "They are already in the raid";
+                case Codes.Already: return "Already in the group";
+                case Codes.HostLeft: return "The host has closed the group";
+                case Codes.Closed: case Codes.NotFound: return "This group is gone";
+                case Coop.CoopSession.NoWeapon: return "Take a weapon with you first";
+                default: return Of(code);
+            }
+        }
+
         public static string OfFriend(string code) => code == Codes.NotFound ? "This is no longer open" : Of(code);
 
         // A code of the server, for a toast.

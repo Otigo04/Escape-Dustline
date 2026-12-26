@@ -315,6 +315,13 @@ namespace Dustline.UI
 
         void Deploy(RaidMap place)
         {
+            // with a group the raid starts from its window
+            if (Coop.CoopSession.InGroup)
+            {
+                Ctx.Toast("You are in a group: raid together, or leave it to go alone");
+                Ctx.Host.Open(new CoopWindow());
+                return;
+            }
             if (RaidDeploy.Start(Ctx.State, place, time, rules))
                 lastPick = place.Id;
             else

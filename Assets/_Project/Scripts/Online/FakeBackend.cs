@@ -121,6 +121,8 @@ namespace Dustline.Online
         object Run(Account me, string rpc, object data, out string error)
         {
             error = null;
+            if (rpc.StartsWith("coop_"))
+                return RunCoop(me, rpc, data, out error);
             if (rpc.StartsWith("clan_"))
                 return RunClan(me, rpc, data, out error);
             if (rpc.StartsWith("chat_"))
@@ -342,6 +344,10 @@ namespace Dustline.Online
                 ? RpcResult<AccountInfo>.Bad(Codes.Banned, server.Now)
                 : RpcResult<AccountInfo>.Good(new AccountInfo { userId = me.Id, created = created }, server.Now));
         }
+
+        // tools/coop/relay.py can stand in for the socket
+        public string Socket;
+        public Task<string> SocketAddress() => Task.FromResult(Down ? null : Socket);
 
         public Task<RpcResult<TOut>> Call<TIn, TOut>(string rpc, TIn data, string opId) where TOut : class
         {

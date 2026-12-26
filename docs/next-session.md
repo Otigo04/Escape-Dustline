@@ -3,7 +3,49 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
-## 25.12. nachts, PC: Konten, Freunde und Post am echten Server (hier weitermachen)
+## 26.12. nachts, PC: Koop über den echten Server, Händler aus dem Portal (HIER WEITERMACHEN)
+
+Orhan schläft, morgen geht es weiter. **Kein Build, keine neue Version und kein Merge nach `main`, bevor Orhan „Build machen“ sagt.** Projektversion ist 0.7.2, davon ist nichts ausgeliefert. Alles liegt auf `signal/map`, `online-accounts` ist auf demselben Stand.
+
+### Was heute fertig wurde
+
+- **Koop-Kern** (`Scripts/Coop/`): zwei bis drei Spieler in einem Raid auf Valeria. Der Host rechnet Gegner und Welt, der Server reicht nur weiter. Am Boden 30 s, aufhelfen 4 s mit 30 % Leben, gemeinsame Kisten, Host weg heißt Raid zu Ende ohne Verlust (`CoopKeep` verhindert doppelte Items).
+- **Einladung und Lobby (neu, heute Nacht):**
+  - `Online/CoopLobby.cs`: Gruppe öffnen, einladen, beitreten, ablehnen. Nachrichten in `CoopMessages.cs`, Testserver in `FakeCoop.cs`, Texte in `OnlineText.OfCoop`.
+  - `UI/Hub/Windows/CoopWindow.cs`: Fenster „Raid together“ mit drei Plätzen, Leuten zum Einladen, offenen Einladungen, Tag oder Nacht, Leave und Start raid. Stil unten in `Resources/UI/Coop.uss`.
+  - Fünfter Knopf „Co-op“ oben links im Camp (`HubScreen`), Pop-up für Einladungen (`AskCard`, `AskKind.Coop`). Das Camp fragt alle 6 s nach Einladungen (`OnlineService.AskCoop`).
+  - Wer allein in einen Raid geht, jemanden besucht oder die Arena startet, verlässt die Gruppe. Mit Gruppe führt „Deploy“ zum Koop-Fenster. Ohne Waffe kommt niemand mit.
+  - Außerhalb des Editors läuft das Spiel in einer Gruppe auch im Hintergrund weiter (`CoopSession.KeepRunning`), sonst flöge der Host beim Wegklicken nach 15 s raus.
+- **Händler aus dem Portal** (`Trading/TraderShelves.cs`): Orhans Eintrag kommt an (Candle Stub beim Schrotthändler, 21 Münzen, Vorrat 8; 43 statt 42 Angebote). Geprüft, indem die echte Antwort des Servers durch den Spielcode lief.
+
+### Über den echten Server geprüft (zwei Editoren, Testkonten #6NH4DY und #2K9PJT)
+
+Einladen, beitreten, gemeinsam starten, gleiche Welt bei beiden (Prüfsumme gleich, 19 Gegner), zwei Raids. Laufzeit von Spiel zu Spiel im Mittel etwa 60 ms, 100 von 100 Nachrichten kamen beim Host an, 91 beim Gast (der Rest war beim Ablesen vermutlich noch unterwegs, nicht nachgeprüft). Leitung auf jeder Seite einmal gekappt: nach etwa 0,25 s wieder da. Am Boden und Aufhelfen in beide Richtungen. Beide tot: Endbildschirm kommt. Der längste Raid lief gut vier Minuten.
+
+### Offen, in dieser Reihenfolge
+
+1. **Trifft der Gast über den echten Server?** Im letzten Test schoss der Gast 24-mal aus 4 m mit freier Linie, der Gegner behielt 100 % Leben. Die Ursache ist nicht bekannt. Es kann am Testskript liegen (`fight2.cs` zielt über den Stick; auch der Host traf nichts, stand aber ohne geprüfte freie Linie). Über den lokalen Relay hatte der Gast vorher Gegner getötet. Zuerst nachstellen, wo die Schüsse landen, erst beim Host, dann beim Gast.
+2. **Koop-Fenster, Knopf und Pop-up sind noch nie im laufenden Spiel angesehen worden.** Der Test am Server ging über `CoopTestStart`, also am Fenster vorbei. Ansehen und messen in 20:9, 16:9 und 4:3, mit langen Namen, leerer Liste, voller Gruppe, als Gast; besonders, ob fünf Knöpfe oben links bei 4:3 passen. Danach einmal echt durchklicken: einladen, Pop-up, Join, Start.
+3. **Händlerfenster** im laufenden Spiel mit der Ware aus dem Portal ansehen, auch wenn ein Angebot verschwindet, während es ausgewählt ist.
+4. **Voller Testlauf** (5 bis 10 Minuten) und die Prüfung des Player-Codes (`CompilePlayerScripts`). Beides lief seit dem Koop-Kern nicht. Bekannt rot sind genau drei: `AchievementTests.Bosses_AreTheOnesInTheCodex`, `GearModifierTests.EveryNewItem_CanBeFoundOrBought`, `LootSourcesTests.EveryContainer_IsListedOnce`.
+5. **Koop noch ungeprüft:** drei Spieler, Nacht, höheres Level mit Lagern, mehrere Minuten ohne eigene Nachrichten, Anzeige am Boden und „Give up“ beim Gast, 20:9 und 4:3 im Raid, Abschiedsmeldung im Camp.
+6. **Konto sofort löschen im Spiel** (Orhans Wunsch, noch nicht angefangen, Server kann es): `account_delete` mit `{confirm:true, now:true}`, gelöscht nur bei `deleted === true`. `HttpBackend.SignIn` nutzt noch `create=true` und legt nach einer Löschung still ein neues Konto an: `create=false`, sobald `CloudMark.userId` gesetzt ist; 404 heißt gelöscht. Dann Bild „This account was deleted“ mit „Start new“, erst danach die lokalen Dateien löschen. Nie mit echten Konten ausprobieren.
+7. **Später:** weitere Karten für Koop (`CoopSession.CanPlay`), Gruppe nach dem Raid behalten, Gegnerleben ×1,6 und ×2,2 bei zwei und drei Spielern.
+
+### Orhan fragen
+
+- Passen die Koop-Regeln (30 s am Boden, Aufhelfen 4 s mit 30 % Leben, kein Beschuss untereinander, jeder extrahiert für sich, Host weg beendet den Raid)?
+- Absturzberichte automatisch senden, ja oder nein?
+
+### So testet man Koop
+
+- Skripte und die zwei Testgeräte liegen lokal in `.claude/coop-test/` (nicht im Repo, nicht committen). In den Skripten steht oben der alte Scratchpad-Pfad (`W=`), den anpassen. Orhans Konto #NYFZGM nie benutzen.
+- Zweiter Client: Multiplayer Play Mode, virtueller Spieler `mppmcf4a0428`. `vp.sh` startet ihn mit neuem Code, zurzeit ist er aus. Sein Log auf Größe prüfen, auf C: sind nur etwa 8 GB frei.
+- Lokal: `python -u tools/coop/relay.py --delay 30 --jitter 15`, dann `coopstart.sh`. Echter Server: `coopserver.sh`. Der Schalter ist `EditorPrefs "Dustline.CoopTest"` (siehe `Editor/CoopTestStart.cs`), der Spielstand lebt dabei nur im Speicher.
+- Die Testkonten sind zurzeit befreundet, sonst kommt `NOT_ALLOWED`. `friend.py` legt die Freundschaft an, mit einem vierten Argument entfernt es sie.
+- Am Ende: Play Mode aus, Schalter löschen, `runInBackground` auf false, `vpoff.cs`. Nie Play Mode, solange `EscapeDustline.exe` läuft.
+
+## 25.12. nachts, PC: Konten, Freunde und Post am echten Server
 
 - **Das Spiel braucht beim Start über `Boot` jetzt eine Verbindung.** Adresse und `server_key` stehen in `Resources/ServerConfig.asset` (von Orhan freigegeben). Das ist der Entwicklungsserver. Eine Domain kommt erst kurz vor dem Release, dann nur das Feld `host` ändern.
 - **Fertig in `Scripts/Online/`:** Anmelden, Spielstand auf dem Server, Name und Ort, Freunde (Fenster im Profil), Post vom Server (`mail_list`, nach dem Start und jede Minute im Camp), Verbindungsbilder im Stil des Spiels. `HttpBackend` spricht mit Nakama über HTTPS, ohne Paket. Felder und Fehlercodes stehen in Plan 1 und Plan 5, der Überblick in Plan 0.

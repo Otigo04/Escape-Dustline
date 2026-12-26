@@ -56,6 +56,18 @@ namespace Dustline.Coop
             Heard = null;
         }
 
+        // Maps are opened for co-op one by one, this is where the invitations go to.
+        public const string FirstMap = "valeria";
+        // a reason of Over: this player has nothing to fight with
+        public const string NoWeapon = "NO_WEAPON";
+
+        // A game in the background would stand still, and the others with it.
+        static void KeepRunning(bool on)
+        {
+            if (!Application.isEditor)
+                Application.runInBackground = on;
+        }
+
         // The level the world is built for.
         public static int LevelOf(GameState state) => Raid != null ? Raid.level : state != null ? state.Profile.Level : 1;
 
@@ -64,6 +76,7 @@ namespace Dustline.Coop
             Leave();
             lastSeat = 0;
             Line = line;
+            KeepRunning(true);
             Outbox.Clear();
             line.RosterChanged += _ => Changed?.Invoke();
             line.Received += OnReceived;
@@ -79,6 +92,7 @@ namespace Dustline.Coop
             lastSeat = Me;
             ICoopLine old = Line;
             Line = null;
+            KeepRunning(false);
             Outbox.Clear();
             old.Received -= OnReceived;
             old.Ended -= OnEnded;
@@ -123,6 +137,7 @@ namespace Dustline.Coop
             Debug.Log($"[Coop] over: {reason}");
             lastSeat = Me;
             Line = null;
+            KeepRunning(false);
             Outbox.Clear();
             Over?.Invoke(reason);
             Changed?.Invoke();
@@ -141,7 +156,7 @@ namespace Dustline.Coop
         }
 
         // Maps are opened for co-op one by one: what an event of a map does has to happen for everybody.
-        public static bool CanPlay(RaidMap map) => map.Id == "valeria";
+        public static bool CanPlay(RaidMap map) => map.Id == FirstMap;
 
         static void Go(CoopStart start)
         {
@@ -149,6 +164,12 @@ namespace Dustline.Coop
             if (map == null || !CanPlay(map))
             {
                 Leave();
+                return;
+            }
+            if (GameSession.Current?.Equipment.Weapon == null)
+            {
+                Leave();
+                Over?.Invoke(NoWeapon);
                 return;
             }
             Raid = start;

@@ -109,7 +109,7 @@ namespace Dustline.Online
         // What the game asks by itself. The server takes 240 calls a minute and refuses everything after that, so these may only
         // use a part of them: whatever goes wrong here, a tap of the player always gets through.
         public const int AsksPerMinute = 60;
-        static readonly HashSet<string> Asks = new HashSet<string> { Rpc.ClanGet, Rpc.FriendsList, Rpc.ChatList, Rpc.MailList, Rpc.Presence };
+        static readonly HashSet<string> Asks = new HashSet<string> { Rpc.ClanGet, Rpc.FriendsList, Rpc.ChatList, Rpc.MailList, Rpc.Presence, Rpc.CoopList };
         readonly Queue<float> asked = new Queue<float>();
 
         bool Allowed(string rpc)
@@ -167,6 +167,8 @@ namespace Dustline.Online
                 Fail(answer.Code);
             return answer;
         }
+
+        public Task<string> SocketAddress() => backend.SocketAddress();
 
         public bool Has(string feature) => Hello.features != null && Hello.features.Contains(feature);
 

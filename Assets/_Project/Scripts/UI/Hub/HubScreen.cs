@@ -48,8 +48,8 @@ namespace Dustline.UI
         VisualElement safeArea;
         VirtualJoystick joystick;
         HudButton rollButton;
-        Button friendsButton, clanButton, chatButton;
-        VisualElement friendsDot, clanDot, chatDot;
+        Button friendsButton, clanButton, chatButton, coopButton;
+        VisualElement friendsDot, clanDot, chatDot, coopDot;
         AskCard askCard;
         float nextSocial;
         Button interactButton;
@@ -168,7 +168,7 @@ namespace Dustline.UI
             report.Closed += OnModalChanged;
             ctx.ReportBug = () => ReportBug(modal);
 
-            askCard = new AskCard(root, ShowToast);
+            askCard = new AskCard(root, ShowToast) { OpenGroup = () => OpenWindow(new CoopWindow()) };
             // messages stay above the pop-up
             toasts.BringToFront();
             RefreshSocial();
@@ -384,6 +384,7 @@ namespace Dustline.UI
             (friendsButton, friendsDot) = SocialButton(people, "ui_friends", "Friends", () => OpenWindow(new FriendsWindow()));
             (clanButton, clanDot) = SocialButton(people, "ui_clan", "Clan", () => OpenWindow(new ClanWindow()));
             (chatButton, chatDot) = SocialButton(people, "ui_chat", "Chat", OpenChat);
+            (coopButton, coopDot) = SocialButton(people, "ui_flag", "Co-op", () => OpenWindow(new CoopWindow()));
             hud.Add(people);
 
             // below them the one next goal, tap to open the window that leads there (MVP check P1-2)
@@ -538,6 +539,9 @@ namespace Dustline.UI
             bool there = FriendsWindow.Available && state.TutorialDone;
             friendsButton.style.display = clanButton.style.display = there ? DisplayStyle.Flex : DisplayStyle.None;
             chatButton.style.display = there && Online.OnlineService.ChatOn ? DisplayStyle.Flex : DisplayStyle.None;
+            coopButton.style.display = there && CoopWindow.Available ? DisplayStyle.Flex : DisplayStyle.None;
+            // how many are in the group, or want the player in theirs
+            SetDot(coopDot, Coop.CoopSession.InGroup ? Coop.CoopSession.Roster?.players.Count ?? 0 : Online.OnlineService.Current?.Coop.Invites.Count ?? 0);
             SetDot(friendsDot, FriendsWindow.Asking);
             SetDot(clanDot, ClanWindow.Asking);
             SetDot(chatDot, ClanWindow.Unread);

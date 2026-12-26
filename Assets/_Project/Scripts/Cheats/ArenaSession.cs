@@ -104,6 +104,7 @@ namespace Dustline.Cheats
         // Starts (or restarts) the arena on the chosen map.
         public static void Start(ArenaConfig config)
         {
+            Coop.CoopSession.Leave();
             RaidMap map = RaidMaps.Get(config != null ? config.MapId : null);
             if (!map.Available)
                 map = RaidMaps.All[0];

@@ -11,6 +11,9 @@ namespace Dustline.Online
 
         // The same opId twice has the effect of once: the server answers with the stored result.
         Task<RpcResult<TOut>> Call<TIn, TOut>(string rpc, TIn data, string opId) where TOut : class;
+
+        // Where the socket for a co-op raid is, with a fresh token in it: never write it to a log. Null when there is none now.
+        Task<string> SocketAddress();
     }
 
     // What came back. Fails with a code, the text for the player is made in the game (OnlineText).
@@ -45,6 +48,10 @@ namespace Dustline.Online
         public const string Rules = "RULES", Muted = "MUTED", Slow = "SLOW", Repeat = "REPEAT", Link = "LINK", Words = "WORDS", ChatOff = "CHAT_OFF";
         // enough bug reports for today
         public const string Limit = "LIMIT";
+        // co-op: another version of the game, already in the raid, the host went
+        public const string Version = "VERSION", Started = "STARTED", HostLeft = "HOST_LEFT";
+        // the game itself: the last tap is still on its way
+        public const string OneMoment = "ONE_MOMENT";
         // the game itself: not enough coins
         public const string NoCoins = "NO_COINS";
     }

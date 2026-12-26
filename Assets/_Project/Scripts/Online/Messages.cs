@@ -20,6 +20,7 @@ namespace Dustline.Online
         public const string ClanJoin = "clan_join", ClanCancel = "clan_cancel", ClanAnswer = "clan_answer", ClanInvite = "clan_invite", ClanRole = "clan_role";
         public const string ClanKick = "clan_kick", ClanLeave = "clan_leave", ClanDissolve = "clan_dissolve", ClanClaim = "clan_claim";
         public const string ChatList = "chat_list", ChatSend = "chat_send", ChatRules = "chat_rules", Report = "report", BugReport = "bug_report";
+        public const string CoopCreate = "coop_create", CoopInvite = "coop_invite", CoopList = "coop_list", CoopDecline = "coop_decline";
         public const string AccountDelete = "account_delete", AccountKeep = "account_keep";
     }
 

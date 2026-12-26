@@ -38,6 +38,7 @@ namespace Dustline.Online
             if (!Enter(answer.Data, Resources.Load<ItemCatalog>("ItemCatalog"), Resources.Load<PlaceableCatalog>("PlaceableCatalog"),
                     Resources.Load<CosmeticCatalog>("CosmeticCatalog")))
                 return Codes.BadInput;
+            Coop.CoopSession.Leave();
             UI.LoadingScreen.Load(Core.SceneNames.Base);
             return null;
         }

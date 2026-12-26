@@ -20,3 +20,16 @@
 .coop-tag-track { width: 110px; height: 9px; background-color: rgba(11, 10, 8, 0.7); border-radius: 4px; overflow: hidden; }
 .coop-tag-life { height: 100%; background-color: rgb(126, 214, 120); }
 .coop-tag.down .coop-tag-name { color: rgb(255, 122, 96); }
+
+/* the group in the camp */
+.coop-seats { flex-direction: row; height: 150px; flex-shrink: 0; margin-bottom: 12px; }
+.coop-seat { flex-direction: row; align-items: center; flex-grow: 1; flex-basis: 0; min-width: 0; margin: 0 6px; padding: 0 20px; border-radius: 18px; border-width: 3px; border-color: rgba(255, 204, 90, 0.45); background-color: rgba(196, 146, 96, 0.16); }
+.coop-seat.free { justify-content: center; border-color: rgba(240, 206, 160, 0.1); background-color: rgba(196, 146, 96, 0.05); }
+.coop-seat .level-badge { flex-shrink: 0; }
+.coop-seat-text { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 16px; overflow: hidden; }
+.coop-seat-name { font-size: 36px; color: rgb(255, 255, 255); margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coop-seat-sub { font-size: 28px; color: rgb(208, 198, 181); margin: 2px 0 0 0; padding: 0; white-space: nowrap; }
+.coop-foot { flex-direction: row; align-items: center; height: 104px; flex-shrink: 0; margin-top: 8px; }
+.coop-foot .segments { flex-shrink: 0; margin: 0; }
+.coop-foot .segment { width: 140px; height: 80px; font-size: 34px; margin: 0 6px 0 0; padding: 0 0 6px 0; -unity-text-align: middle-center; }
+.coop-where { font-size: 30px; color: rgb(208, 198, 181); margin: 0 0 0 14px; padding: 0; flex-shrink: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

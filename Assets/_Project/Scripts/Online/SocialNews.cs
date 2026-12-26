@@ -9,7 +9,9 @@ namespace Dustline.Online
         // a clan wants the player
         ClanInvite,
         // somebody wants into the clan the player runs
-        ClanRequest
+        ClanRequest,
+        // somebody wants to go on a raid together
+        Coop
     }
 
     // Somebody waits for a yes or no of the player.
@@ -36,17 +38,24 @@ namespace Dustline.Online
         readonly Friends friends;
         readonly Clans clans;
         readonly Chat chat;
+        readonly CoopLobby coop;
         // put off by the player; they wait in the window with a red dot and come again after a restart
         readonly HashSet<string> later = new HashSet<string>();
         readonly Queue<string> words = new Queue<string>();
         readonly HashSet<string> hoped = new HashSet<string>(), askedClans = new HashSet<string>();
         long told;
 
-        public SocialNews(Friends friends, Clans clans, Chat chat)
+        public SocialNews(Friends friends, Clans clans, Chat chat, CoopLobby coop = null)
         {
             this.friends = friends;
             this.clans = clans;
             this.chat = chat;
+            this.coop = coop;
+            if (coop != null)
+            {
+                coop.Changed += Tidy;
+                coop.Said += words.Enqueue;
+            }
             friends.Changed += OnFriends;
             clans.Changed += OnClans;
         }
@@ -64,6 +73,10 @@ namespace Dustline.Online
 
         IEnumerable<Ask> All()
         {
+            // first, these do not wait long
+            if (coop != null && !Dustline.Coop.CoopSession.InGroup)
+                foreach (CoopInvite i in coop.Invites)
+                    yield return new Ask { Kind = AskKind.Coop, Id = i.id, Name = OnlineText.Name(i.host), Sub = OnlineText.Place(i.map) + $"  ·  {i.players} / {CoopLobby.Seats} players", Level = i.host.level };
             foreach (Friend f in friends.List.incoming)
                 yield return new Ask { Kind = AskKind.Friend, Id = f.userId, Name = OnlineText.Name(f), Sub = f.code, Level = f.level };
             foreach (ClanInvite i in clans.State.invites)

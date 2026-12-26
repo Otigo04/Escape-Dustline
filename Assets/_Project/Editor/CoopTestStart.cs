@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Dustline.Coop;
 using Dustline.Loot;
+using Dustline.Online;
 using Dustline.Raid;
 using Dustline.Save;
 using Dustline.BaseBuilding;
@@ -15,6 +16,8 @@ namespace Dustline.EditorTools
     static class CoopTestStart
     {
         // "port,players": the raid starts when so many are there; "port,players,guest": a copy is the host
+        // "server;device file of the host;device file of the guest;player code of the guest": over the real server, with an invitation.
+        // Only for accounts made for testing. Nothing of a save goes up.
         public const string Switch = "Dustline.CoopTest";
         // the copies of the editor live in here
         static bool Copy => Application.dataPath.Replace('\\', '/').Contains("/Library/VP/");
@@ -40,7 +43,6 @@ namespace Dustline.EditorTools
             string set = EditorPrefs.GetString(Switch, "");
             if (set.Length == 0)
                 return;
-            string[] parts = set.Split(',');
             Application.runInBackground = true;
             KeepQuiet();
 
@@ -49,7 +51,42 @@ namespace Dustline.EditorTools
             state.FinishTutorial();
             state.Profile.Rename(Copy ? "Guest" : "Host");
             GameSession.Use(state);
+            if (set.StartsWith("server;"))
+            {
+                string[] files = set.Split(';');
+                _ = Meet(System.IO.File.ReadAllText(files[Copy ? 2 : 1]).Trim(), Copy ? null : files[3]);
+                return;
+            }
+            string[] parts = set.Split(',');
             _ = Play(int.Parse(parts[0]), int.Parse(parts[1]), Copy == (parts.Length > 2 && parts[2] == "guest"));
+        }
+
+        // guest: whom the host asks, null for the guest
+        static async Task Meet(string device, string guest)
+        {
+            var config = Resources.Load<ServerConfig>("ServerConfig");
+            var session = new OnlineSession(new HttpBackend(config.host, config.port, config.serverKey, Application.version), device, Application.version, "test");
+            await session.Connect();
+            var lobby = new CoopLobby(session, id => new NakamaLine(session.SocketAddress, id, Application.version),
+                () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Application.version);
+            lobby.Said += words => Debug.Log("[Coop] test said: " + words);
+            Debug.Log($"[Coop] test {session.State} as {session.Hello?.playerCode}");
+            if (guest == null)
+            {
+                while (Application.isPlaying && !CoopSession.InGroup)
+                {
+                    await lobby.Load();
+                    if (lobby.Invites.Count > 0)
+                        Debug.Log($"[Coop] test join: {await lobby.Join(lobby.Invites[0].id) ?? "ok"}");
+                    await Task.Delay(3000);
+                }
+                return;
+            }
+            var friends = new Friends(session);
+            await friends.Load();
+            Friend other = friends.List.friends.Find(f => f.code == guest);
+            Debug.Log($"[Coop] test invite: {(other == null ? "no friend" : await lobby.Invite(other.userId) ?? "ok")}");
+            await StartWith(2);
         }
 
         static async Task Play(int port, int players, bool host)
@@ -58,8 +95,12 @@ namespace Dustline.EditorTools
             await Task.Delay(host ? 1000 : 4000);
             string name = (host ? "host" : "guest") + System.Diagnostics.Process.GetCurrentProcess().Id;
             CoopSession.Enter(new NakamaLine(() => Task.FromResult($"ws://127.0.0.1:{port}/ws?token={name}"), "local", "test"));
-            if (!host)
-                return;
+            if (host)
+                await StartWith(players);
+        }
+
+        static async Task StartWith(int players)
+        {
             while (Application.isPlaying && CoopSession.InGroup && !CoopSession.InRaid)
             {
                 await Task.Delay(300);

@@ -21,6 +21,9 @@ namespace Dustline.UI
         bool busy;
         float nextAt;
 
+        // the player is in a group for a raid now
+        public Action OpenGroup;
+
         public bool IsOpen => shown != null;
 
         // The camp screen shows the card now; the line of the studio makes room.
@@ -76,7 +79,7 @@ namespace Dustline.UI
 
             VisualElement panel = ReportPopup.Panel();
             panel.AddToClassList("ask-card");
-            panel.Add(UiKit.Text(ask.Kind == AskKind.Friend ? "Friend request" : ask.Kind == AskKind.ClanInvite ? "Clan invitation" : "Wants to join your clan", "ask-title"));
+            panel.Add(UiKit.Text(ask.Kind == AskKind.Friend ? "Friend request" : ask.Kind == AskKind.ClanInvite ? "Clan invitation" : ask.Kind == AskKind.Coop ? "Raid together?" : "Wants to join your clan", "ask-title"));
 
             var who = UiKit.Div("ask-who");
             if (ask.Kind == AskKind.ClanInvite)
@@ -106,7 +109,7 @@ namespace Dustline.UI
             }
             Knob("ask-later", "Later", () => service.News.Later(ask));
             Knob("ask-no", "Decline", () => _ = Answer(service, ask, false));
-            Knob("ask-yes", ask.Kind == AskKind.ClanInvite ? "Join" : "Accept", () => _ = Answer(service, ask, true), "btn-primary");
+            Knob("ask-yes", ask.Kind == AskKind.ClanInvite || ask.Kind == AskKind.Coop ? "Join" : "Accept", () => _ = Answer(service, ask, true), "btn-primary");
             buttons.pickingMode = PickingMode.Ignore;
             buttons.SetEnabled(false);
             buttons.schedule.Execute(() => buttons.SetEnabled(!busy)).StartingIn(GuardMs);
@@ -122,12 +125,16 @@ namespace Dustline.UI
                 return;
             busy = true;
             holder.Q(className: "ask-buttons")?.SetEnabled(false);
+            bool armed = Save.GameSession.Current.Equipment.Weapon != null;
             string wrong;
             try
             {
                 switch (ask.Kind)
                 {
                     case AskKind.Friend: wrong = await service.Friends.Answer(ask.Id, yes); break;
+                    case AskKind.Coop:
+                        wrong = !yes ? await service.Coop.Decline(ask.Id) : armed ? await service.Coop.Join(ask.Id) : Dustline.Coop.CoopSession.NoWeapon;
+                        break;
                     case AskKind.ClanInvite: wrong = await (yes ? service.Clans.Join(ask.Id) : service.Clans.Cancel(ask.Id)); break;
                     default: wrong = await service.Clans.Answer(ask.Id, yes); break;
                 }
@@ -139,10 +146,12 @@ namespace Dustline.UI
             }
             if (wrong != null)
             {
-                toast(ask.Kind == AskKind.Friend ? OnlineText.OfFriend(wrong) : OnlineText.OfClan(wrong));
+                toast(ask.Kind == AskKind.Coop ? OnlineText.OfCoop(wrong) : ask.Kind == AskKind.Friend ? OnlineText.OfFriend(wrong) : OnlineText.OfClan(wrong));
                 // it waits in the window, the pop-up does not ask in circles
                 service.News.Later(ask);
             }
+            else if (yes && ask.Kind == AskKind.Coop)
+                OpenGroup?.Invoke();
             else if (yes)
                 toast(ask.Kind == AskKind.Friend ? $"{ask.Name} is your friend now" : ask.Kind == AskKind.ClanInvite ? $"Welcome to {ask.Name}" : $"{ask.Name} is in your clan now");
         }

@@ -90,6 +90,8 @@ namespace Dustline.Raid
         {
             if (!Allowed(state, map))
                 return false;
+            // alone: the group does not come along
+            Coop.CoopSession.Leave();
             RaidTimeChoice.Current = time;
             // more heat than the map has open does not count
             Contract.Take(contract != null && Contract.HeatOf(contract) <= state.Contracts.Open(map.Id) ? contract : null);

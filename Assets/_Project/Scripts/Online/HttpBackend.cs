@@ -30,6 +30,9 @@ namespace Dustline.Online
         readonly string root, basic, version;
         readonly Func<Call, Task<Answer>> send;
         string deviceId, token;
+        // a token holds for an hour, a co-op raid may need one again at its end
+        const double FreshMinutes = 30;
+        DateTime signedAt;
 
         // send: tests put their own line in
         public HttpBackend(string host, int port, string serverKey, string version, Func<Call, Task<Answer>> send = null)
@@ -102,6 +105,7 @@ namespace Dustline.Online
             if (string.IsNullOrEmpty(user))
                 return RpcResult<AccountInfo>.Bad(Codes.NoConnection);
             token = session.token;
+            signedAt = DateTime.UtcNow;
             return RpcResult<AccountInfo>.Good(new AccountInfo { userId = user, created = session.created }, 0);
         }
 
@@ -136,6 +140,14 @@ namespace Dustline.Online
             if (reply == null || !reply.ok && string.IsNullOrEmpty(reply.code))
                 return RpcResult<TOut>.Bad(Codes.NoConnection);
             return reply.ok ? RpcResult<TOut>.Good(reply.data, reply.serverTime) : RpcResult<TOut>.Bad(reply.code, reply.serverTime);
+        }
+
+        public async Task<string> SocketAddress()
+        {
+            if (token == null || (DateTime.UtcNow - signedAt).TotalMinutes > FreshMinutes)
+                if (deviceId == null || !(await SignIn(deviceId)).Ok)
+                    return null;
+            return $"wss{root.Substring("https".Length)}/ws?format=json&status=false&token={token}";
         }
 
         // Only without a server the line counts as lost: no answer, a sign-in that does not hold, a server that starts again
