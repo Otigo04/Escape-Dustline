@@ -61,6 +61,16 @@ namespace Dustline.Raid
                     {
                         Centre = new Vector3(b.Footprint.center.x, 0f, b.Footprint.center.y), Size = b.Footprint.size, Floors = b.Storeys, Root = b.transform
                     });
+            return InOrder(list);
+        }
+
+        // Unity finds them in any order, and dice are thrown over this list: in a co-op raid every device has to have the same.
+        public static List<House> InOrder(List<House> list)
+        {
+            static int Step(float value) => Mathf.FloorToInt((value + 0.00317f) * 100f);
+            list.Sort((a, b) => Step(a.Centre.x) != Step(b.Centre.x) ? Step(a.Centre.x).CompareTo(Step(b.Centre.x))
+                : Step(a.Centre.z) != Step(b.Centre.z) ? Step(a.Centre.z).CompareTo(Step(b.Centre.z))
+                : string.CompareOrdinal(a.Root != null ? a.Root.name : "", b.Root != null ? b.Root.name : ""));
             return list;
         }
 

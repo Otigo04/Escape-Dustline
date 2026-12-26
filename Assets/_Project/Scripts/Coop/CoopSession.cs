@@ -23,6 +23,7 @@ namespace Dustline.Coop
     {
         public static ICoopLine Line { get; private set; }
         public static CoopOutbox Outbox { get; private set; } = new CoopOutbox();
+        static readonly CoopInbox inbox = new CoopInbox();
         // the raid everybody plays together, null alone and in the camp
         public static CoopStart Raid { get; private set; }
 
@@ -32,6 +33,8 @@ namespace Dustline.Coop
         public static int Me => Roster != null ? Roster.you : lastSeat;
         public static bool IsHost => Me == 0;
         public static bool InRaid => Raid != null;
+        // in a group, but nobody has come yet: still free to go with somebody else
+        public static bool Alone => InGroup && Raid == null && Roster != null && IsHost && Roster.players.Count <= 1;
 
         // the seats changed, the group came or went
         public static event Action Changed;
@@ -49,6 +52,7 @@ namespace Dustline.Coop
             Line?.Leave();
             Line = null;
             Outbox = new CoopOutbox();
+            inbox.Clear();
             Raid = null;
             lastSeat = 0;
             Changed = null;
@@ -61,9 +65,10 @@ namespace Dustline.Coop
         // a reason of Over: this player has nothing to fight with
         public const string NoWeapon = "NO_WEAPON";
 
-        // A game in the background would stand still, and the others with it.
+        // A game in the background would stand still, and the others with it. A phone must not fall asleep while it waits.
         static void KeepRunning(bool on)
         {
+            Screen.sleepTimeout = on ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
             if (!Application.isEditor)
                 Application.runInBackground = on;
         }
@@ -78,7 +83,8 @@ namespace Dustline.Coop
             Line = line;
             KeepRunning(true);
             Outbox.Clear();
-            line.RosterChanged += _ => Changed?.Invoke();
+            inbox.Clear();
+            line.RosterChanged += OnRoster;
             line.Received += OnReceived;
             line.Ended += OnEnded;
             CoopPump.Wake();
@@ -94,6 +100,7 @@ namespace Dustline.Coop
             Line = null;
             KeepRunning(false);
             Outbox.Clear();
+            old.RosterChanged -= OnRoster;
             old.Received -= OnReceived;
             old.Ended -= OnEnded;
             old.Leave();
@@ -105,19 +112,50 @@ namespace Dustline.Coop
             if (Line == null)
                 return;
             Line.Tick(now);
-            if (Line != null)
-                Outbox.Flush(Line, now);
+            if (Line == null)
+                return;
+            clock = now;
+            inbox.Tick(Outbox, now);
+            Outbox.Flush(Line, now);
         }
+
+        static float clock;
+
+        static void OnRoster(CoopRoster seats)
+        {
+            // the word that the raid has begun got lost with the line: the server would still let people in
+            if (Raid != null && IsHost && !seats.started && Line != null && Line.Up)
+                SayBegin();
+            Changed?.Invoke();
+        }
+
+        static void SayBegin() => Line.Send(CoopOp.Begin, CoopOp.Others, Array.Empty<byte>(), 0);
 
         static void OnReceived(int from, int op, byte[] data)
         {
             if (op != CoopOp.Bundle || from == Me)
                 return;
+            foreach (byte[] bundle in inbox.Take(from, data))
+            {
+                Hear(from, bundle);
+                // one of them may have been the end of the group
+                if (Line == null)
+                    return;
+            }
+        }
+
+        static void Hear(int from, byte[] data)
+        {
             try
             {
                 CoopOutbox.Read(data, (kind, reader) =>
                 {
-                    if (kind == CoopKind.Start)
+                    if (kind == CoopKind.Ack)
+                    {
+                        bool forAll = reader.Bool();
+                        Outbox.Arrived(from, forAll, reader.Int(), reader.Bool(), clock);
+                    }
+                    else if (kind == CoopKind.Start)
                     {
                         if (from == 0 && Raid == null)
                             Go(JsonUtility.FromJson<CoopStart>(reader.Text()));
@@ -146,10 +184,10 @@ namespace Dustline.Coop
         // The host has everybody together. False: this player is not the host, or the map is not ready for co-op.
         public static bool Begin(RaidMap map, RaidTime time, GameState state)
         {
-            if (!InGroup || !IsHost || Raid != null || map == null || !CanPlay(map))
+            if (!InGroup || !Line.Up || !IsHost || Raid != null || map == null || !CanPlay(map))
                 return false;
             var start = new CoopStart { map = map.Id, seed = Guid.NewGuid().GetHashCode() | 1, night = time == RaidTime.Night, level = state.Profile.Level };
-            Line.Send(CoopOp.Begin, CoopOp.Others, Array.Empty<byte>(), 0);
+            SayBegin();
             Outbox.Add(CoopOp.Others, CoopKind.Start, writer.Clear().Text(JsonUtility.ToJson(start)));
             Go(start);
             return true;

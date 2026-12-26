@@ -19,6 +19,8 @@ namespace Dustline.EditorTools
         // "server;device file of the host;device file of the guest;player code of the guest": over the real server, with an invitation.
         // Only for accounts made for testing. Nothing of a save goes up.
         public const string Switch = "Dustline.CoopTest";
+        // level of the players; strongholds, camps and people at home come with it
+        public const string LevelSwitch = "Dustline.CoopTestLevel";
         // the copies of the editor live in here
         static bool Copy => Application.dataPath.Replace('\\', '/').Contains("/Library/VP/");
 
@@ -50,6 +52,8 @@ namespace Dustline.EditorTools
             GameState state = GameState.CreateNew(Resources.Load<PlaceableCatalog>("PlaceableCatalog"), items, Resources.Load<Profile.CosmeticCatalog>("CosmeticCatalog"));
             state.FinishTutorial();
             state.Profile.Rename(Copy ? "Guest" : "Host");
+            for (int level = EditorPrefs.GetInt(LevelSwitch, 1); state.Profile.Level < level;)
+                state.Profile.AddXp(100);
             GameSession.Use(state);
             if (set.StartsWith("server;"))
             {

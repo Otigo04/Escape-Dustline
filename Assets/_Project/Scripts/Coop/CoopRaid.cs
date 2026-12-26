@@ -122,12 +122,9 @@ namespace Dustline.Coop
         void Send(int to, CoopKind kind, CoopWriter message = null)
         {
             // what has happened waits for the line, where somebody stands does not
-            if (CoopSession.InGroup && (CoopSession.Line.Up || !Fleeting(kind)))
+            if (CoopSession.InGroup && (CoopSession.Line.Up || !CoopOutbox.Fleeting(kind)))
                 CoopSession.Outbox.Add(to, kind, message);
         }
-
-        static bool Fleeting(CoopKind kind) => kind == CoopKind.Player || kind == CoopKind.Shot || kind == CoopKind.EnemyMove ||
-            kind == CoopKind.EnemyLife || kind == CoopKind.EnemyShot || kind == CoopKind.Clock || kind == CoopKind.Ready;
 
         void All(CoopKind kind, CoopWriter message = null) => Send(CoopOp.Others, kind, message);
 
@@ -154,6 +151,7 @@ namespace Dustline.Coop
             {
                 nextClock = Time.time + ClockEvery;
                 All(CoopKind.Clock, w.Clear().Float(RaidEscalation.Elapsed));
+                TellAllEnemies();
             }
         }
 

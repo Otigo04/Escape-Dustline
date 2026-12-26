@@ -130,6 +130,16 @@ namespace Dustline.Coop
             Send(to, CoopKind.EnemiesDone);
         }
 
+        // Once in a while also those who stand still: their last step may have been lost.
+        void TellAllEnemies()
+        {
+            foreach (Tracked t in enemies.Values)
+            {
+                t.Flags = -1;
+                t.Life = -1f;
+            }
+        }
+
         void TellEnemies()
         {
             moved.Clear();
