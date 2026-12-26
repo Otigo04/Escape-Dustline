@@ -5,6 +5,28 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Alpha 0.7.2 (Build 16) – 26.12.2026 (iPhone)
+
+- **Mitspieler laufen flüssig.** Vorher sprangen sie bei jeder kleinen Schwankung im Netz, manchmal sogar rückwärts. Jetzt reist die Uhrzeit mit jedem Schritt mit, und das Spiel gleicht Schwankungen aus. Gilt auch für die Gegner beim Gast.
+- **Jeder Tipp macht Plopp.** Knöpfe, Karten und Gegenstände klingen rund und weich, Schließen etwas tiefer.
+- **Gute Funde hört man.** Ab Blau klingt beim Durchsuchen eine leise Glocke: eine für Blau, zwei für Lila, drei für Gold.
+
+---
+
+## Alpha 0.7.2 (Build 15) – 26.12.2026 (iPhone)
+
+**Thema: Endlich zusammen in den Raid**
+
+- **Koop für bis zu drei Spieler**, zuerst auf Valeria Village. Knopf „Co-op“ links oben im Camp, Freunde oder Clan-Mitglieder einladen, der Host startet bei Tag oder Nacht.
+- **Am Boden ist nicht vorbei.** Wer umfällt, hat 30 Sekunden. Ein Freund stellt sich daneben und hilft in 4 Sekunden wieder auf.
+- **Jeder bringt seine eigene Beute heim.** Geht der Host nach Hause, endet der Raid für alle, und man behält, was man mitgebracht hat.
+- **Gleiche Welt für alle.** Beim Mitspieler standen Gegner erst in anderen Häusern als beim Host.
+- **Ein kurzer Netzaussetzer kostet nichts mehr.** Treffer und Beute kommen nach.
+- **Einladungen gehen nicht mehr unter**, auch wenn sich zwei Freunde gleichzeitig einladen.
+- **Erster iPhone-Build mit Konto, Freunden, Clan und Chat** über den Server.
+
+---
+
 ## Alpha 0.7.2 – 26.12.2026 (Windows)
 
 - **„Too much at once“ behoben.** Das offene Clan-Fenster fragte den Server rund 30-mal pro Sekunde. Nach ein paar Sekunden lehnte er dann alles ab, auch neue Freunde. Das Spiel fragt jetzt seltener von allein und nie so viel, dass für einen Klick kein Platz bleibt.

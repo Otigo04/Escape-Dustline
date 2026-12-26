@@ -26,6 +26,17 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - Voller Testlauf: 3671 Tests, 4 rot. Drei davon sind die bekannten (siehe Punkt 4 im Abschnitt darunter). Der vierte (`ContractTests.HealthHook_IsSetAfterTheReset`) hing daran, ob im Editor zuletzt ein Nacht-Raid gespielt wurde, ist unabhängig gemacht und einzeln grün. Player-Code übersetzt für macOS, iOS und Android.
 - **Nicht geprüft:** drei echte Spieler, echte Handys, lange Namen im Fenster.
 
+### Nach Orhans erstem Koop-Test (iPhone als Host, Editor als Gast)
+
+- **Mitspieler ruckelte, behoben.** Position und Gegnerbewegung tragen jetzt die Uhrzeit des Senders (`CoopTiming.Stamp`, am Ende der Nachricht). `CoopTiming` führt je Platz eine Uhr und hält nur so viel zurück, wie die Leitung schwankt (45 bis 350 ms). `CoopPath` blendet Korrekturen weich ein. Die eigene Position geht direkt vor dem Senden raus (`CoopSession.Sending`), 20-mal statt 12-mal je Sekunde.
+- **Gemessen über den Dev-Server**, Mitspieler läuft mit 5 m/s: Schwankung des sichtbaren Tempos vorher 4,39 m/s mit Sprüngen bis 80 m/s, danach 0,16 m/s und höchstens 5,9 m/s. Gegenrichtung 0,36 m/s. Gegner beim Gast so gleichmäßig wie beim Host, ein gekappter Anschluss ist nicht zu sehen. Mit Handynetz nicht gemessen.
+- Ein Spiel mit Build 15 versteht die neuen Nachrichten weiter (nicht ausprobiert), flüssig ist es nur mit Build 16 auf beiden Seiten.
+- **Töne:** `ui_tap` neu (runder Plopp). Karten und Zeilen, die kein Knopf sind, melden sich mit `UiSounds.Taps`. `Sfx.Found` spielt beim Durchsuchen ab Blau `loot_rare`, `loot_epic`, `loot_legendary`. Nach neuen Tondateien prüfen, ob sie in `SoundLibrary.asset` stehen, sonst Dustline > Audio > Rebuild Sound Library. Rohtöne für den PC: Kenney „Interface Sounds“ in einen Ordner `kenney_interfaceSounds` legen.
+- **Admin-Portal am Mac:** `~/Dustline/portal-oeffnen.command`, braucht das SSH-Ziel `dustline` in `~/.ssh/config`. Das gibt es bisher nur am PC.
+
+- **Tests:** voller Lauf 3679, 6 rot: die drei bekannten und drei Koop-Tests, die an einem im Editor abgebrochenen Raid hingen. Die drei räumen jetzt selbst auf, alle 28 Koop-Tests sind danach grün.
+- iOS-Build am Mac: Unity nach `Builds/iOS-Alpha` (Kennung `com.otigo.dustline.alpha`, nur für den Build gesetzt), dann `xcodebuild`, dann `xcrun devicectl device install app`. Den Unity-Teil direkt aufrufen, nicht über `delayCall`: im Hintergrund tickt der Editor nicht.
+
 ### Offen
 
 1. **Server-Session (Branch `online-server`, auf dev erst nach Orhans Ja):** kurze Spitzen über 60 Nachrichten je Sekunde nicht still verwerfen; Host am Handy im Hintergrund länger als 15 s halten; wer das Spiel neu startet, kommt zurück in den laufenden Raid; dem Host sagen, dass jemand abgelehnt hat.
