@@ -59,8 +59,11 @@ namespace Dustline.UI
             left.Add(card);
             hud.Add(left);
 
-            var back = UiKit.Btn("Back to my camp", Leave, "btn-primary", "visit-back");
+            back = UiKit.Btn(Home, Leave, "btn-primary", "visit-back");
             back.name = "visit-back";
+            // names are written by others
+            back.enableRichText = false;
+            back.schedule.Execute(TellInvitation).Every(1000);
             hud.Add(back);
 
             HudFit.Keep(safe, root);
@@ -69,9 +72,21 @@ namespace Dustline.UI
                 RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(at.x, Screen.height - at.y)));
         }
 
+        Button back;
+        const string Home = "Back to my camp";
+
+        // The pop-up with the invitation waits at home.
+        void TellInvitation()
+        {
+            CoopLobby coop = OnlineService.Current?.Coop;
+            string words = coop != null && coop.Invites.Count > 0 ? "Home: " + OnlineText.Name(coop.Invites[0].host) + " wants to raid" : Home;
+            if (back.text != words)
+                back.text = words;
+        }
+
         void Leave()
         {
-            root.Q<Button>("visit-back").SetEnabled(false);
+            back.SetEnabled(false);
             VisitSession.Leave();
         }
 

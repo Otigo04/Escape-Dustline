@@ -126,7 +126,8 @@ namespace Dustline.Online
                     _ = Friends.Load();
                     _ = Clans.Load();
                 }
-                if (InCamp && time >= nextCoop && !Dustline.Coop.CoopSession.InGroup && (Friends.List.friends.Count > 0 || Clans.InClan))
+                // also on a visit: the button home says who waits
+                if (SceneManager.GetActiveScene().name == Core.SceneNames.Base && time >= nextCoop && CoopLobby.Free && (Friends.List.friends.Count > 0 || Clans.InClan))
                 {
                     nextCoop = time + CoopEvery;
                     _ = AskCoop();

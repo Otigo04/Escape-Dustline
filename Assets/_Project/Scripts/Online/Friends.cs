@@ -49,12 +49,26 @@ namespace Dustline.Online
         }
 
         string last;
+        // every tap counts up: a list that was asked for before it is older than what the player sees
+        int taps;
 
         async Task<string> Do<T>(string rpc, T data, bool onlyNews = false)
         {
+            if (!onlyNews)
+                taps++;
+            int before = taps;
             RpcResult<FriendsOut> answer = await session.Send<T, FriendsOut>(rpc, data);
+            if (!onlyNews)
+                taps++;
             if (!answer.Ok)
+            {
+                // somebody else was faster: the list here is an old one
+                if (!onlyNews && (answer.Code == Codes.NotFound || answer.Code == Codes.Already))
+                    _ = Load();
                 return answer.Code;
+            }
+            if (onlyNews && before != taps)
+                return null;
             string print = OnlineText.News(JsonUtility.ToJson(answer.Data));
             bool same = Loaded && print == last;
             last = print;

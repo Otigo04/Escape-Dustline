@@ -74,7 +74,7 @@ namespace Dustline.Online
         IEnumerable<Ask> All()
         {
             // first, these do not wait long
-            if (coop != null && !Dustline.Coop.CoopSession.InGroup)
+            if (coop != null && CoopLobby.Free)
                 foreach (CoopInvite i in coop.Invites)
                     yield return new Ask { Kind = AskKind.Coop, Id = i.id, Name = OnlineText.Name(i.host), Sub = OnlineText.Place(i.map) + $"  ·  {i.players} / {CoopLobby.Seats} players", Level = i.host.level };
             foreach (Friend f in friends.List.incoming)
@@ -138,6 +138,10 @@ namespace Dustline.Online
             var open = new HashSet<string>();
             foreach (Ask ask in All())
                 open.Add(ask.Key);
+            // in a group nobody is asked, but what was put off stays put off
+            if (coop != null)
+                foreach (CoopInvite i in coop.Invites)
+                    open.Add(AskKind.Coop + ":" + i.id);
             later.IntersectWith(open);
         }
     }

@@ -10,6 +10,8 @@ namespace Dustline.Online
     public sealed class CoopLobby
     {
         public const int Seats = 3;
+        // a reason of Join: the invitation was good for two minutes only
+        public const string RanOut = "RAN_OUT";
         // seconds an invitation lasts on the server
         const long InviteLasts = 120;
         // how long the server may take to give a seat
@@ -25,6 +27,11 @@ namespace Dustline.Online
         List<string> known = new List<string>();
         string ended;
         bool busy;
+        // every tap counts up: a list that was asked for before it is older than what the player sees
+        int taps;
+
+        // Can go with whoever asks. An own group nobody has come to is no reason to miss a friend.
+        public static bool Free => !CoopSession.InGroup || CoopSession.Alone;
 
         public List<CoopInvite> Invites { get; private set; } = new List<CoopInvite>();
         public event Action Changed;
@@ -52,10 +59,12 @@ namespace Dustline.Online
         // Who invites this player right now. A code, or null.
         public async Task<string> Load()
         {
+            int before = taps;
             RpcResult<CoopInvitesOut> answer = await session.Send<Nothing, CoopInvitesOut>(Rpc.CoopList, new Nothing());
             if (!answer.Ok)
                 return answer.Code;
-            Keep(answer.Data.invites);
+            if (before == taps)
+                Keep(answer.Data.invites);
             return null;
         }
 
@@ -102,7 +111,10 @@ namespace Dustline.Online
             if (invite.version != version)
                 return Codes.Version;
             string wrong = await Enter(id);
-            if (wrong == null)
+            if (wrong == Codes.NotAllowed)
+                wrong = RanOut;
+            // it does not get better by asking again
+            if (wrong == null || wrong == RanOut || wrong == Codes.Closed || wrong == Codes.Started)
                 Drop(id);
             return wrong;
         });
@@ -125,6 +137,7 @@ namespace Dustline.Online
             if (busy)
                 return Codes.OneMoment;
             busy = true;
+            taps++;
             try
             {
                 return await action();
@@ -132,6 +145,7 @@ namespace Dustline.Online
             finally
             {
                 busy = false;
+                taps++;
             }
         }
 

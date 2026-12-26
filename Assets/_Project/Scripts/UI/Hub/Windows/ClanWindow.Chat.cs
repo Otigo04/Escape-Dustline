@@ -134,11 +134,18 @@ namespace Dustline.UI
                 older = Named("chat-older", UiKit.Btn("Older messages", () =>
                 {
                     older.SetEnabled(false);
-                    _ = Chat.Older();
+                    _ = LoadOlder(older);
                 }, "btn-small", "plain", "chat-older"));
                 list.Add(older);
             }
             Chat.MarkRead();
+        }
+
+        static async Task LoadOlder(Button button)
+        {
+            // the page is only built again when there is something new
+            await Chat.Older();
+            button.SetEnabled(true);
         }
 
         async Task Agree()

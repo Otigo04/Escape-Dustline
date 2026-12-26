@@ -541,7 +541,7 @@ namespace Dustline.UI
             chatButton.style.display = there && Online.OnlineService.ChatOn ? DisplayStyle.Flex : DisplayStyle.None;
             coopButton.style.display = there && CoopWindow.Available ? DisplayStyle.Flex : DisplayStyle.None;
             // how many are in the group, or want the player in theirs
-            SetDot(coopDot, Coop.CoopSession.InGroup ? Coop.CoopSession.Roster?.players.Count ?? 0 : Online.OnlineService.Current?.Coop.Invites.Count ?? 0);
+            SetDot(coopDot, !Online.CoopLobby.Free ? Coop.CoopSession.Roster?.players.Count ?? 0 : Online.OnlineService.Current?.Coop.Invites.Count ?? 0);
             SetDot(friendsDot, FriendsWindow.Asking);
             SetDot(clanDot, ClanWindow.Asking);
             SetDot(chatDot, ClanWindow.Unread);

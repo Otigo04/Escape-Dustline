@@ -12,7 +12,7 @@ namespace Dustline.UI
     // Style in Resources/UI/Coop.uss, the rows of people from Friends.uss.
     public sealed class CoopWindow : HubWindow
     {
-        const long RefreshMs = 5000;
+        const long RefreshMs = 5000, FriendsMs = 8000;
         static RaidTime time = RaidTime.Day;
 
         VisualElement page;
@@ -52,6 +52,8 @@ namespace Dustline.UI
             Fill();
             // who is online changes, and invitations run out
             page.schedule.Execute(OnChanged).Every(RefreshMs);
+            // after a raid the friends come home a little later: "In a raid" must not stand there for long
+            page.schedule.Execute(() => _ = Service?.Friends.Load()).Every(FriendsMs);
         }
 
         public override void OnClose()
@@ -91,7 +93,7 @@ namespace Dustline.UI
             list.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
             DragScroll.Enable(list);
             page.Add(list);
-            if (!group)
+            if (CoopLobby.Free)
                 Invitations(list);
             if (host)
                 People(list);

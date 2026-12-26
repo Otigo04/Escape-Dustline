@@ -161,6 +161,49 @@ namespace Dustline.Tests
             Assert.IsNull(news.Next());
         }
 
+        // Both tap Invite before they see the question of the other.
+        [Test]
+        public void TwoWhoAskEachOther_StillFindTogether()
+        {
+            lobby.Invite(bob.UserId).Wait();
+            // from here on this is the device of Bob, who asks as well and sits in a group of his own
+            CoopSession.Leave();
+            Assert.IsNull(other.Invite(ann.UserId).Result);
+            Assert.IsTrue(CoopSession.Alone);
+            var news = new SocialNews(new Friends(bob), new Clans(bob), new Chat(bob, () => "", _ => { }), other);
+            other.Load().Wait();
+            Assert.AreEqual(AskKind.Coop, news.Next()?.Kind);
+            line.Seat(0, "Bob", "Cat");
+            Assert.IsFalse(CoopLobby.Free);
+            Assert.IsNull(news.Next(), "not once somebody has come");
+        }
+
+        [Test]
+        public void PutOff_StaysPutOff_WhenAGroupComesAndGoes()
+        {
+            lobby.Invite(bob.UserId).Wait();
+            CoopSession.Leave();
+            var news = new SocialNews(new Friends(bob), new Clans(bob), new Chat(bob, () => "", _ => { }), other);
+            other.Load().Wait();
+            news.Later(news.Next());
+            var mine = new SeatLine();
+            CoopSession.Enter(mine);
+            mine.Seat(0, "Bob", "Cat");
+            CoopSession.Leave();
+            Assert.IsNull(news.Next());
+        }
+
+        [Test]
+        public void AnInvitationThatRanOut_IsSaidAsThat_AndGone()
+        {
+            lobby.Invite(bob.UserId).Wait();
+            CoopSession.Leave();
+            other.Load().Wait();
+            refuse = Codes.NotAllowed;
+            Assert.AreEqual(CoopLobby.RanOut, other.Join(other.Invites[0].id).Result);
+            Assert.AreEqual(0, other.Invites.Count);
+        }
+
         sealed class Closing : IDisposable
         {
             public readonly CoopLobby Lobby;

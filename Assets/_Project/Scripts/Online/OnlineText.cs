@@ -147,6 +147,7 @@ namespace Dustline.Online
                 case Codes.Started: return "They are already in the raid";
                 case Codes.Already: return "Already in the group";
                 case Codes.HostLeft: return "The host has closed the group";
+                case CoopLobby.RanOut: return "The invitation has run out. Ask for a new one";
                 case Codes.Closed: case Codes.NotFound: return "This group is gone";
                 case Coop.CoopSession.NoWeapon: return "Take a weapon with you first";
                 default: return Of(code);
@@ -170,6 +171,9 @@ namespace Dustline.Online
                 case Codes.Full: return "A friends list is full, yours or theirs";
                 case Codes.Busy: return "Too much at once. Try again in a moment";
                 case Codes.NameRejected: return "This name does not work, try another";
+                case Codes.OtherDevice: return "You are playing on another device";
+                case Codes.Banned: return "This account is locked";
+                case Codes.Maintenance: return "The server is being worked on. Try again later";
                 default: return "That did not work";
             }
         }
