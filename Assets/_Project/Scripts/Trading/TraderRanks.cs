@@ -83,6 +83,8 @@ namespace Dustline.Trading
 
         // the restock the shelves were last filled at, and what was bought since (TraderRestock)
         public long restock;
+        // the last time the owner of the server filled them (TraderShelves)
+        public long mark;
         public System.Collections.Generic.List<SoldDeal> sold = new System.Collections.Generic.List<SoldDeal>();
 
         public void CountFrom(Profile.PlayerStats stats)

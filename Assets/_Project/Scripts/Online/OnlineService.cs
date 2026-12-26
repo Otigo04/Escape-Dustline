@@ -65,6 +65,7 @@ namespace Dustline.Online
             ready = onReady;
             Session = new OnlineSession(backend, DeviceId.Get(), Application.version, Application.platform.ToString());
             Cloud = new CloudSave(Session, Application.persistentDataPath);
+            Trading.TraderShelves.Open(Application.persistentDataPath, Resources.Load<Loot.ItemCatalog>("ItemCatalog"));
             Friends = new Friends(Session);
             Clans = new Clans(Session);
             Chat = new Chat(Session, () => PlayerPrefs.GetString(ChatSeen, ""), seen => PlayerPrefs.SetString(ChatSeen, seen));
@@ -163,7 +164,7 @@ namespace Dustline.Online
         const float PlaceEvery = 60f, TellPause = 10f;
         // in the camp more often: the answer also tells whether somebody changed the save
         const float CampEvery = 20f;
-        float nextTell, nextFriends, nextMail, placeAgain, nameAgain;
+        float nextTrade, nextTell, nextFriends, nextMail, placeAgain, nameAgain;
         bool telling;
         string toldPlace, notice;
 
@@ -205,6 +206,8 @@ namespace Dustline.Online
                     banners.Take(answer.Data.banner);
                     toldPlace = key;
                     placeAgain = time + (InCamp ? CampEvery : PlaceEvery);
+                    if (answer.Data.tradeRev > 0 && answer.Data.tradeRev != Trading.TraderShelves.Rev && time >= nextTrade)
+                        await FetchTrade();
                     if (!recheck && !comparing && Cloud.Behind(answer.Data.saveRev))
                     {
                         recheck = true;
@@ -216,6 +219,15 @@ namespace Dustline.Online
             {
                 telling = false;
             }
+        }
+
+        // What the traders have on their shelves, whenever the server says it is something new.
+        async Task FetchTrade()
+        {
+            nextTrade = Time.realtimeSinceStartup + TellPause;
+            RpcResult<Trading.TraderShelves.Answer> answer = await Session.Send<Nothing, Trading.TraderShelves.Answer>(Rpc.TradeGet, new Nothing());
+            if (answer.Ok)
+                Trading.TraderShelves.Take(answer.Data);
         }
 
         // Letters of the server. The mailbox keeps each id once and the save tells the server what arrived.

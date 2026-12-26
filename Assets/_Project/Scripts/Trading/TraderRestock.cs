@@ -43,6 +43,7 @@ namespace Dustline.Trading
         // Fills the shelves when a restock has passed since the last visit.
         public static void Refresh(TraderProgress progress)
         {
+            TraderShelves.Refresh(progress);
             long period = Shifted(progress.id) / Seconds;
             if (period > progress.restock)
             {

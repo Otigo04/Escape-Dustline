@@ -34,6 +34,17 @@ namespace Dustline.Trading
             }
         }
 
+        // The same deal in every number, also after the list was read again.
+        public bool Same(TradeOffer other)
+        {
+            if (other == null || other.TraderId != TraderId || other.Key != Key || other.Count != Count || other.Coins != Coins || other.RequiredLevel != RequiredLevel)
+                return false;
+            for (int i = 0; i < Pay.Length; i++)
+                if (Pay[i].count != other.Pay[i].count)
+                    return false;
+            return true;
+        }
+
         public bool IsBarter => Pay != null && Pay.Length > 0;
     }
 

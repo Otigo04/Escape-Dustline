@@ -22,7 +22,7 @@ namespace Dustline.Trading
         public string Id => id;
         public TraderRank[] Ranks => ranks;
 
-        // Everything this trader ever sells, level by level.
+        // Everything this trader ever sells, level by level, as the game was built. What he offers now: Offers.
         public ItemDefinition[] Items
         {
             get
@@ -46,9 +46,12 @@ namespace Dustline.Trading
         // Ammunition is sold by the box.
         public static int BundleOf(ItemDefinition item) => item != null && item.Category == ItemCategory.Ammo ? 20 : 1;
 
-        // Everything this trader offers: his goods for coins, then the barter deals.
+        // Everything this trader offers: what the owner of the server has put there, or his goods for coins, then the barter deals.
         public System.Collections.Generic.List<TradeOffer> Offers()
         {
+            if (TraderShelves.Offers(id, RequiredFor) is System.Collections.Generic.List<TradeOffer> own)
+                return own;
+
             var offers = new System.Collections.Generic.List<TradeOffer>();
             foreach (ItemDefinition item in Items)
             {

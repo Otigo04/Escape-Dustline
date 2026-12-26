@@ -15,16 +15,17 @@ namespace Dustline.UI
     // and show what you hand over. Remembers what is chosen while the window is rebuilt.
     public sealed class TradeView
     {
-        int selectedOffer = -1;
+        // the deal itself, not its place: the list can change while the window is open
+        TradeOffer selected;
         ItemDefinition selectedSale;
         GoodsPlace selectedPlace;
         int quantity = 1;
 
-        public bool HasChoice => selectedOffer >= 0;
+        public bool HasChoice => selected != null;
 
         public void ClearChoice()
         {
-            selectedOffer = -1;
+            selected = null;
             quantity = 1;
         }
 
@@ -35,18 +36,18 @@ namespace Dustline.UI
         {
             List<TradeOffer> offers = stock.Offers();
             offers.Sort((a, b) => a.RequiredLevel != b.RequiredLevel ? a.RequiredLevel.CompareTo(b.RequiredLevel) : a.Coins.CompareTo(b.Coins));
-            if (selectedOffer >= offers.Count)
-                selectedOffer = -1;
+            int chosen = selected != null ? offers.FindIndex(selected.Same) : -1;
+            if (chosen < 0)
+                ClearChoice();
 
             var root = UiKit.Div("trade");
             PageFit.Fill(body, root, 110f);
             var list = TileList("trade-buy-" + stock.Id, out VisualElement tiles);
             for (int i = 0; i < offers.Count; i++)
             {
-                int index = i;
                 TradeOffer offer = offers[i];
                 bool locked = offer.RequiredLevel > level;
-                var tile = Tile(offer.Item, offer.Count > 1 ? "x" + offer.Count : null, selectedOffer == i, locked);
+                var tile = Tile(offer.Item, offer.Count > 1 ? "x" + offer.Count : null, chosen == i, locked);
                 tile.name = "offer-" + offer.Item.Id + (offer.IsBarter ? "-barter" : "");
                 if (locked)
                 {
@@ -76,7 +77,7 @@ namespace Dustline.UI
                 tile.RegisterCallback<ClickEvent>(e =>
                 {
                     // a second tap on the chosen one lets go of it
-                    selectedOffer = selectedOffer == index ? -1 : index;
+                    selected = offer.Same(selected) ? null : offer;
                     quantity = 1;
                     ctx.Host.Rebuild();
                 });
@@ -89,13 +90,13 @@ namespace Dustline.UI
             root.Add(list);
 
             var side = UiKit.Div("trade-side", "picked");
-            if (selectedOffer < 0)
+            if (chosen < 0)
             {
                 side.Add(post);
             }
             else
             {
-                TradeOffer offer = offers[selectedOffer];
+                TradeOffer offer = offers[chosen];
                 bool locked = offer.RequiredLevel > level;
                 int max = TradeService.MaxDeals(ctx.State, offer, level);
                 quantity = Mathf.Clamp(quantity, 1, Mathf.Max(1, max));
@@ -111,7 +112,7 @@ namespace Dustline.UI
                 side.Add(Stepper(ctx, max));
 
                 string label = locked ? "Locked" : max <= 0 ? Reason(ctx, offer, level) : "Buy";
-                var buy = UiKit.Btn(label, () => Buy(ctx, offer, level), "btn-primary", "btn-big");
+                var buy = UiKit.Btn(label, () => Buy(ctx, stock, offer, level), "btn-primary", "btn-big");
                 buy.name = "trade-buy";
                 buy.SetEnabled(!locked && max > 0);
                 side.Add(buy);
@@ -121,8 +122,14 @@ namespace Dustline.UI
             body.Add(root);
         }
 
-        void Buy(HubContext ctx, TradeOffer offer, int level)
+        void Buy(HubContext ctx, TraderStock stock, TradeOffer offer, int level)
         {
+            if (!stock.Offers().Exists(offer.Same))
+            {
+                ctx.Toast("The trader has changed this offer");
+                ctx.Host.Rebuild();
+                return;
+            }
             TradeResult result = TradeService.BuyOffer(ctx.State, offer, quantity, level);
             ctx.Toast(result == TradeResult.Ok ? $"Bought {offer.Item.DisplayName} x{offer.Count * quantity}, now in your storage" : TradeService.Describe(result));
             quantity = 1;

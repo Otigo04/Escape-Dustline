@@ -16,6 +16,8 @@ namespace Dustline.UI
         readonly Dealer dealer;
         readonly TradeView view = new TradeView();
         readonly QuestsView quests;
+        readonly CalmRebuild calm = new CalmRebuild();
+        VisualElement page;
         Mode mode;
 
         public TraderWindow(TraderStock stock, Dealer dealer = null, Mode first = Mode.Buy, bool storyFirst = false)
@@ -29,6 +31,21 @@ namespace Dustline.UI
         public override string Title => stock != null ? stock.TraderName : "Trader";
         public override bool FullScreen => true;
 
+        public override void OnOpen() => TraderShelves.Changed += OnGoods;
+
+        public override void OnClose()
+        {
+            TraderShelves.Changed -= OnGoods;
+            calm.Stop();
+        }
+
+        // The owner of the server has changed the goods while the player looks at them.
+        void OnGoods()
+        {
+            if (page != null)
+                calm.Run(page, () => Ctx.Host.Rebuild());
+        }
+
         public override void Build(VisualElement body)
         {
             if (stock == null)
@@ -37,6 +54,8 @@ namespace Dustline.UI
                 return;
             }
 
+            calm.Stop();
+            page = body;
             var head = UiKit.Div("trade-head");
             var face = UiKit.Div("trade-face");
             face.style.display = Portraits.Apply(face, stock.TraderName) ? DisplayStyle.Flex : DisplayStyle.None;

@@ -33,5 +33,7 @@ namespace Dustline.Online
         public Banner banner = new Banner();
         // the revision of the save on the server, 0: it does not say. Higher than the own one: somebody changed the save.
         public int saveRev;
+        // the number of the goods the traders have, 0: an older server. A new one: ask trade_get.
+        public int tradeRev;
     }
 }

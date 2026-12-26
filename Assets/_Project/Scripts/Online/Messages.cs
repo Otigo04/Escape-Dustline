@@ -9,6 +9,8 @@ namespace Dustline.Online
     {
         public const string Hello = "hello", SaveGet = "save_get", SavePut = "save_put", SetName = "profile_set_name";
         public const string Presence = "presence_set";
+        // answers with Trading.TraderShelves.Answer
+        public const string TradeGet = "trade_get";
         // answers with Mail.MailFile, the same shape as the mail files of the game
         public const string MailList = "mail_list";
         public const string BaseGet = "base_get";
