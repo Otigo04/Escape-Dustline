@@ -5,7 +5,7 @@ const CATEGORIES = { "": "Alle", equipment: "Ausrüstung", ammo: "Munition", thr
 const RARITIES = ["common", "uncommon", "rare", "epic", "legendary", "unique"];
 
 // Lets the admin choose one thing and calls done(kind, id).
-export function pick(done) {
+export function pick(done, onlyItems = false) {
     let kind = "ITEM";
     const box = h("div", { className: "goods" }), search = h("input", { type: "search", placeholder: "Suchen", "aria-label": "Suchen", oninput: () => fill() });
     const category = select(CATEGORIES);
@@ -15,6 +15,7 @@ export function pick(done) {
     const choose = (id) => { $("picker").close(); done(kind, id); };
     function fill() {
         kinds.replaceChildren(...Object.entries(KINDS).map(([k, label]) => { const b = button(label, () => { kind = k; if (k === "COINS" || k === "CRYSTALS") choose(""); else fill(); }, "chip"); b.setAttribute("aria-pressed", k === kind); return b; }));
+        kinds.hidden = onlyItems;
         category.hidden = kind !== "ITEM";
         const text = search.value.trim().toLowerCase();
         const list = Object.entries(goodsOf(kind)).filter(([id, g]) => g.c !== "quest" && (kind !== "ITEM" || !category.value || g.c === category.value) && (g.n.toLowerCase().includes(text) || id.includes(text)))

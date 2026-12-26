@@ -39,7 +39,7 @@ function rpcPresenceSet(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nk
     setPresence(nk, call.user, at.state, at.map);
     // only the number: a whole save every 20 seconds would be a lot to read
     const save = nk.sqlQuery("select value->>'rev' as rev from storage where collection = 'save' and key = 'main' and user_id = $1::uuid", [call.user])[0];
-    return success({ banner: bannerOf(nk), saveRev: save ? Number(save.rev) : 0 });
+    return success({ banner: bannerOf(nk), saveRev: save ? Number(save.rev) : 0, tradeRev: tradeRev(nk) });
 }
 
 // What others may know of a player without reading the whole save: written with every upload.

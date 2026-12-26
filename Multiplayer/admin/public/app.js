@@ -2,9 +2,10 @@
 import { $, h, clean, app, api, get, can, icon, button, ROLE_NAMES } from "./lib.js";
 import { overview, players, post, reports, clans, clan, service, admins, log, badge, waitingOf } from "./pages.js";
 import { player, drawBar } from "./player.js";
+import { traders, drawTradeBar } from "./trade.js";
 
-const PAGES = { "": overview, spieler: (id, more, query) => id ? player(id, more) : players(id, query), clans: (id) => id ? clan(id) : clans(), meldungen: (tab) => reports(tab), post, betrieb: service, admins, protokoll: log };
-const NAV = [["", "Übersicht", "ui_flag"], ["spieler", "Spieler", "ui_person"], ["clans", "Clans", "npc_gatekeeper"], ["meldungen", "Meldungen", "event_alarm", "chat"], ["post", "Post", "ui_mail"], ["betrieb", "Betrieb", "ui_settings", "service"], ["admins", "Admins", "ui_lock", "admins"], ["protokoll", "Protokoll", "set_about", "log"]];
+const PAGES = { "": overview, spieler: (id, more, query) => id ? player(id, more) : players(id, query), clans: (id) => id ? clan(id) : clans(), meldungen: (tab) => reports(tab), post, haendler: (id) => traders(id), betrieb: service, admins, protokoll: log };
+const NAV = [["", "Übersicht", "ui_flag"], ["spieler", "Spieler", "ui_person"], ["clans", "Clans", "npc_gatekeeper"], ["meldungen", "Meldungen", "event_alarm", "chat"], ["post", "Post", "ui_mail"], ["haendler", "Händler", "act_trade", "trade"], ["betrieb", "Betrieb", "ui_settings", "service"], ["admins", "Admins", "ui_lock", "admins"], ["protokoll", "Protokoll", "set_about", "log"]];
 let timer = 0, shown = 0;
 
 async function route() {
@@ -19,6 +20,7 @@ async function route() {
         if (mine !== shown || !app.me) return;
         $("page").replaceChildren(...clean([made.content ?? made]));
         drawBar();
+        drawTradeBar();
         if (made.refresh) timer = setInterval(() => document.hidden || $("dialog").open || made.refresh().catch(() => {}), 5000);
     } catch (x) {
         if (mine === shown && app.me) $("page").replaceChildren(h("p", { className: "alarmbox" }, x.message), button("Noch einmal", route));

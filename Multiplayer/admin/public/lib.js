@@ -13,6 +13,7 @@ export const clean = (list) => list.flat(3).filter((c) => c !== null && c !== un
 
 const ERRORS = {
     NOT_ALLOWED: "Dafür fehlt dir das Recht.", REASON_MISSING: "Bitte einen Grund angeben (mindestens 3 Zeichen).", BAD_INPUT: "Eine Eingabe ist ungültig.",
+    CHANGED: "Inzwischen hat jemand anderes veröffentlicht. Bitte verwerfen und neu ändern.", DOUBLE: "Ein Angebot kommt doppelt vor.",
     NOT_FOUND: "Nicht gefunden.", BUSY: "Der Spieler hat gerade gespeichert. Bitte noch einmal versuchen.", IN_RAID: "Der Spieler ist gerade im Raid. Danach geht es wieder.", TOO_BIG: "Der Spielstand wäre zu groß.",
     BAD_ID: "Das gibt es im Spiel nicht. Bitte aus der Liste wählen.", NAME_TAKEN: "Diesen Namen hat schon ein Clan.", SELF: "Den eigenen Zugang kannst du hier nicht ändern.",
     LIMIT: "Zu viel in einem Brief. Höchstens 500.000 Coins, 5.000 Kristalle, 1.000 Items, 20 Kisten. An alle: 50.000, 500, 100 und 3.",
@@ -145,7 +146,7 @@ export function show(content, kind = "") {
 }
 
 const ACTIONS = { save_restore: "Spielstand wiederhergestellt", save_edit: "Spielstand geändert", account_flag: "Konto-Marken geändert", account_logout: "Abgemeldet", account_export: "Daten heruntergeladen", service: "Betrieb geändert", banner: "Laufband geändert",
-    admin_user: "Admin-Zugang geändert", mail_send: "Post geschickt", mail_recall: "Post zurückgezogen", report_ok: "Meldung in Ordnung", report_remove: "Meldung entfernt", account_name: "Name zurückgesetzt", account_delete: "Konto gelöscht", clan_set: "Clan geändert", bug_state: "Bug bearbeitet", suspect_ok: "Auffälligkeit geprüft" };
+    admin_user: "Admin-Zugang geändert", mail_send: "Post geschickt", mail_recall: "Post zurückgezogen", report_ok: "Meldung in Ordnung", report_remove: "Meldung entfernt", account_name: "Name zurückgesetzt", account_delete: "Konto gelöscht", clan_set: "Clan geändert", bug_state: "Bug bearbeitet", suspect_ok: "Auffälligkeit geprüft", trade_set: "Händler geändert", trade_reset: "Händler auf Original", trade_restock: "Regale aufgefüllt" };
 const FIELDS = { bannedUntil: "Sperre", banText: "Text", mutedUntil: "Stumm", muteText: "Text", tester: "Tester", rev: "Fassung", minVersion: "Mindestversion", maintenance: "Wartung", features: "Schalter", role: "Rolle", disabled: "Gesperrt", state: "Stand", savedAt: "Stand vom", copy: "Kopie" };
 const TIMES = ["bannedUntil", "mutedUntil", "savedAt"];
 function valueText(k, v) {

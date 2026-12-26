@@ -11,7 +11,7 @@ const RPCS = new Set(["admin_overview", "admin_live_list", "admin_player_find", 
     "admin_account_flag", "admin_account_logout", "admin_service", "admin_log",
     "admin_mail_send", "admin_mail_list", "admin_mail_recall",
     "admin_report_list", "admin_report_close", "admin_account_name", "admin_account_delete", "admin_clan_find", "admin_clan_get", "admin_clan_set",
-    "admin_save_edit", "admin_copy_get", "admin_note_set", "admin_account_export", "admin_user_list", "admin_user_change", "admin_banner", "admin_suspect_list", "admin_suspect_close", "admin_bug_list", "admin_bug_get", "admin_bug_set"]);
+    "admin_save_edit", "admin_copy_get", "admin_note_set", "admin_account_export", "admin_user_list", "admin_user_change", "admin_banner", "admin_trade_get", "admin_trade_set", "admin_trade_restock", "admin_suspect_list", "admin_suspect_close", "admin_bug_list", "admin_bug_get", "admin_bug_set"]);
 const TYPES: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json; charset=utf-8", webp: "image/webp", woff2: "font/woff2" };
 // Everything in public/, read once at the start. Only what is in here can be asked for, so no path can lead out of the folder.
 const PUBLIC = new URL("public/", import.meta.url);

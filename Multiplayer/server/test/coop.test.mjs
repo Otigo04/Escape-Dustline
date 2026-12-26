@@ -67,12 +67,12 @@ const befriend = async (a, b) => {
     await b.rpc("friend_answer", { userId: a.id, accept: true });
 };
 // a raid with everybody in their seat
-const raid = async (...guests) => {
-    const { id } = await host.ok("coop_create", { map: "harbor", version: V }), h = await line(host);
+const raid = async (first, ...guests) => {
+    const { id } = await first.ok("coop_create", { map: "harbor", version: V }), h = await line(first);
     assert.ok((await h.join(id)).match, "the host gets in");
     const all = [h];
     for (const g of guests) {
-        await host.ok("coop_invite", { id, userId: g.id });
+        await first.ok("coop_invite", { id, userId: g.id });
         const l = await line(g);
         assert.ok((await l.join(id)).match, "a guest gets in");
         all.push(l);
@@ -83,7 +83,7 @@ const raid = async (...guests) => {
 
 before(async () => {
     [host, ann, bob, eve] = await Promise.all([1, 2, 3, 4].map((n) => new Player().signIn(n)));
-    await Promise.all([befriend(host, ann), befriend(host, bob)]);
+    await Promise.all([befriend(host, ann), befriend(host, bob), befriend(ann, bob)]);
 });
 after(() => lines.forEach((l) => l.drop()));
 
@@ -151,7 +151,7 @@ test("coop: seats, version, messages to one and to all, nobody pretends to be th
 });
 
 test("coop: size and number of messages have a limit", async () => {
-    const [, h, a] = await raid(ann);
+    const [, h, a] = await raid(host, ann);
     a.send(1, 0, Buffer.alloc(8191, 7));
     assert.equal((await h.op(1)).data.length, 8192);
     a.send(1, 0, Buffer.alloc(8192, 7));
@@ -166,7 +166,7 @@ test("coop: size and number of messages have a limit", async () => {
 });
 
 test("coop: a broken line keeps the seat, leaving gives it up, the host ends it", async () => {
-    const [id, h, a, b] = await raid(ann, bob);
+    const [id, h, a, b] = await raid(host, ann, bob);
     h.send(101, 255);
     await h.list((x) => x.started);
     a.drop();
@@ -187,7 +187,7 @@ test("coop: a broken line keeps the seat, leaving gives it up, the host ends it"
 });
 
 test("coop: the host is missed for 15 seconds", async () => {
-    const [id, h, a] = await raid(ann), from = performance.now();
+    const [id, h, a] = await raid(host, ann), from = performance.now();
     h.drop();
     await a.list((x) => !x.players[0].here);
     const end = await a.op(102, 20000), after = (performance.now() - from) / 1000;
@@ -207,8 +207,9 @@ test("coop: another device or a wrong token does not get in", async () => {
     await post("rpc/account_delete", JSON.stringify({ opId: "", clientVersion: V, data: { confirm: true, now: true } }), "Bearer " + r.json.token);
 });
 
+// another host: one account may only create and invite 20 times a minute
 test("coop: how long a message takes", async () => {
-    const [, h, a] = await raid(ann, bob), times = [];
+    const [, h, a] = await raid(bob, ann, host), times = [];
     for (let i = 0; i < 100; i++) {
         const at = performance.now();
         a.send(3, 0, Buffer.alloc(200));

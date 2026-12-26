@@ -96,3 +96,13 @@ test("whoever comes second for the last place of a clan is told that it is full"
     assert.equal(s.putIn(nk(0, false), GUID, "u", {}), "NOT_FOUND");
     assert.throws(() => s.putIn(nk(5), GUID, "u", {}), /refused/);
 });
+
+test("traders: the game's own lists pass the rules of the portal, and the log names what changed", () => {
+    const lists = JSON.parse(runInNewContext("JSON.stringify(SHELVES)", s));
+    assert.deepEqual(Object.keys(lists).sort(), ["armor_dealer", "quartermaster", "scrap_dealer", "weapon_dealer"]);
+    for (const [id, deals] of Object.entries(lists))
+        assert.equal(JSON.stringify(s.cleanDeals(id, deals)), JSON.stringify(deals.map(({ item, count, coins, level, limit, pay }) => ({ item, count, coins, level, limit, pay }))), id);
+    const a = { item: "medkit", count: 1, coins: 100, level: 1, limit: 5, pay: [] }, b = { item: "bandage", count: 1, coins: 10, level: 1, limit: 0, pay: [] };
+    assert.deepEqual([...s.dealChanges([a, b], [{ ...a, coins: 80, limit: 6 }])], ["Medkit: 1x for 100 Coins > 1x for 80 Coins, stock 5 > 6", "gone: Bandage 1x for 10 Coins"]);
+    assert.equal(s.cleanDeals("quartermaster", [{ ...a, pay: [{ item: "scrap", count: 1 }, { item: "cloth", count: 1 }] }, { ...a, pay: [{ item: "cloth", count: 2 }, { item: "scrap", count: 1 }] }]), "DOUBLE");
+});

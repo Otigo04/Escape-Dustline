@@ -105,6 +105,19 @@ Was jedes Event tut, steht in `docs/events.md`. Die Liste im Portal kommt aus de
 
 Mindestversion · Wartung · Koop, Chat, Shop, Basisbesuch, einzelne Karten an oder aus · Fehlerberichte an oder aus.
 
+### Händler (Server und Portal gebaut 26.12.2026, Einbau im Spiel offen)
+
+Der Inhaber ändert im Portal unter „Händler“ das ganze Angebot: Items, Stück je Kauf, Preis, Tauschware, Stufe, Vorrat. Ohne eigene Liste gilt das Angebot aus dem Spiel.
+
+- `presence_set` gibt zusätzlich `tradeRev`. Ist die Zahl eine andere als die letzte, holt das Spiel `trade_get`.
+- `trade_get {}` → `{ rev, traders: [{ id, own, deals: [{ item, count, coins, level, limit, pay: [{ item, count }] }], restock }] }`
+- `own: false`: das eingebaute Angebot (`TraderStock.Offers`). `own: true`: **nur** `deals`, auch wenn die Liste leer ist.
+- `limit` 0 heißt ohne Grenze. Der Zuschlag je Händler-Stufe (`TraderRestock.LimitOf`) gilt wie bisher.
+- `restock` ist eine Marke: Ist sie eine andere als die im Spielstand des Händlers gemerkte, `sold` leeren und die neue merken. Nicht mit der Uhr des Handys vergleichen.
+- Kennt das Spiel ein Item nicht (ältere Version), lässt es das Angebot weg.
+- Die letzte Antwort bleibt auf dem Gerät und gilt auch ohne Netz.
+- `SHELVES` in `server/src/items.ts` ist die Kopie des eingebauten Angebots. Nach Änderungen an den Händlern im Spiel `python export.py` laufen lassen.
+
 ## 2. Kalender
 
 Ein Eintrag bündelt mehrere Regeln mit Zeitfenster, Durchsage, Post, Shop-Angebot und Banner im Camp. Alles startet und endet von selbst nach Serverzeit.

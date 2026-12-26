@@ -233,7 +233,7 @@ test("admin: every role against every action, and never a player", async () => {
         ["admin_report_list", {}, "owner support moderation"], ["admin_report_close", { key: "x", action: "ok" }, "owner support moderation"], ["admin_account_name", { userId: NOBODY }, "owner support moderation"],
         ["admin_account_flag", { userId: id, muteHours: 0 }, "owner support moderation"], ["admin_clan_find", {}, "owner support moderation read"], ["admin_clan_get", { id: NOBODY }, "owner support moderation read"],
         ["admin_clan_set", { id: NOBODY }, "owner"], ["admin_account_delete", { userId: NOBODY, days: 14 }, "owner"], ["admin_save_edit", { userId: NOBODY, rev: 1, steps: [{ do: "finish" }] }, "owner"],
-        ["admin_suspect_list", {}, "owner support moderation"], ["admin_suspect_close", { userId: NOBODY }, "owner support moderation"], ["admin_bug_list", {}, "owner support"], ["admin_bug_get", { userId: NOBODY, id: NOBODY }, "owner support"], ["admin_bug_picture", { userId: NOBODY, id: NOBODY }, "owner support"], ["admin_bug_set", { userId: NOBODY, id: NOBODY, state: "done" }, "owner support"],
+        ["admin_trade_get", {}, "owner"], ["admin_trade_set", { id: "nobody" }, "owner"], ["admin_trade_restock", { ids: [] }, "owner"], ["admin_suspect_list", {}, "owner support moderation"], ["admin_suspect_close", { userId: NOBODY }, "owner support moderation"], ["admin_bug_list", {}, "owner support"], ["admin_bug_get", { userId: NOBODY, id: NOBODY }, "owner support"], ["admin_bug_picture", { userId: NOBODY, id: NOBODY }, "owner support"], ["admin_bug_set", { userId: NOBODY, id: NOBODY, state: "done" }, "owner support"],
         ["admin_copy_get", { userId: NOBODY, copy: "x" }, "owner support moderation read"], ["admin_note_set", { userId: NOBODY, text: "" }, "owner support moderation"], ["admin_account_export", { userId: NOBODY }, "owner"],
         ["admin_user_list", {}, "owner"], ["admin_user_change", { name: "nobody" }, "owner"], ["admin_banner", { text: "a\nb" }, "owner"], ["admin_mail_recall", { id: "srv-000000000000" }, "owner"], ["admin_mail_send", letterTo([NOBODY]), "owner support moderation"],
         ["admin_mail_send", letterTo([NOBODY], { attachments: [{ kind: "COINS", id: "", count: 1 }] }), "owner"], ["admin_mail_send", letterTo("all", { receivers: -1 }), "owner"]];
@@ -256,6 +256,29 @@ test("admin: every role against every action, and never a player", async () => {
         assert.equal((await rpc(token, "save_get")).code, "BANNED");
         await as("support", "admin_account_flag", { userId: id, banDays: 0 });
         assert.equal((await hello(token)).body.ok, true);
+
+        // the traders: publish, refuse nonsense, restock, back to the game's own list
+        const shown = async () => (await rpc(token, "trade_get")).data, told = async () => (await rpc(token, "presence_set", { state: "camp", map: "" })).data.tradeRev;
+        const shelf = async () => (await as("owner", "admin_trade_get")).data.traders.quartermaster, change = async (deals, rev) => as("owner", "admin_trade_set", { id: "quartermaster", rev: rev ?? (await shelf()).rev, deals });
+        try {
+            const deal = { item: "medkit", count: 2, coins: 123, level: 1, limit: 3, pay: [{ item: "scrap", count: 4 }] }, before = await told();
+            assert.equal((await change([deal])).ok, true);
+            assert.ok(await told() > before, "the game is told at once");
+            const mine = (await shown()).traders.find((t) => t.id === "quartermaster");
+            assert.deepEqual([mine.own, mine.deals], [true, [deal]]);
+            assert.equal((await change([deal], (await shelf()).rev - 1)).code, "CHANGED");
+            for (const [code, wrong] of [["BAD_ID", { item: "nothing" }], ["BAD_ID", { pay: [{ item: "constructor", count: 1 }] }], ["BAD_INPUT", { coins: 0, pay: [] }], ["BAD_INPUT", { coins: -1 }], ["BAD_INPUT", { count: 0 }], ["BAD_INPUT", { level: 5 }], ["BAD_INPUT", { limit: 1.5 }]])
+                assert.equal((await change([{ ...deal, ...wrong }])).code, code, JSON.stringify(wrong));
+            assert.equal((await change([deal, { ...deal, coins: 5 }])).code, "DOUBLE");
+            const full = mine.restock;
+            assert.equal((await as("owner", "admin_trade_restock", { ids: ["quartermaster"] })).ok, true);
+            assert.ok((await shown()).traders.find((t) => t.id === "quartermaster").restock > full);
+            assert.deepEqual((await as("owner", "admin_trade_get", { id: "quartermaster" })).data.kept[0].deals, null, "the list before is kept");
+        } finally {
+            assert.equal((await change(null)).ok, true);
+        }
+        assert.equal((await shown()).traders.find((t) => t.id === "quartermaster").own, false);
+        assert.match(JSON.stringify((await as("owner", "admin_log", {})).data), /new: Medkit 2x for 4 Scrap/);
 
         // maintenance
         try {

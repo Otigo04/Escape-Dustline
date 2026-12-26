@@ -16,6 +16,7 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     initializer.registerRpc("base_get", rpcBaseGet);
     initializer.registerRpc("account_delete", rpcAccountDelete);
     initializer.registerRpc("account_keep", rpcAccountKeep);
+    initializer.registerRpc("trade_get", rpcTradeGet);
     initializer.registerRpc("coop_create", rpcCoopCreate);
     initializer.registerRpc("coop_invite", rpcCoopInvite);
     initializer.registerRpc("coop_list", rpcCoopList);
@@ -68,6 +69,9 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     initializer.registerRpc("admin_user_list", rpcAdminUserList);
     initializer.registerRpc("admin_user_change", rpcAdminUserChange);
     initializer.registerRpc("admin_banner", rpcAdminBanner);
+    initializer.registerRpc("admin_trade_get", rpcAdminTradeGet);
+    initializer.registerRpc("admin_trade_set", rpcAdminTradeSet);
+    initializer.registerRpc("admin_trade_restock", rpcAdminTradeRestock);
     initializer.registerRpc("admin_overview", rpcAdminOverview);
     initializer.registerRpc("admin_live_list", rpcAdminLiveList);
     initializer.registerRpc("admin_player_find", rpcAdminPlayerFind);

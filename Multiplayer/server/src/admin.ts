@@ -3,7 +3,7 @@
 
 const FOREVER = 253402300799;
 const ROLES: { [role: string]: string[] } = {
-    owner: ["view", "restore", "ban", "banLong", "logout", "tester", "service", "log", "mail", "mailAll", "gift", "chat", "clan", "delete", "edit", "note", "admins", "bugs"],
+    owner: ["view", "restore", "ban", "banLong", "logout", "tester", "service", "log", "mail", "mailAll", "gift", "chat", "clan", "delete", "edit", "note", "admins", "bugs", "trade"],
     support: ["view", "restore", "ban", "logout", "log", "mail", "chat", "note", "bugs"],
     moderation: ["view", "ban", "mail", "chat", "note"],
     read: ["view"]
